@@ -13,11 +13,21 @@ export interface SenseViewer { email: string; org: string; area: string; role: '
 
 const SYSTEM: Owner = { key: 'system:sense', cookieId: 'system-sense', email: null, name: null, isGuest: false };
 
+const adminList = (env: NodeJS.ProcessEnv) => (env.SAKHI_ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+
 export function isAdmin(email: string, env = process.env): boolean {
-  const list = (env.SAKHI_ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  const list = adminList(env);
   // Local development without the list: any signed-in user is admin
   if (!list.length) return env.NODE_ENV !== 'production';
   return list.includes(email.trim().toLowerCase());
+}
+
+/** Where a staff login lands after sign-in: the admin panel, Sense, or null for women's accounts. */
+export async function staffHome(email: string, env = process.env): Promise<'/admin' | '/sense' | null> {
+  const e = email.trim().toLowerCase();
+  // Only listed admins: the development "everyone is admin" fallback must not move women's accounts
+  if (adminList(env).includes(e)) return '/admin';
+  return (await readAccounts()).some(a => a.email === e) ? '/sense' : null;
 }
 
 export const readAccounts = () => readDoc<SenseAccount[]>('sense_accounts', [], SYSTEM);

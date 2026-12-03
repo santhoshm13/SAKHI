@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { DownloadSimple, House, Printer } from "@phosphor-icons/react";
+import { DownloadSimple, House, Printer, SignOut } from "@phosphor-icons/react";
+import { sakhiSignOut } from "@/lib/clientSignOut";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface Viewer { org: string; role: string; area: string; email?: string }
@@ -69,6 +70,11 @@ export function ProfileMenu({ viewer, area, source, updated, onExport, onPrint }
             <a role="menuitem" className={item} href="/">
               <House className="w-4 h-4" aria-hidden /> {t("menu.homePage")}
             </a>
+            {viewer.email && (
+              <button role="menuitem" className={`${item} text-rose-600 hover:text-rose-700 hover:bg-rose-50`} onClick={() => sakhiSignOut({ signedIn: true })}>
+                <SignOut className="w-4 h-4" aria-hidden /> {t("header.signOut")}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -31,6 +31,10 @@ export default function OnboardingPage() {
           }
 
           const me = await fetch("/api/me", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+          if (me?.staffHome) {
+            router.push(me.staffHome);
+            return;
+          }
           const hasMomProfile = Boolean(me?.hasMomProfile);
           const hasHerProfile = Boolean(me?.hasHerProfile);
           const activeMode = localStorage.getItem("sakhi_active_mode") || (document.cookie.split(";").find(c => c.trim().startsWith("sakhi_active_mode="))?.split("=")[1]?.trim());

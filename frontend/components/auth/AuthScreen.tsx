@@ -242,6 +242,10 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
       try {
         const me = await fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
         if (!active) return;
+        if (me?.staffHome) {
+          router.replace(me.staffHome);
+          return;
+        }
         const storedMode = typeof window !== "undefined" ? localStorage.getItem("sakhi_active_mode") : null;
         if (storedMode === "pregnancy" && me?.hasMomProfile) {
           router.replace("/pregnancy-mode");
@@ -351,6 +355,11 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
         const meRes = await fetch("/api/me", { cache: "no-store" });
         if (meRes.ok) {
           const me = await meRes.json();
+          if (me.staffHome) {
+            router.replace(me.staffHome);
+            router.refresh();
+            return;
+          }
           if (me.hasMomProfile) {
             router.replace("/pregnancy-mode");
             router.refresh();

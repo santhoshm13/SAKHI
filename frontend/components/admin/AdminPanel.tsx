@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Trash, WarningCircle } from "@phosphor-icons/react";
 import type { SenseAccount } from "@/lib/senseAccess";
+import { sakhiSignOut } from "@/lib/clientSignOut";
 
 interface AdminUser { email: string; name: string | null; provider: string | null; joined: string | null; lastActive: string | null; checkins: number; her: boolean; mom: boolean }
 interface AdminData { me: string; users: AdminUser[]; guests: number; orgs: SenseAccount[]; generatedAt: string }
@@ -69,6 +70,8 @@ export function AdminPanel() {
           <span className="font-semibold text-plum-900">SAKHI master admin</span>
           <span aria-hidden>·</span>
           <a href="/sense" className="underline underline-offset-4 hover:text-plum-900">Open Sense</a>
+          <span aria-hidden>·</span>
+          <button type="button" onClick={() => sakhiSignOut({ signedIn: true })} className="underline underline-offset-4 hover:text-plum-900">Sign out</button>
         </p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-3xl">
           {hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}
