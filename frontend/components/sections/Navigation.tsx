@@ -151,6 +151,7 @@ export function Navigation() {
   const links = [
     { label: t("landing.herMode"), href: "#modes" },
     { label: t("landing.insights"), href: "#insights" },
+    { label: t("landing.navPrograms"), href: "#programs" },
     { label: t("landing.talkToSakhi"), href: "#talk" },
     { label: t("landing.privacy"), href: "#privacy" },
   ];

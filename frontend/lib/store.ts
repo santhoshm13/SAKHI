@@ -49,20 +49,25 @@ export type DocKind =
   | 'hygiene'
   | 'preferences'
   | 'literacy'
+  /** her link to an ASHA worker and her pad requests */
+  | 'asha_link'
   /** SAKHI Sense organisation logins, stored under the 'system:sense' owner */
-  | 'sense_accounts';
+  | 'sense_accounts'
+  /** ASHA worker logins ('system:asha') and each ASHA's done log ('system:asha:<code>') */
+  | 'asha_accounts'
+  | 'asha_actions';
 
 export const ALL_KINDS: DocKind[] = [
   'her_profile', 'daily_logs', 'cycle_history', 'preg_profile', 'pregnancy_logs',
   'pregnancy_nutrition', 'pregnancy_appointments', 'appointments_month', 'notifications', 'consent',
   'relief_feedback', 'chat_her', 'chat_mom', 'ai_usage', 'weight_log', 'lab_results',
   'tablets', 'checklists', 'family', 'mood_checks', 'postpartum', 'her_goal', 'meals', 'hygiene',
-  'preferences', 'literacy',
+  'preferences', 'literacy', 'asha_link',
 ];
 
 /** Kinds too large for a 4 KB cookie; without Postgres/file storage the browser keeps them. */
 // Never stored in (or read from) cookies; sense_accounts grants access, so a planted cookie must never count
-const NO_COOKIE: ReadonlySet<DocKind> = new Set(['chat_her', 'chat_mom', 'sense_accounts']);
+const NO_COOKIE: ReadonlySet<DocKind> = new Set(['chat_her', 'chat_mom', 'sense_accounts', 'asha_accounts', 'asha_actions', 'asha_link']);
 
 const YEAR = 60 * 60 * 24 * 365;
 const GUEST_COOKIE = 'sakhi_guest_id';

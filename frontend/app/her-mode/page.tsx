@@ -28,6 +28,7 @@ import FertilityCalendar from "@/components/her/FertilityCalendar";
 import PregnancyTestCard from "@/components/her/PregnancyTestCard";
 import HygieneCard, { type HygieneCycle } from "@/components/her/HygieneCard";
 import LiteracyQuizCard from "@/components/her/LiteracyQuizCard";
+import MyAshaCard from "@/components/her/MyAshaCard";
 import NextPeriodCard from "@/components/her/NextPeriodCard";
 import PcosCheckCard from "@/components/her/PcosCheckCard";
 import PainTodayCard from "@/components/her/PainTodayCard";
@@ -383,6 +384,7 @@ export default function HerModePage() {
               <PatternsCard patterns={patterns} logCount={logs.length} />
               <CareLinksCard onOpenRelief={() => openRelief()} onOpenSettings={() => setIsSettingsOpen(true)} favourites={favourites} />
               <HygieneCard cycle={hygieneCycle} className="md:col-span-12" />
+              <MyAshaCard className="md:col-span-12" />
               <LiteracyQuizCard className="md:col-span-12" />
               <PainTodayCard logs={logs} onSaved={savePainLog} onOpenRelief={() => openRelief()} className="md:col-span-12" />
               <AnaemiaCard logs={logs} className="md:col-span-5" />

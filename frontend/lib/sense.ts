@@ -42,6 +42,8 @@ export interface WomanSnapshot {
   shortfall: number;
   anaemia: AnaemiaLevel;
   hbTested: boolean;
+  /** days ago of each time she asked her ASHA for pads, last 180 days */
+  requests?: number[];
 }
 
 export interface SenseDocs {
@@ -56,6 +58,7 @@ export interface SenseDocs {
   weight_log?: { entries?: { date?: string }[] };
   her_goal?: { intimacy?: string[]; peri?: { date?: string }[]; tests?: { date?: string }[] };
   chat_her?: { role?: string; at?: string }[];
+  asha_link?: { requests?: { at?: string }[] } | null;
 }
 
 /** India-time day of a YYYY-MM-DD date or an ISO timestamp, as days before `today` (null if unreadable). */
@@ -140,6 +143,7 @@ export function snapshot(d: SenseDocs, today = todayNum()): WomanSnapshot {
     shortfall,
     anaemia: watch.level,
     hbTested: Boolean(watch.lab.hb),
+    requests: (d.asha_link?.requests || []).map(r => daysAgo(r?.at, today)).filter((n): n is number => n !== null),
   };
 }
 
@@ -163,7 +167,8 @@ export interface SenseTotals {
   tracksStock: Safe;
   products: Record<Product | 'unknown', Safe>;
   supply: Record<SupplyLevel, Safe>;
-  forecast: { periodSoon: Safe; padsNeeded: number; shortfallPads: number; runOut: Safe };
+  /** runOut is the forecast; requested is women who asked their ASHA for pads in the period */
+  forecast: { periodSoon: Safe; padsNeeded: number; shortfallPads: number; runOut: Safe; requested: Safe };
   anaemia: Record<AnaemiaLevel, Safe>;
   flagged: Safe;
   flaggedTested: Safe;
@@ -220,6 +225,7 @@ export function totals(women: WomanSnapshot[], opts: TotalsOptions = {}): SenseT
       padsNeeded: roundPads(sum(w => w.padsNeeded)),
       shortfallPads: roundPads(sum(w => w.shortfall)),
       runOut: count(w => w.shortfall > 0),
+      requested: count(w => (w.requests || []).some(d => d < range)),
     },
     anaemia: { clear: count(w => w.anaemia === 'clear'), watch: count(w => w.anaemia === 'watch'), check: count(w => w.anaemia === 'check'), low: count(w => w.anaemia === 'low') },
     flagged: count(flagged),
@@ -257,6 +263,8 @@ function rng(seed: number) {
 function simulatedWomen(vi: number, seed: number): WomanSnapshot[] {
   const [, n, weights, , engagement] = VILLAGES[vi];
   const r = rng(seed + vi * 97);
+  // Its own stream, so adding requests left every other simulated number unchanged
+  const ask = rng(seed + vi * 97 + 1);
   const pick = () => {
     let x = r() * weights.reduce((a, b) => a + b, 0);
     for (let i = 0; i < weights.length; i++) { x -= weights[i]; if (x < 0) return PRODUCT_KEYS[i]; }
@@ -288,6 +296,8 @@ function simulatedWomen(vi: number, seed: number): WomanSnapshot[] {
       seen, updates, pregnant: r() < 0.07, product, supply, tracksStock: tracked, periodSoon, padsNeeded,
       shortfall: padsNeeded && stock !== null ? Math.max(0, padsNeeded - stock) : 0,
       anaemia, hbTested: (anaemia === 'check' || anaemia === 'low') && r() < 0.46,
+      // Made-up requests: most women about to run out ask their ASHA, a few others ask early
+      requests: (padsNeeded && stock !== null && stock < padsNeeded ? ask() < 0.6 : ask() < 0.03) ? [Math.floor(ask() * 10)] : [],
     };
   });
 }

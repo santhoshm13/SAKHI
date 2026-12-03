@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { DownloadSimple, House, Printer, SignOut } from "@phosphor-icons/react";
+import { DownloadSimple, House, Printer, SignOut, UsersThree } from "@phosphor-icons/react";
 import { sakhiSignOut } from "@/lib/clientSignOut";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -67,6 +67,11 @@ export function ProfileMenu({ viewer, area, source, updated, onExport, onPrint }
             <button role="menuitem" className={item} onClick={() => { setOpen(false); onPrint(); }}>
               <Printer className="w-4 h-4" aria-hidden /> {t("sense.print")}
             </button>
+            {viewer.email && (
+              <a role="menuitem" className={item} href="/sense/team">
+                <UsersThree className="w-4 h-4" aria-hidden /> {t("asha.team.title")}
+              </a>
+            )}
             <a role="menuitem" className={item} href="/">
               <House className="w-4 h-4" aria-hidden /> {t("menu.homePage")}
             </a>

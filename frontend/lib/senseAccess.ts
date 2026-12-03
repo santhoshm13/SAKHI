@@ -7,6 +7,7 @@
  */
 import { getSessionUser } from './sessionUser';
 import { readDoc, writeDoc, type Owner } from './store';
+import { readAshas } from './ashaAccess';
 
 export interface SenseAccount { email: string; org: string; area: string; createdAt: string }
 export interface SenseViewer { email: string; org: string; area: string; role: 'administrator' | 'programCoordinator' }
@@ -22,12 +23,13 @@ export function isAdmin(email: string, env = process.env): boolean {
   return list.includes(email.trim().toLowerCase());
 }
 
-/** Where a staff login lands after sign-in: the admin panel, Sense, or null for women's accounts. */
-export async function staffHome(email: string, env = process.env): Promise<'/admin' | '/sense' | null> {
+/** Where a staff login lands after sign-in: the admin panel, Sense, the ASHA list, or null for women's accounts. */
+export async function staffHome(email: string, env = process.env): Promise<'/admin' | '/sense' | '/asha' | null> {
   const e = email.trim().toLowerCase();
   // Only listed admins: the development "everyone is admin" fallback must not move women's accounts
   if (adminList(env).includes(e)) return '/admin';
-  return (await readAccounts()).some(a => a.email === e) ? '/sense' : null;
+  if ((await readAccounts()).some(a => a.email === e)) return '/sense';
+  return (await readAshas()).some(a => a.email === e) ? '/asha' : null;
 }
 
 export const readAccounts = () => readDoc<SenseAccount[]>('sense_accounts', [], SYSTEM);

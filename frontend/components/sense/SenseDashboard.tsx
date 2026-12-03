@@ -171,6 +171,16 @@ export function SenseDashboard({ source }: { source: Source }) {
 
             <div className="mt-3 grid gap-3 lg:grid-cols-3">
               <Card title={t("sense.actionTitle")} info={t("sense.def.shortfall")}>
+                <dl className="mb-3 grid grid-cols-2 gap-2 text-sm">
+                  <div className="rounded-lg bg-rose-50 px-3 py-2">
+                    <dt className="text-xs text-plum-700/80">{t("asha.sense.forecast")}</dt>
+                    <dd className="text-lg font-semibold tabular-nums">{fmt(view.forecast.runOut)}</dd>
+                  </div>
+                  <div className="rounded-lg bg-lavender-50 px-3 py-2">
+                    <dt className="text-xs text-plum-700/80">{t("asha.sense.requested", { n: range })}</dt>
+                    <dd className="text-lg font-semibold tabular-nums">{fmt(view.forecast.requested)}</dd>
+                  </div>
+                </dl>
                 {actions.length === 0 ? <p className="text-sm text-plum-700/80">{t("sense.actionEmpty")}</p> : (
                   <ol className="divide-y divide-plum-900/5">
                     {actions.slice(0, 5).map(v => (

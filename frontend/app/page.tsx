@@ -11,6 +11,7 @@ import { Hero } from "@/components/sections/Hero";
 import { AhaMoment } from "@/components/sections/AhaMoment";
 import { Modes } from "@/components/sections/Modes";
 import { TalkToSakhi } from "@/components/sections/TalkToSakhi";
+import { Programs } from "@/components/sections/Programs";
 import { Footer } from "@/components/sections/Footer";
 
 const INTRO_KEY = "sakhi-intro-played";
@@ -83,6 +84,9 @@ export default function Home() {
         </section>
         <section id="insights" aria-label="Cycle and mood insights" className="scroll-mt-20">
           <AhaMoment />
+        </section>
+        <section id="programs" aria-label="For ASHA workers and programmes" className="scroll-mt-20">
+          <Programs />
         </section>
         <section id="talk" aria-label="Talk to Sakhi" className="scroll-mt-20">
           <TalkToSakhi />
