@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkle, CheckCircle, Lightning, Heartbeat, Drop, Baby, Moon, ShieldWarning } from "@phosphor-icons/react";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 interface PregnancyDailyCheckInProps {
   onComplete: (data: any) => void;
   profileName?: string;
@@ -33,7 +34,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
     
     setTimeout(() => {
       onComplete({
-        log_date: new Date().toISOString().split('T')[0],
+        log_date: todayIso(),
         blood_pressure_systolic: 115,
         blood_pressure_diastolic: 75,
         blood_sugar: 88,
@@ -89,7 +90,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
     setTimeout(() => {
       onComplete({
-        log_date: new Date().toISOString().split('T')[0],
+        log_date: todayIso(),
         blood_pressure_systolic: systolic,
         blood_pressure_diastolic: diastolic,
         blood_sugar: sugar,

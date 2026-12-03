@@ -23,6 +23,7 @@ import {
 import { Button, Input, Card, Badge } from "@/components/kokonut";
 import { SakhiSpinner, SakhiLoadingScreen } from "@/components/SakhiSpinner";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 type Tab = "dashboard" | "log" | "history" | "profile";
 
 export default function PortalPage() {
@@ -47,7 +48,7 @@ export default function PortalPage() {
   const [logsLoading, setLogsLoading] = useState(false);
 
   // Log Form fields
-  const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [startDate, setStartDate] = useState<string>(todayIso());
   const [endDate, setEndDate] = useState<string>("");
   const [flowIntensity, setFlowIntensity] = useState<string>("normal");
   const [crampSeverity, setCrampSeverity] = useState<number>(0);

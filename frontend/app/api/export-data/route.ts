@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getOwner, readAllDocs, storageMode } from '@/lib/store';
 import { query } from '@/lib/db';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 // GET: download everything Sakhi stores about the current user as JSON
 // (data portability, in the spirit of GDPR Art. 20 / India's DPDP Act).
 export async function GET() {
@@ -30,7 +31,7 @@ export async function GET() {
       cycleLogs,
       triageLogs,
     };
-    const filename = `sakhi-data-${new Date().toISOString().split('T')[0]}.json`;
+    const filename = `sakhi-data-${todayIso()}.json`;
     return new NextResponse(JSON.stringify(payload, null, 2), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

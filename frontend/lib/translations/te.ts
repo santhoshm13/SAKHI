@@ -1103,6 +1103,7 @@ export const te: TranslationSchema = {
     "tabletsTaken": "తీసుకున్న మాత్రలు, గత {days} రోజులు",
     "footerDisclaimer": "సఖి రోజువారీ చెక్-ఇన్‌ల నుండి రూపొందించబడింది. ఇది వైద్య సహాయానికి మాత్రమే, వ్యాధి నిర్ధారణ కాదు.",
     "daysLabel": "రోజులు",
+    "weeksLabel": "వారాలు",
     "couldNotBuild": "సారాంశాన్ని రూపొందించడం సాధ్యం కాలేదు",
     "buildingSummary": "సారాంశం సిద్ధమవుతోంది…",
     "pcosCriteria": "PCOS (రోటర్‌డామ్ లక్షణ ప్రమాణాలు)",

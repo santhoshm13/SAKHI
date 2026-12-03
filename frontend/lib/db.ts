@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 // Preserve PostgreSQL pool and circuit-breaker across Next.js dev server reloads
 const globalForPg = globalThis as unknown as {
   pgPool?: Pool;
@@ -513,7 +514,7 @@ function mockQuery(text: string, params?: any[]) {
     const log = {
       id: mockDb.triageLogs.length + 1,
       user_id: p[0] ?? null,
-      log_date: dateInlined ? new Date().toISOString().split('T')[0] : p[1],
+      log_date: dateInlined ? todayIso() : p[1],
       urgency: p[1 + offset] ?? 'NORMAL',
       reasons: p[2 + offset] ?? [],
       suspected_profiles: p[3 + offset] ?? [],

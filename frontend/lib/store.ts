@@ -21,6 +21,7 @@ import path from 'path';
 import { getSessionUser } from "@/lib/sessionUser";
 import { dbConfigured, getPool, isConnectionError, markDbUnavailable } from '@/lib/db';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 export type DocKind =
   | 'her_profile'
   | 'daily_logs'
@@ -420,7 +421,7 @@ async function syncRelationalTables(userId: number, kind: DocKind, value: any, p
     await pool.query('DELETE FROM appointments WHERE user_id = $1', [userId]);
     for (const apt of value) {
       if (!apt || !apt.name) continue;
-      const aptDate = apt.date && /^\d{4}-\d{2}-\d{2}/.test(apt.date) ? apt.date.split('T')[0] : new Date().toISOString().split('T')[0];
+      const aptDate = apt.date && /^\d{4}-\d{2}-\d{2}/.test(apt.date) ? apt.date.split('T')[0] : todayIso();
       await pool.query(
         `INSERT INTO appointments (user_id, title, appointment_date, completed, notes, updated_at)
          VALUES ($1, $2, $3, $4, $5, NOW())`,

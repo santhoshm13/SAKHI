@@ -1103,6 +1103,7 @@ export const hi: TranslationSchema = {
     "tabletsTaken": "ली गई दवाएं, पिछले {days} दिन",
     "footerDisclaimer": "दैनिक चेक-इन से सखी द्वारा तैयार। जोखिम स्क्रीनिंग केवल सहायता के लिए है; निदान नहीं। कृपया चिकित्सीय परीक्षण के साथ परामर्श करें।",
     "daysLabel": "दिन",
+    "weeksLabel": "सप्ताह",
     "couldNotBuild": "सारांश नहीं बनाया जा सका",
     "buildingSummary": "सारांश तैयार हो रहा है…",
     "pcosCriteria": "PCOS (रॉटरडैम लक्षण मानदंड)",

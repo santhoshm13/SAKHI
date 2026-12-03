@@ -270,43 +270,87 @@ function speakBrowser(
 }
 
 /**
+ * Unlock audio while we are still inside the user's click/keypress. Browsers block
+ * an AudioContext created later (after the chat request), which delays or mutes the voice.
+ */
+export function primeAudio() {
+  getAudioContext();
+}
+
+/**
+ * Pieces for the HD voice: the first sentence alone (short, so its audio comes back fast
+ * and Sakhi starts talking), then the rest grouped to ~280 chars to keep the request count low.
+ */
+export function speechChunks(text: string): string[] {
+  const sentences = splitSentences(cleanForSpeech(text));
+  if (!sentences.length) return [];
+  const out = [sentences[0]];
+  for (const s of sentences.slice(1)) {
+    const last = out.length - 1;
+    if (last > 0 && out[last].length + s.length < 280) out[last] += ' ' + s;
+    else out.push(s);
+  }
+  return out;
+}
+
+// Languages the server said have no HD voice (no key / assisted tier): skip the round trip next time.
+const noHdVoice = new Set<string>();
+
+/**
  * Unified speak function:
- * First attempts Gemini AI HD Voice via `/api/voice/speak`.
- * Seamlessly falls back to browser synthesis for Tier 2 languages or offline mode.
+ * Gemini HD voice via `/api/voice/speak`, one sentence-sized chunk at a time: the first chunk
+ * plays as soon as it arrives while the next is already being synthesised.
+ * Falls back to browser synthesis for Tier 2 languages, missing keys or network errors.
  */
 export async function speak(
   text: string,
   handlers: { onStart?: () => void; onEnd?: () => void; onWord?: () => void } = {}
 ): Promise<void> {
   stopSpeaking();
-  const currentSession = session;
+  const mine = session;
   const langCode = getSelectedLanguageCode();
+  if (noHdVoice.has(langCode)) return speakBrowser(text, handlers);
 
-  // Attempt server-side Gemini HD Voice
-  try {
-    const res = await fetch('/api/voice/speak', {
+  const chunks = speechChunks(text);
+  if (!chunks.length) return;
+  getAudioContext(); // before any await, so a direct click still counts as the user gesture
+
+  const requests: Promise<any>[] = [];
+  const fetchChunk = (i: number) => {
+    if (i >= chunks.length) return;
+    requests[i] ??= fetch('/api/voice/speak', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text,
-        lang: langCode,
-        voiceName: 'Kore',
-      }),
-    });
+      body: JSON.stringify({ text: chunks[i], lang: langCode, voiceName: 'Kore' }),
+    })
+      .then(r => r.json())
+      .catch(() => ({}));
+  };
 
-    if (currentSession !== session) return; // Interrupted while fetching
-
-    const data = await res.json().catch(() => ({}));
-    if (data.ok && data.audioBase64) {
-      await playGeminiAudio(data.audioBase64, data.sampleRate || 24000, handlers);
-      return;
+  fetchChunk(0);
+  fetchChunk(1);
+  let started = false;
+  for (let i = 0; i < chunks.length; i++) {
+    const data = await requests[i];
+    if (mine !== session) {
+      if (started) handlers.onEnd?.();
+      return; // interrupted
     }
-  } catch {
-    // network failure: fall through to browser speech
+    if (!(data?.ok && data.audioBase64)) {
+      if (data?.reason === 'no_key' || data?.reason === 'assisted_tier') noHdVoice.add(langCode);
+      // Say what is left with the browser voice
+      const rest = chunks.slice(i).join(' ');
+      return speakBrowser(rest, started ? { onWord: handlers.onWord, onEnd: handlers.onEnd } : handlers);
+    }
+    fetchChunk(i + 1);
+    fetchChunk(i + 2);
+    await playGeminiAudio(data.audioBase64, data.sampleRate || 24000, {
+      onStart: started ? undefined : handlers.onStart,
+      onWord: handlers.onWord,
+    });
+    started = true;
   }
-
-  if (currentSession !== session) return;
-  return speakBrowser(text, handlers);
+  if (mine === session) handlers.onEnd?.();
 }
 
 const MIC_ERRORS: Record<string, string> = {

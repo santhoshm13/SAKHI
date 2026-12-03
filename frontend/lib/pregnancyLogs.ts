@@ -1,10 +1,11 @@
+import { todayIso } from "@/lib/pregnancyWeeks";
 /**
  * Merge a pregnancy vitals entry into the day's existing log without wiping
  * fields that were logged earlier (shared by the check-in form and the chat).
  */
 export function mergePregnancyLog(existingLogs: any[], data: any) {
   const logs = Array.isArray(existingLogs) ? existingLogs.slice() : [];
-  const dateToSave = String(data.log_date || new Date().toISOString().split('T')[0]).split('T')[0];
+  const dateToSave = String(data.log_date || todayIso()).split('T')[0];
   const index = logs.findIndex((l: any) => String(l?.log_date || '').split('T')[0] === dateToSave);
   const today = index >= 0 ? logs[index] : {};
   const num = (v: any, fallback: any) => (v !== undefined && v !== null && v !== '' && !isNaN(Number(v)) ? Number(v) : fallback);

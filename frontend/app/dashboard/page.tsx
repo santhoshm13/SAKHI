@@ -29,6 +29,7 @@ import CycleTimeline from "@/components/charts/CycleTimeline";
 import SymptomRadar from "@/components/charts/SymptomRadar";
 import PainFlowCorrelation from "@/components/charts/PainFlowCorrelation";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 // --- KOKONUT STYLE HELPERS ---
 const cardClass = "bg-white/60 backdrop-blur-md rounded-[2.5rem] border border-pink-200/80 shadow-[0_8px_30px_rgba(244,114,182,0.12)] hover:border-pink-300 hover:shadow-[0_12px_36px_rgba(244,114,182,0.18)] transition-[border-color,box-shadow] duration-300 p-8 relative overflow-hidden";
 const innerCardClass = "bg-white/70 backdrop-blur-sm rounded-[2rem] border border-pink-100/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_2px_12px_rgba(244,114,182,0.06)] p-6 flex flex-col justify-between";
@@ -276,7 +277,7 @@ export default function Dashboard() {
         setShowOnboarding(false); // Can change this if we want them to do a daily check-in
         
         // Check if they've logged today
-        const today = new Date().toISOString().split('T')[0];
+        const today = todayIso();
         const hasLoggedToday = (data.logs || []).some((l: any) => {
           const d = new Date(l?.log_date);
           // An invalid date would make toISOString() throw a RangeError
@@ -321,7 +322,7 @@ export default function Dashboard() {
       }
 
       // Always save the daily log
-      const today = new Date().toISOString().split('T')[0];
+      const today = todayIso();
       await fetch("/api/daily-log", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

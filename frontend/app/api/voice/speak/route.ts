@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { executeGeminiWithAutoSwitch, getGeminiKeyPool } from '@/lib/gemini';
 import { getLanguage } from '@/lib/languages';
+import { getOwner } from '@/lib/store';
+import { clientKey, rateLimit } from '@/lib/rateLimit';
 
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || process.env.GEMINI_VOICE_MODEL || 'gemini-2.5-flash-preview-tts';
 
@@ -9,6 +11,11 @@ const VALID_VOICES = ['Kore', 'Aoede', 'Puck', 'Charon', 'Fenrir'];
 
 export async function POST(req: Request) {
   try {
+    // Paid Gemini TTS: cap per user/IP. A reply is spoken in a few sentence-sized chunks.
+    const owner = await getOwner();
+    const limit = rateLimit(`tts:${clientKey(req, owner.key)}`, 90, 60_000);
+    if (!limit.ok) return NextResponse.json({ fallback: true, reason: 'rate_limited' });
+
     const body = await req.json().catch(() => ({}));
     const rawText = String(body.text || '').trim();
     if (!rawText) {

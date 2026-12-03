@@ -56,6 +56,7 @@ import { stageFor } from "@/lib/meals";
 import NearbyHelpCard from "@/components/NearbyHelpCard";
 import { EMPTY_POSTPARTUM, ageDays, babyAge, stageOf, type PostpartumDoc } from "@/lib/postpartum";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 interface RiskExplainFactor {
   title: string;
   detail: string;
@@ -525,7 +526,7 @@ export default function PregnancyModePage() {
     // (kicks, BP, sugar) is never shown after the birth
     if (!isCheckingData && pp.loaded) {
       if (born) { setShowCheckIn(false); return; }
-      const todayStr = new Date().toISOString().split("T")[0];
+      const todayStr = todayIso();
       const lastCheckIn = localStorage.getItem("sakhi_last_checkin_mom");
       const hasTodayLog = (logs || []).some((l: any) => l.source !== 'lab' && (l.log_date || '').split('T')[0] === todayStr);
       if (lastCheckIn !== todayStr && !hasTodayLog) {
@@ -570,7 +571,7 @@ export default function PregnancyModePage() {
       console.error("Failed to save pregnancy log:", err);
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = todayIso();
     localStorage.setItem("sakhi_last_checkin_mom", todayStr);
 
     setTimeout(() => {
@@ -654,7 +655,7 @@ export default function PregnancyModePage() {
   const dueMs = profile?.expected_due_date ? Date.parse(String(profile.expected_due_date).slice(0, 10) + "T00:00:00") : NaN;
   const daysToGo = isNaN(dueMs) ? null : Math.max(0, Math.ceil((dueMs - Date.now()) / 86_400_000));
 
-  const todayDateStr = new Date().toISOString().split("T")[0];
+  const todayDateStr = todayIso();
   const isTodayCheckedIn = Boolean(
     (logs || []).some((l: any) => (l.log_date || '').split('T')[0] === todayDateStr) ||
     (typeof window !== 'undefined' && localStorage.getItem('sakhi_last_checkin_mom') === todayDateStr)
@@ -668,7 +669,7 @@ export default function PregnancyModePage() {
       <ConsentGate />
       <DashboardHeader
         mode="pregnancy"
-        modeLabel={born ? `${t("header.momMode")} · ${t("mom.newbornTitle")} ${babyAge(pp.doc.birth_date!, new Date().toISOString().slice(0, 10)).replace(" old", "")}` : `${t("header.momMode")} · ${t("pregnancy.week")} ${weeks}`}
+        modeLabel={born ? `${t("header.momMode")} · ${t("mom.newbornTitle")} ${babyAge(pp.doc.birth_date!, todayIso()).replace(" old", "")}` : `${t("header.momMode")} · ${t("pregnancy.week")} ${weeks}`}
         displayName={displayName}
         reminderCount={(reminders || []).filter((r: any) => r.status === "upcoming").length}
         onOpenReminders={() => setIsNotificationOpen(true)}

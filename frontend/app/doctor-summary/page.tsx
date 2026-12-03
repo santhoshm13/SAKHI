@@ -256,7 +256,7 @@ export default function DoctorSummaryPage() {
             ) : (
             <Section title={t("doctor.antenatalTitle")}>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Stat label={t("doctor.gestation")} value={data.patient.weeksPregnant ? `${data.patient.weeksPregnant} ${t("doctor.daysLabel")}` : null} />
+                <Stat label={t("doctor.gestation")} value={data.patient.weeksPregnant ? `${data.patient.weeksPregnant} ${t("doctor.weeksLabel")}` : null} />
                 <Stat label={t("doctor.dueDate")} value={fmtDate(data.patient.dueDate, language)} />
                 <Stat label={t("doctor.weightChange")} value={data.vitals.weightChange !== null ? `${data.vitals.weightChange > 0 ? "+" : ""}${data.vitals.weightChange} kg` : null} />
                 <Stat label={t("doctor.babyKicks")} value={data.vitals.avgKicks !== null ? `${data.vitals.avgKicks} / ${data.vitals.minKicks}` : null} />

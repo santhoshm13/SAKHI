@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  VOICE_ENABLED_KEY, createRecognizer, getVoiceLang, recognitionSupported, speak, speechSupported,
+  VOICE_ENABLED_KEY, createRecognizer, getVoiceLang, primeAudio, recognitionSupported, speak, speechSupported,
   stopSpeaking as stopVoice, voiceEnabled, type Recognizer,
 } from "@/lib/voice";
 
@@ -188,6 +188,7 @@ export function useSakhiChat({ mode, onChartUpdate, profileName }: Options) {
   const sendMessage = useCallback(async (raw: string, viaVoice = false) => {
     const text = raw.trim();
     if (!text) return;
+    if (voiceEnabled()) primeAudio(); // still inside the click/keypress, so the reply's audio isn't blocked
     const prior = messagesRef.current;
     setMessages(prev => [...prev, { id: newId(), role: "user", text, at: new Date().toISOString() }]);
     setIsLoading(true);

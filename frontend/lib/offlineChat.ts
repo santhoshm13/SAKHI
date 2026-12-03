@@ -7,7 +7,7 @@
  * up with one natural question, and understands short answers to its own
  * questions ("light", "6", "yes"). Danger signs still get urgent guidance.
  */
-import { withCurrentWeek } from '@/lib/pregnancyWeeks';
+import { withCurrentWeek, todayIso } from '@/lib/pregnancyWeeks';
 import { Owner, readDoc, writeDoc } from '@/lib/store';
 import { pickRelief, recordShown, reliefText, type ReliefFeedback } from '@/lib/reliefTips';
 import { runHerTool, runPregnancyTool } from '@/lib/sakhiTools';
@@ -147,7 +147,7 @@ export async function offlineHerReply(message: string, owner: Owner, name: strin
   if (Object.keys(entry).length > 0) chartData = (await runHerTool('log_health_entry', entry, owner))?.chartData ?? null;
   let samePeriodDay: number | null = null;
   if (report.periodStarted) {
-    const started = await runHerTool('update_period_info', { last_period_date: new Date().toISOString().slice(0, 10) }, owner);
+    const started = await runHerTool('update_period_info', { last_period_date: todayIso() }, owner);
     if (started?.apiResult?.samePeriod) samePeriodDay = Number(started.apiResult.periodDay) || null;
     chartData = started?.chartData ?? chartData;
   }
@@ -392,7 +392,7 @@ export async function offlinePregnancyReply(message: string, owner: Owner, name:
 // ------------------------------------------------------------------ After the birth
 
 async function postnatalReply(t: string, owner: Owner, who: string, pet: string, last: string, history: Turn[], pp: any) {
-  const daysOld = Math.max(0, Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(pp.birth_date)) / 86_400_000));
+  const daysOld = Math.max(0, Math.round((Date.parse(todayIso()) - Date.parse(pp.birth_date)) / 86_400_000));
   const baby = pp.baby_name || 'baby';
   t = expandShortAnswer(t, last) ?? t;
   const { vitals, unclear } = extractMom(t);

@@ -12,6 +12,7 @@ import {
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 export const STATUS_CLS: Record<LabStatus, string> = {
   ok: "bg-emerald-100 text-emerald-800",
   mild: "bg-amber-100 text-amber-800",
@@ -20,7 +21,7 @@ export const STATUS_CLS: Record<LabStatus, string> = {
 };
 export const STATUS_WORD: Record<LabStatus, string> = { ok: "Healthy", mild: "Keep an eye", attention: "See doctor", urgent: "Urgent" };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIso();
 const shortDate = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /** Shrink the photo (phones shoot 4000px+) so it uploads fast and OCR runs quickly. */

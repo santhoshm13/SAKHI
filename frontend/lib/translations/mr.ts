@@ -1103,6 +1103,7 @@ export const mr: TranslationSchema = {
     "tabletsTaken": "घेतलेल्या गोळ्या, मागील {days} दिवस",
     "footerDisclaimer": "सखीच्या दैनंदिन नोंदींवरून तयार केलेले. हे वैद्यकीय मार्गदर्शनासाठी आहे, निदान नाही.",
     "daysLabel": "दिवस",
+    "weeksLabel": "आठवडे",
     "couldNotBuild": "सारांश तयार करता आला नाही",
     "buildingSummary": "सारांश तयार होत आहे…",
     "pcosCriteria": "PCOS (रॉटरडॅम लक्षण निकष)",

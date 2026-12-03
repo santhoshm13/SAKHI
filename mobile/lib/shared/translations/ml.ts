@@ -1103,6 +1103,7 @@ export const ml: TranslationSchema = {
     "tabletsTaken": "കഴിച്ച ഗുളികകൾ, കഴിഞ്ഞ {days} ദിവസങ്ങൾ",
     "footerDisclaimer": "സഖിയിലെ വിവരങ്ങൾ അടിസ്ഥാനമാക്കി തയ്യാറാക്കിയത്. ഇത് ഒരു രോഗനിർണ്ണയമല്ല, ഡോക്ടറുടെ നിർദ്ദേശം തേടുക.",
     "daysLabel": "ദിവസങ്ങൾ",
+    "weeksLabel": "ആഴ്ച",
     "couldNotBuild": "സംഗ്രഹം തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല",
     "buildingSummary": "സംഗ്രഹം തയ്യാറാക്കുന്നു…",
     "pcosCriteria": "PCOS (റോട്ടർഡാം ലക്ഷണ മാനദണ്ഡങ്ങൾ)",

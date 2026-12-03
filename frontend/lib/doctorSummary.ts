@@ -350,7 +350,7 @@ export async function buildPregnancySummary(owner: Owner, days = 90) {
   };
 }
 
-export const todayIso = () => iso(new Date());
+export { todayIso } from './pregnancyWeeks';
 
 /** Mother's recovery and the baby's growth, vaccines and milestones, for the doctor. */
 function postnatalSection(pp: PostpartumDoc, dueDate?: string | null) {

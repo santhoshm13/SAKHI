@@ -9,6 +9,7 @@
  */
 import registry from './risk_models.json';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 const MGDL_PER_MMOL = 18.016;
 const LEVELS = ['Low', 'Moderate', 'High'] as const;
 type Level = (typeof LEVELS)[number];
@@ -223,7 +224,7 @@ export function predictThyroid(req: {
 export function predictCycle(req: { last_period_date: string; cycle_length_avg?: number; cycle_lengths?: number[] }) {
   const last = new Date(`${req.last_period_date}T00:00:00Z`);
   if (isNaN(last.getTime())) throw new Error('Invalid date format. Expected YYYY-MM-DD.');
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = todayIso();
   const today = new Date(`${todayStr}T00:00:00Z`);
   const DAY = 86400000;
   const lengths = (req.cycle_lengths || []).filter(n => n >= 10 && n <= 120);

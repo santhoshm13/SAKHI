@@ -8,6 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import SakhiDoll from "./chat/SakhiDoll";
 import SakhiChatPanel, { type QuickReply } from "./chat/SakhiChatPanel";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 export type AIState = "idle" | "listening" | "thinking" | "talking";
 
 interface PregnancyAvatarProps {
@@ -80,7 +81,7 @@ export default function PregnancyAvatar({
   }, []);
 
   useEffect(() => {
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = todayIso();
     let stored: string | null = null;
     try { stored = localStorage.getItem("sakhi_last_checkin_mom"); } catch { /* ignore */ }
     const hasLogToday = (pregnancyContext?.logs || []).some((l: any) => (l.log_date || "").split("T")[0] === todayStr);

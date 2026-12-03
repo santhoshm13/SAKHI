@@ -3,6 +3,7 @@ import { getOwner, readDoc, writeDoc, storeErrorResponse } from '@/lib/store';
 import { syncPeriodStartFromLog } from '@/lib/sakhiTools';
 import { addPainEvent } from '@/lib/painLog';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 // Parse boolean/string period indicator safely ("No" -> false, not Boolean("No") === true)
 function resolveOnPeriod(raw: unknown, flow: string): boolean {
   if (typeof raw === 'boolean') return raw;
@@ -33,7 +34,7 @@ async function handlePOST(request: Request) {
     const logs = await readDoc<any[]>('daily_logs', [], owner);
     const list = Array.isArray(logs) ? logs : [];
 
-    const dateToSave = String(logDate || log_date || new Date().toISOString().split('T')[0]);
+    const dateToSave = String(logDate || log_date || todayIso());
     const dayStr = dateToSave.split('T')[0];
     const existing = list.find((l: any) => String(l?.log_date || '').startsWith(dayStr)) || {};
     const flow = flowIntensity || flow_intensity || existing.flow_intensity || 'None';

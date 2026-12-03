@@ -3,8 +3,9 @@
  * Next-period forecast for Her Mode.
  *
  * A small Bayesian model of her own cycle lengths:
- *  - Her typical cycle length starts from a population prior (about 29 days,
- *    Bull et al. 2019, npj Digital Medicine 2:83) or what she told us at
+ *  - Her typical cycle length starts from a population prior (30 days: global
+ *    app data says about 29, Bull et al. 2019, npj Digital Medicine 2:83; a
+ *    South Indian cohort averaged 31.8, PubMed 1340049) or what she told us at
  *    onboarding, and moves towards her own logged cycles as they come in
  *    (normal-normal update, prior worth PRIOR_CYCLES cycles).
  *  - Her cycle-to-cycle variation is learned the same way, starting from a
@@ -16,7 +17,7 @@
  * confident date. With few cycles logged the range is honestly wide.
  */
 
-export const POP_MEAN = 29;
+export const POP_MEAN = 30;
 export const POP_SD = 3;
 /** how many cycles the prior is "worth" */
 export const PRIOR_CYCLES = 2;

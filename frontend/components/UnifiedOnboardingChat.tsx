@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkle, CheckCircle, Baby, Flower, CalendarBlank, Heartbeat, Target, Drop, ShieldCheck } from "@phosphor-icons/react";
 import { SakhiSpinner } from "@/components/SakhiSpinner";
 
+import { todayIso } from "@/lib/pregnancyWeeks";
 export default function UnifiedOnboardingChat() {
   const router = useRouter();
   const [isSwitchMode, setIsSwitchMode] = useState(() => {
@@ -63,7 +64,7 @@ export default function UnifiedOnboardingChat() {
   }, []);
   
   // Her Mode fields
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = todayIso();
   const defaultPastPeriod = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
   const [lastPeriodDate, setLastPeriodDate] = useState<string>(defaultPastPeriod);
   const [cycleLength, setCycleLength] = useState<number>(28);

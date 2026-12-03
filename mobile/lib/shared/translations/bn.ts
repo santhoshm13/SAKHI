@@ -1103,6 +1103,7 @@ export const bn: TranslationSchema = {
     "tabletsTaken": "গৃহীত ওষুধ, গত {days} দিন",
     "footerDisclaimer": "সখীর দৈনিক তথ্য থেকে প্রস্তুত। এটি চিকিৎসকের বিকল্প নয়, রোগ নির্ণয়ের জন্য ডাক্তারের পরামর্শ নিন।",
     "daysLabel": "দিন",
+    "weeksLabel": "সপ্তাহ",
     "couldNotBuild": "সারাংশ তৈরি করা যায়নি",
     "buildingSummary": "সারাংশ তৈরি হচ্ছে…",
     "pcosCriteria": "PCOS (রটারডাম উপসর্গ মানদণ্ড)",

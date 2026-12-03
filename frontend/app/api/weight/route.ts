@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getOwner, readDoc, writeDoc, storeErrorResponse } from '@/lib/store';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 /**
  * Her weight log, shared by Her Mode and Mom Mode:
  *   { entries: [{ date, kg }], heightCm?, preKg? }
@@ -33,7 +34,7 @@ async function handlePOST(req: Request) {
     }
     // Her local date, allowing for India being ahead of the server's UTC
     const latest = new Date(Date.now() + 14 * 3_600_000).toISOString().slice(0, 10);
-    const date = valid(body.date) ? body.date : new Date().toISOString().slice(0, 10);
+    const date = valid(body.date) ? body.date : todayIso();
     if (date > latest) return NextResponse.json({ error: 'Date cannot be in the future.' }, { status: 400 });
     doc.entries = [...doc.entries.filter(e => e.date !== date), { date, kg: Math.round(kg * 10) / 10 }]
       .sort((a, b) => a.date.localeCompare(b.date))

@@ -27,6 +27,7 @@ import { localChat, localLlmConfigured } from './localLlm';
 import * as her from './herSpec';
 import * as preg from './pregSpec';
 
+import { todayIso } from '@/lib/pregnancyWeeks';
 export type ChatMode = 'her' | 'pregnancy';
 export type Engine = 'gemini' | 'local' | 'offline' | 'safety' | 'guard';
 export interface ChatTurn { role: 'user' | 'assistant'; text: string; at: string; engine?: Engine }
@@ -51,7 +52,7 @@ export const historyKind = (mode: ChatMode) => (mode === 'her' ? 'chat_her' : 'c
 const counters = { since: new Date().toISOString(), gemini: 0, local: 0, offline: 0, safety: 0, guard: 0, geminiErrors: 0 };
 export const usageCounters = () => ({ ...counters });
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIso();
 
 export async function usageToday(owner: Owner): Promise<number> {
   const u = await readDoc<{ date: string; count: number } | null>('ai_usage', null, owner);

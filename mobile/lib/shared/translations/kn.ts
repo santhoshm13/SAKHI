@@ -1103,6 +1103,7 @@ export const kn: TranslationSchema = {
     "tabletsTaken": "ತೆಗೆದುಕೊಂಡ ಮಾತ್ರೆಗಳು, ಕಳೆದ {days} ದಿನಗಳು",
     "footerDisclaimer": "ದೈನಂದಿನ ದಾಖಲೆಗಳಿಂದ ಸಖಿ ರಚಿಸಿದೆ. ಇದು ಸಹಾಯಕ ಮಾರ್ಗದರ್ಶಿಯಷ್ಟೇ, ರೋಗನಿರ್ಣಯವಲ್ಲ.",
     "daysLabel": "ದಿನಗಳು",
+    "weeksLabel": "ವಾರಗಳು",
     "couldNotBuild": "ಸಾರಾಂಶವನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
     "buildingSummary": "ಸಾರಾಂಶ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…",
     "pcosCriteria": "PCOS (ರೋಟರ್‌ಡ್ಯಾಮ್ ಲಕ್ಷಣ ಮಾನದಂಡಗಳು)",

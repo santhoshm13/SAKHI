@@ -4,7 +4,7 @@ import { backtest, forecastCycle, nextPeriod, splitOutliers, syntheticCohort } f
 describe('cycle forecast', () => {
   it('starts near the population prior with a wide, low-confidence range', () => {
     const f = forecastCycle([]);
-    expect(f.mean).toBe(29);
+    expect(f.mean).toBe(30);
     expect(f.confidence).toBe('low');
     expect(f.high - f.low).toBeGreaterThanOrEqual(8);
   });
