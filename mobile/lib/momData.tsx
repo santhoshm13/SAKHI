@@ -5,6 +5,7 @@
  * the daily check-in, after-birth stage and the reminder plan.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Alert } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { apiFetch } from "./api";
@@ -130,7 +131,12 @@ function useMomValue(fallbackName?: string | null) {
         symptoms: d.symptoms,
       };
       setData((p) => ({ ...p, logs: [...p.logs.filter((l) => isoDay(l.log_date) !== entry.log_date), entry] }));
-      await sendOrQueue("/api/pregnancy-log", "POST", entry).catch(() => null);
+      const res = await sendOrQueue("/api/pregnancy-log", "POST", entry).catch(() => ({ ok: false }));
+      if (!res.ok) {
+        void query.refetch();
+        Alert.alert("Couldn't save", "Your check-in wasn't saved. Please try again.");
+        return;
+      }
       await setString(LAST_CHECKIN, today);
       setLastCheckIn(today);
       void query.refetch();

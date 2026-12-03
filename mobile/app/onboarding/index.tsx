@@ -48,11 +48,10 @@ const MOM_GOALS = [
 ];
 
 const DAY = 86_400_000;
-const TODAY_MS = Date.now();
 const isoOffset = (daysAgo: number) =>
-  localIso(new Date(TODAY_MS - daysAgo * DAY));
+  localIso(new Date(Date.now() - daysAgo * DAY));
 const getEstimatedDueDate = (weeks: number) =>
-  localIso(new Date(TODAY_MS + Math.max(0, (40 - weeks) * 7) * DAY));
+  localIso(new Date(Date.now() + Math.max(0, (40 - weeks) * 7) * DAY));
 
 export default function OnboardingScreen() {
   const theme = useAppTheme();
@@ -170,13 +169,7 @@ export default function OnboardingScreen() {
           body: JSON.stringify(profilePayload),
         });
       } else {
-        // Mom Mode setup
-        // Call /api/onboarding first with preferred name
-        await apiFetch("/api/onboarding", {
-          method: "POST",
-          body: JSON.stringify({ preferredName: finalName }),
-        }).catch(() => null);
-
+        // Mom Mode setup (no /api/onboarding call: that route writes a Her profile)
         const profilePayload: UpdateProfileRequest = {
           mode: "pregnancy",
           resetData: true,

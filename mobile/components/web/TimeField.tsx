@@ -40,7 +40,6 @@ export function TimeField({ label, value, onChange, compact }: { label?: string;
             if (Platform.OS === "android") setOpen(false);
             if (e.type === "set" && d) {
               onChange(toHm(d));
-              if (Platform.OS !== "android") setOpen(false);
             } else if (e.type === "dismissed") setOpen(false);
           }}
         />

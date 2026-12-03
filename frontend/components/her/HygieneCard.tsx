@@ -124,7 +124,7 @@ export default function HygieneCard({ cycle, compact = false, className = "" }: 
               </p>
               <div className="mt-3 flex items-center justify-between gap-2">
                 <button type="button" onClick={markChanged} className="rounded-full bg-plum-900 px-4 py-2 text-sm font-medium text-cream hover:bg-plum-900/90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500">
-                  {t("common.confirm", "I changed just now")}
+                  {t("hygiene.changedNow")}
                 </button>
                 {todayCount > 0 && <span className="text-xs text-ink-faint">{todayCount} change{todayCount === 1 ? "" : "s"} today</span>}
               </div>

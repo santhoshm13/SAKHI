@@ -102,7 +102,7 @@ export default function WeightTracker({ mode, logs, weeks }: { mode: "her" | "pr
 
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end" }}>
-          <Field style={{ width: 96 }} value={kg} onChangeText={setKg} placeholder={t("charts.weightKg", "kg")} keyboardType="decimal-pad" accessibilityLabel={t("weight.weightKg")} />
+          <Field style={{ width: 96 }} value={kg} onChangeText={setKg} placeholder="kg" keyboardType="decimal-pad" accessibilityLabel={t("weight.weightKg")} />
           <View style={{ flex: 1 }}>
             <DateField value={date} onChange={setDate} max={localIso()} />
           </View>

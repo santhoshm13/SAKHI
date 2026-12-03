@@ -274,7 +274,7 @@ export default function ChatScreen() {
   };
 
   const accent = mode === "pregnancy" ? palette.lavender600 : palette.pink500;
-  const emptyPrompt = mode === "pregnancy" ? (p.afterBirth === "1" ? t("chat.emptyPostnatalPrompt", { name: name || t("common.friend"), babyName: p.baby || "baby" }) : t("chat.emptyMomPrompt", { name: name || t("common.friend") })) : t("chat.askHerMobile", "Tell me how you feel, or ask anything about your cycle.");
+  const emptyPrompt = mode === "pregnancy" ? (p.afterBirth === "1" ? t("chat.emptyPostnatalPrompt", { name: name || t("common.friend"), babyName: p.baby || "baby" }) : t("chat.emptyMomPrompt", { name: name || t("common.friend") })) : t("chat.emptyHerPrompt");
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1, backgroundColor: palette.cream }} keyboardVerticalOffset={0}>

@@ -46,7 +46,7 @@ export default function MomToday() {
             </View>
             <View style={{ flex: 1 }}>
               <AppText style={{ fontSize: 17, fontWeight: "600", color: palette.plum900 }}>{t("chat.emptyGreeting", { name: m.displayName })}</AppText>
-              <AppText style={{ marginTop: 2, fontSize: 13, lineHeight: 18, color: ink[60] }}>{born ? "Ask about feeds, sleep, your recovery or anything that worries you." : t("chat.askMomMobile", "Ask about your pregnancy, your baby or how you feel today.")}</AppText>
+              <AppText style={{ marginTop: 2, fontSize: 13, lineHeight: 18, color: ink[60] }}>{born ? "Ask about feeds, sleep, your recovery or anything that worries you." : t("chat.askMomHint")}</AppText>
             </View>
             <ChatCircleDots size={24} color={palette.lavender600} weight="fill" />
           </Panel>

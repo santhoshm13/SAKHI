@@ -18,7 +18,7 @@ export default function NearbyHelpCard({ mode }: { mode: "her" | "pregnancy" }) 
     { q: "primary health centre near me", label: t("nearby.phc") },
     { q: "Jan Aushadhi Kendra near me", label: t("nearby.janAushadhi") },
     { q: "blood bank near me", label: t("nearby.bloodBank") },
-    ...(mode === "pregnancy" ? [{ q: "maternity hospital near me", label: t("mom.hospitalBagTitle", "Maternity hospital") }] : []),
+    ...(mode === "pregnancy" ? [{ q: "maternity hospital near me", label: t("nearby.maternityHospital") }] : []),
   ];
   const lines = [
     { n: "108", label: t("nearby.call108") },

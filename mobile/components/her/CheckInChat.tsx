@@ -52,7 +52,10 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
   const [showAll, setShowAll] = useState(false);
   const phase = info.phase;
   const step = STEPS[stepIdx];
-  const next = () => setTimeout(() => setStepIdx((i) => i + 1), 250);
+  const next = () => {
+    const from = stepIdx;
+    setTimeout(() => setStepIdx((i) => (i === from ? i + 1 : i)), 250);
+  };
   const flowLabel = (k: string) => t(`checkin.${FLOW_KEY[k]}`, k);
 
   const flowQ = useMemo(() => {

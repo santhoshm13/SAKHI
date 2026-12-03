@@ -46,7 +46,7 @@ export default function HerToday() {
             </View>
             <View style={{ flex: 1 }}>
               <AppText style={{ fontSize: 17, fontWeight: "600", color: palette.plum900 }}>{t("chat.emptyGreeting", { name: h.displayName })}</AppText>
-              <AppText style={{ marginTop: 2, fontSize: 13, lineHeight: 18, color: ink[60] }}>{t("chat.askHerMobile", "Ask about your cycle, cramps or anything on your mind.")}</AppText>
+              <AppText style={{ marginTop: 2, fontSize: 13, lineHeight: 18, color: ink[60] }}>{t("chat.askHerHint")}</AppText>
             </View>
             <ChatCircleDots size={24} color={palette.pink500} weight="fill" />
           </Panel>

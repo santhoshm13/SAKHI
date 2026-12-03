@@ -71,6 +71,7 @@ export default function LabReportScreen() {
   const [reportDate, setReportDate] = useState(localIso());
   const [measuredBy, setMeasuredBy] = useState<MeasuredBy>(isMeasuredBy(params.measuredBy) ? params.measuredBy : "lab");
   const [rows, setRows] = useState<{ key: LabKey; value: string }[]>([]);
+  const [fromPhoto, setFromPhoto] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
   // Load saved lab reports
@@ -91,16 +92,19 @@ export default function LabReportScreen() {
         body: JSON.stringify({
           date: reportDate,
           values,
-          source: rows.length > 0 ? "manual" : "photo",
+          source: fromPhoto ? "photo" : "manual",
           measured_by: measuredBy,
+          ...(params.mode ? { mode: params.mode } : {}),
         }),
       });
     },
     onSuccess: () => {
       setModalVisible(false);
       setRows([]);
+      setFromPhoto(false);
       setModalError(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.labReports });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.pregnancyData });
       void queryClient.invalidateQueries({ queryKey: ["doctor-summary"] });
     },
     onError: (err: any) => {
@@ -165,6 +169,7 @@ export default function LabReportScreen() {
       setReadingAi(false);
 
       if (aiRes?.values && aiRes.values.length > 0) {
+        setFromPhoto(true);
         setRows(
           aiRes.values.map((v) => ({
             key: v.key as LabKey,
@@ -178,9 +183,7 @@ export default function LabReportScreen() {
         setModalError(
           "Could not detect test values automatically. You can add or type them below."
         );
-        if (rows.length === 0) {
-          setRows([{ key: "hb", value: "" }]);
-        }
+        setRows((prev) => (prev.length ? prev : [{ key: "hb", value: "" }]));
       }
     } catch {
       setReadingAi(false);

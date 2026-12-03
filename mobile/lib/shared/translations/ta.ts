@@ -205,6 +205,7 @@ export const ta: TranslationSchema = {
     "basedOnCycles": "உங்கள் {count} சுழற்சிகளின் அடிப்படையில் (வழக்கமாக {mean} நாட்கள், ±{sd} நாட்கள்)."
   },
   "pregnancy": {
+    "daysToGoShort": "நாட்கள் உள்ளன",
     "daysToDue": "{days} நாட்கள் உள்ளன",
     "dueAround": "எதிர்பார்க்கப்படும் தேதி: {date}",
     "weeksPregnant": "{weeks} வார கர்ப்பம்",
@@ -251,6 +252,8 @@ export const ta: TranslationSchema = {
     "mayNotApply": "பொருந்தாமல் இருக்கலாம்",
   },
   "chat": {
+    "askMomHint": "உங்கள் கர்ப்பம், குழந்தை அல்லது இன்று எப்படி உணர்கிறீர்கள் என்பது பற்றி கேளுங்கள்.",
+    "askHerHint": "உங்கள் சுழற்சி, வயிற்று வலி அல்லது மனதில் உள்ள எதைப் பற்றியும் கேளுங்கள்.",
     "askHerMobile": "சகியிடம் கேளுங்கள்",
     "askMomMobile": "சகியிடம் கேளுங்கள்",
     "herSubtitle": "உங்கள் மாதவிடாய், அறிகுறிகள் அல்லது உங்கள் உணர்வுகளைப் பற்றி கேளுங்கள்.",
@@ -565,6 +568,7 @@ export const ta: TranslationSchema = {
     "signedInAs": "உள்நுழைந்தீர்கள்"
   },
   "relief": {
+    "painRightNowTitle": "இப்போதைய வலி",
     "painCanChange": "வலி மணிக்கு மணி மாறலாம்.",
     "painRightNow": "இப்போது",
     "worst": "கடுமையானது",
@@ -838,6 +842,10 @@ export const ta: TranslationSchema = {
     "close": "மூடு"
   },
   "hygiene": {
+    "period_underwear": "மாதவிடாய் உள்ளாடை",
+    "timerOff": "உங்கள் மாதவிடாய் சுமார் {days} நாட்களில் வரும். தொடங்குவதற்கு 2 நாட்கள் முன் மாற்றும் டைமர் இயங்கும்.",
+    "spottingOn": "ஸ்பாட்டிங் அல்லது முன்கூட்டியே இரத்தப்போக்கு? இயக்கவும்",
+    "undo": "செயல்தவிர்",
     "title": "மாதவிடாய் பராமரிப்பு",
     "whatDoYouUse": "நீங்கள் எதைப் பயன்படுத்துகிறீர்கள்?",
     "changeTimer": "மாற்றும் நேரம்",
@@ -853,6 +861,7 @@ export const ta: TranslationSchema = {
     "cup": "மாதவிடாய் கப்",
     "cloth": "துணி நாப்கின்",
     "tapWhenChange": "மாற்றும்போது தட்டவும், அடுத்தது எப்போது என்று சகி சொல்லும்.",
+    "changedNow": "இப்போது மாற்றினேன்",
     "lastChanged": "கடைசியாக {time} முன்பு மாற்றப்பட்டது.",
     "changesToday_one": "இன்று {count} முறை மாற்றம்",
     "changesToday_other": "இன்று {count} முறை மாற்றம்",
@@ -932,6 +941,7 @@ export const ta: TranslationSchema = {
     "noContacts": "அவசர தொடர்புகள் எதுவும் சேர்க்கப்படவில்லை."
   },
   "nearby": {
+    "maternityHospital": "மகப்பேறு மருத்துவமனை",
     "title": "அருகிலுள்ள மருத்துவ உதவி",
     "phc": "ஆரம்ப சுகாதார நிலையம் (PHC)",
     "janAushadhi": "மக்கள் மருந்தகம் (ஜன் ஔஷதி)",

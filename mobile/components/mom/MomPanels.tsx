@@ -39,7 +39,7 @@ export function WeekCard({ weeks, daysToGo }: { weeks: number; daysToGo: number 
         {daysToGo !== null ? (
           <View style={{ alignItems: "flex-end" }}>
             <AppText style={{ fontSize: 26, fontWeight: "600", color: palette.plum900 }}>{daysToGo}</AppText>
-            <AppText style={{ fontSize: 12, color: ink[60], textAlign: "right", maxWidth: 80 }}>{t("pregnancy.daysToDue", "days to go")}</AppText>
+            <AppText style={{ fontSize: 12, color: ink[60], textAlign: "right", maxWidth: 80 }}>{t("pregnancy.daysToGoShort")}</AppText>
           </View>
         ) : null}
       </View>

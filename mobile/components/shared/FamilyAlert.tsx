@@ -13,11 +13,11 @@ import { AppText } from "@/components/AppText";
 import { PressableScale } from "@/components/ui";
 import { atom, Field, PillButton } from "@/components/web/Atoms";
 import { Panel, PanelTitle } from "@/components/web/Panel";
+import { useAuth } from "@/lib/auth";
 import { emergencyBus } from "@/lib/events";
 import { errorHaptic } from "@/lib/haptics";
 import { useT } from "@/lib/i18n";
 import { call, mapsSearch, openUrl, sms, whatsapp } from "@/lib/links";
-import { getString } from "@/lib/storage";
 import { TW } from "@/lib/tw";
 import { useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
@@ -67,10 +67,7 @@ export function AlertButtons({ contacts, reason, tone = "light" }: { contacts: C
   const { t } = useT();
   const [map, setMap] = useState<string | null>(null);
   const [locState, setLocState] = useState<"idle" | "busy" | "denied">("idle");
-  const [me, setMe] = useState("");
-  useEffect(() => {
-    void getString("sakhi_preferred_name").then((v) => setMe(v || ""));
-  }, []);
+  const me = useAuth().user?.name || "";
 
   const addLocation = async () => {
     setLocState("busy");

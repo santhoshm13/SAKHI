@@ -64,6 +64,15 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
   const [open, setOpen] = useState<"care" | "access" | "signs" | null>(null);
   const [askSoak, setAskSoak] = useState<string | null>(null);
   const [clots, setClots] = useState(false);
+  // Undo for an accidental "I changed" tap: the doc as it was before, for a few seconds
+  const [undo, setUndo] = useState<HygieneDoc | null>(null);
+  const [manualOn, setManualOn] = useState(false);
+
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), 8_000);
+    return () => clearTimeout(id);
+  }, [undo]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000);
@@ -81,17 +90,32 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
   const myth = mythForDay(todayNum());
   const pbac = useMemo(() => pbacScore(doc.pads, cycle.periodStart, doc.product), [doc.pads, cycle.periodStart, doc.product]);
   const scoresSoak = doc.product !== null && doc.product !== "cup" && doc.product !== "period_underwear";
+  // The change timer only runs around her period (or if she turns it on for spotting),
+  // so a stray tap in the rest of the cycle can't log a change or use up supplies.
+  const timerOn = cycle.bleeding || cycle.daysUntilPeriod <= 2 || hours !== null || manualOn;
 
   const setProduct = (p: Product) => void save((prev) => ({ ...prev, product: p }));
   const markChanged = async () => {
     const at = new Date();
     setNow(at);
-    await save((prev) => recordChange(prev, at));
+    let before: HygieneDoc | null = null;
+    await save((prev) => {
+      before = prev;
+      return recordChange(prev, at);
+    });
+    setUndo(before);
     successHaptic();
     if (scoresSoak) {
       setAskSoak(at.toISOString());
       setClots(false);
     }
+  };
+  const undoChange = () => {
+    if (!undo) return;
+    const prev = undo;
+    setUndo(null);
+    setAskSoak(null);
+    void save(() => prev);
   };
   const recordSoak = (soak: Soak) => {
     const at = askSoak || new Date().toISOString();
@@ -134,9 +158,16 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
             <Timer size={16} color={palette.plum900} weight="duotone" />
             <AppText style={atom.strong}>{t("hygiene.changeTimer")}</AppText>
           </View>
-          {state !== "unknown" ? <StatusBadge text={CHANGE_CHIP[state].text} bg={CHANGE_CHIP[state].bg} fg={CHANGE_CHIP[state].fg} /> : null}
+          {timerOn && state !== "unknown" ? <StatusBadge text={CHANGE_CHIP[state].text} bg={CHANGE_CHIP[state].bg} fg={CHANGE_CHIP[state].fg} /> : null}
         </View>
-        {guide ? (
+        {guide && !timerOn ? (
+          <View style={{ marginTop: 8, gap: 8 }}>
+            <AppText style={atom.soft}>{t("hygiene.timerOff", { days: cycle.daysUntilPeriod })}</AppText>
+            <Pressable onPress={() => setManualOn(true)} hitSlop={8} accessibilityRole="button" style={{ alignSelf: "flex-start" }}>
+              <AppText style={link}>{t("hygiene.spottingOn")}</AppText>
+            </Pressable>
+          </View>
+        ) : guide ? (
           <>
             <AppText style={[atom.soft, { marginTop: 8 }]}>
               {hours === null ? t("hygiene.tapWhenChange") : t("hygiene.lastChanged", { time: fmtHours(hours) })}{" "}
@@ -145,8 +176,12 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
               </AppText>
             </AppText>
             <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <PillButton label={t("common.confirm", "I changed just now")} onPress={() => void markChanged()} />
-              {todayCount > 0 ? (
+              <PillButton label={t("hygiene.changedNow")} onPress={() => void markChanged()} />
+              {undo ? (
+                <Pressable onPress={undoChange} hitSlop={10} accessibilityRole="button">
+                  <AppText style={link}>{t("hygiene.undo")}</AppText>
+                </Pressable>
+              ) : todayCount > 0 ? (
                 <AppText style={atom.faint}>{t("hygiene.changesToday", { count: todayCount })}</AppText>
               ) : null}
             </View>

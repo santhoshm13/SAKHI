@@ -198,6 +198,11 @@ export function HerDataProvider({ children, fallbackName }: { children: ReactNod
       };
       setData((d) => ({ ...d, logs: [...d.logs.filter((l) => dayNum(l.log_date) !== todayNum()), newLog] }));
       const res = await sendOrQueue<{ log?: any }>("/api/daily-log", "POST", newLog);
+      if (!res.ok) {
+        void query.refetch();
+        Alert.alert("Couldn't save", "Your check-in wasn't saved. Please try again.");
+        return;
+      }
       if (!res.queued && res.data?.log) {
         const saved = res.data.log;
         setData((d) => ({ ...d, logs: [...d.logs.filter((l) => dayNum(l.log_date) !== todayNum()), saved] }));

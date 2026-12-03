@@ -205,6 +205,7 @@ export const mr: TranslationSchema = {
     "basedOnCycles": "तुमच्या {count} मासिक चक्रांवर आधारित (सहसा {mean} दिवस, ±{sd} दिवस)."
   },
   "pregnancy": {
+    "daysToGoShort": "दिवस बाकी",
     "daysToDue": "{days} दिवस बाकी",
     "dueAround": "अपेक्षित तारीख: {date}",
     "weeksPregnant": "गर्भधारणेचे {weeks} आठवडे",
@@ -251,6 +252,8 @@ export const mr: TranslationSchema = {
     "mayNotApply": "कदाचित लागू नाही",
   },
   "chat": {
+    "askMomHint": "तुमची गर्भावस्था, बाळ किंवा आज तुम्हाला कसे वाटते याबद्दल विचारा.",
+    "askHerHint": "तुमचे चक्र, पोटदुखी किंवा मनातील कोणत्याही गोष्टीबद्दल विचारा.",
     "askHerMobile": "सखीला विचारा",
     "askMomMobile": "सखीला विचारा",
     "herSubtitle": "तुमच्या मासिक पाळीबद्दल, लक्षणांबद्दल किंवा तुम्हाला कसे वाटत आहे ते विचारा.",
@@ -565,6 +568,7 @@ export const mr: TranslationSchema = {
     "signedInAs": "म्हणून साइन इन केले"
   },
   "relief": {
+    "painRightNowTitle": "आत्ताची वेदना",
     "painCanChange": "वेदना तासातासाला बदलू शकतात.",
     "painRightNow": "आत्ता",
     "worst": "तीव्र",
@@ -838,6 +842,10 @@ export const mr: TranslationSchema = {
     "close": "बंद करा"
   },
   "hygiene": {
+    "period_underwear": "पीरियड अंडरवेअर",
+    "timerOff": "तुमची पाळी सुमारे {days} दिवस दूर आहे. सुरू होण्याच्या 2 दिवस आधी बदलण्याचा टायमर सुरू होईल.",
+    "spottingOn": "स्पॉटिंग किंवा लवकर रक्तस्राव? हे सुरू करा",
+    "undo": "पूर्ववत करा",
     "title": "मासिक पाळीची काळजी",
     "whatDoYouUse": "तुम्ही कशाचा वापर करता?",
     "changeTimer": "बदलण्याची वेळ",
@@ -853,6 +861,7 @@ export const mr: TranslationSchema = {
     "cup": "मेन्स्ट्रुअल कप",
     "cloth": "कापडी पॅड",
     "tapWhenChange": "बदलल्यावर टॅप करा, पुढचे कधी बदलायचे ते सखी सांगेल.",
+    "changedNow": "आत्ताच बदलले",
     "lastChanged": "शेवटचे {time} पूर्वी बदलले.",
     "changesToday_one": "आज {count} वेळा बदलले",
     "changesToday_other": "आज {count} वेळा बदलले",
@@ -932,6 +941,7 @@ export const mr: TranslationSchema = {
     "noContacts": "कोणताही आपत्कालीन संपर्क जोडलेला नाही."
   },
   "nearby": {
+    "maternityHospital": "प्रसूती रुग्णालय",
     "title": "तुमच्या जवळील वैद्यकीय मदत",
     "phc": "प्राथमिक आरोग्य केंद्र (PHC)",
     "janAushadhi": "जन औषधी केंद्र (स्वस्त औषधे)",

@@ -205,6 +205,7 @@ export const bn: TranslationSchema = {
     "basedOnCycles": "আপনার {count}টি চক্রের ভিত্তিতে (সাধারণত {mean} দিন, ±{sd} দিন)।"
   },
   "pregnancy": {
+    "daysToGoShort": "দিন বাকি",
     "daysToDue": "{days} দিন বাকি",
     "dueAround": "সম্ভাব্য তারিখ: {date}",
     "weeksPregnant": "গর্ভাবস্থার {weeks} সপ্তাহ",
@@ -251,6 +252,8 @@ export const bn: TranslationSchema = {
     "mayNotApply": "প্রযোজ্য নাও হতে পারে",
   },
   "chat": {
+    "askMomHint": "আপনার গর্ভাবস্থা, শিশু বা আজ কেমন বোধ করছেন সে বিষয়ে জিজ্ঞাসা করুন।",
+    "askHerHint": "আপনার চক্র, পেটব্যথা বা মনের যেকোনো কথা জিজ্ঞাসা করুন।",
     "askHerMobile": "সখীকে জিজ্ঞাসা করুন",
     "askMomMobile": "সখীকে জিজ্ঞাসা করুন",
     "herSubtitle": "আপনার পিরিয়ড, লক্ষণ বা কেমন অনুভব করছেন সে সম্পর্কে জিজ্ঞাসা করুন।",
@@ -565,6 +568,7 @@ export const bn: TranslationSchema = {
     "signedInAs": "হিসেবে সাইন ইন করা হয়েছে"
   },
   "relief": {
+    "painRightNowTitle": "এখন ব্যথা",
     "painCanChange": "ব্যথা প্রতি ঘণ্টায় পরিবর্তিত হতে পারে।",
     "painRightNow": "এই মুহূর্তে",
     "worst": "সবচেয়ে তীব্র",
@@ -838,6 +842,10 @@ export const bn: TranslationSchema = {
     "close": "বন্ধ করুন"
   },
   "hygiene": {
+    "period_underwear": "পিরিয়ড আন্ডারওয়্যার",
+    "timerOff": "আপনার পিরিয়ড প্রায় {days} দিন দূরে। শুরু হওয়ার 2 দিন আগে বদলানোর টাইমার চালু হবে।",
+    "spottingOn": "স্পটিং বা আগে রক্তপাত? এটি চালু করুন",
+    "undo": "পূর্বাবস্থায় ফেরান",
     "title": "ঋতুস্রাবকালীন যত্ন",
     "whatDoYouUse": "আপনি কী ব্যবহার করেন?",
     "changeTimer": "বদলানোর সময়",
@@ -853,6 +861,7 @@ export const bn: TranslationSchema = {
     "cup": "মেনস্ট্রুয়াল কাপ",
     "cloth": "কাপড়ের প্যাড",
     "tapWhenChange": "বদলানোর সময় ট্যাপ করুন, পরেরটি কখন বদলাতে হবে সখী জানাবে।",
+    "changedNow": "এইমাত্র বদলালাম",
     "lastChanged": "শেষবার {time} আগে বদলানো হয়েছে।",
     "changesToday_one": "আজ {count} বার বদলানো হয়েছে",
     "changesToday_other": "আজ {count} বার বদলানো হয়েছে",
@@ -932,6 +941,7 @@ export const bn: TranslationSchema = {
     "noContacts": "কোনও জরুরী যোগাযোগ যোগ করা হয়নি।"
   },
   "nearby": {
+    "maternityHospital": "প্রসূতি হাসপাতাল",
     "title": "আপনার কাছাকাছি চিকিৎসা কেন্দ্র",
     "phc": "প্রাথমিক স্বাস্থ্য কেন্দ্র (PHC)",
     "janAushadhi": "জন ঔষধি কেন্দ্র (কম মূল্যের ওষুধ)",

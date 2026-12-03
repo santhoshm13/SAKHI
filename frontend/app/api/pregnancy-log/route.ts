@@ -12,7 +12,7 @@ async function handlePOST(req: Request) {
     return NextResponse.json({ success: true, log: entry, logs });
   } catch (err) {
     console.error('Pregnancy Log API Error:', err);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return storeErrorResponse(err);
   }
 }
 

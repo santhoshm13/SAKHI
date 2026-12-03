@@ -25,14 +25,18 @@ export default function ConsentGate() {
   const [ai, setAi] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [failed, setFailed] = useState(false);
   const q = useQuery({ queryKey: queryKeys.consent, queryFn: () => apiFetch<{ required?: boolean }>("/api/consent").catch(() => ({ required: false })) });
   const required = Boolean(q.data?.required) && !dismissed;
 
   const accept = async () => {
     setSaving(true);
+    setFailed(false);
     try {
       await apiFetch("/api/consent", { method: "POST", body: JSON.stringify({ accepted: true, aiProcessing: ai }) });
       qc.setQueryData(queryKeys.consent, { required: false });
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -68,6 +72,11 @@ export default function ConsentGate() {
               <CheckRow label={t("consent.checkbox")} checked={ai} onChange={setAi} />
             </View>
             <View style={{ marginTop: 24, gap: 8 }}>
+              {failed ? (
+                <AppText accessibilityRole="alert" style={{ fontSize: 13, color: palette.red700, textAlign: "center" }}>
+                  {t("common.somethingWrong")}
+                </AppText>
+              ) : null}
               <PillButton label={saving ? t("common.saving") : t("consent.agreeBtn")} onPress={() => void accept()} busy={saving} full />
               <PressableScale
                 onPress={() => setDismissed(true)}

@@ -205,6 +205,7 @@ export const ml: TranslationSchema = {
     "basedOnCycles": "നിങ്ങളുടെ {count} ചക്രങ്ങളെ അടിസ്ഥാനമാക്കി (സാധാരണമായി {mean} ദിവസങ്ങൾ, ±{sd} ദിവസങ്ങൾ)."
   },
   "pregnancy": {
+    "daysToGoShort": "ദിവസം ബാക്കി",
     "daysToDue": "{days} ദിവസം ബാക്കി",
     "dueAround": "പ്രതീക്ഷിക്കുന്ന തീയതി: {date}",
     "weeksPregnant": "{weeks} ആഴ്ച ഗർഭകാലം",
@@ -251,6 +252,8 @@ export const ml: TranslationSchema = {
     "mayNotApply": "ബാധകമാകണമെന്നില്ല",
   },
   "chat": {
+    "askMomHint": "നിങ്ങളുടെ ഗർഭകാലം, കുഞ്ഞ്, അല്ലെങ്കിൽ ഇന്ന് എങ്ങനെ തോന്നുന്നു എന്നതിനെക്കുറിച്ച് ചോദിക്കൂ.",
+    "askHerHint": "നിങ്ങളുടെ ചക്രം, വയറുവേദന അല്ലെങ്കിൽ മനസ്സിലുള്ള എന്തിനെക്കുറിച്ചും ചോദിക്കൂ.",
     "askHerMobile": "സഖിയോട് ചോദിക്കുക",
     "askMomMobile": "സഖിയോട് ചോദിക്കുക",
     "herSubtitle": "നിങ്ങളുടെ ആർത്തവം, ലക്ഷണങ്ങൾ, അല്ലെങ്കിൽ തോന്നലുകൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.",
@@ -565,6 +568,7 @@ export const ml: TranslationSchema = {
     "signedInAs": "ആയി സൈൻ ഇൻ ചെയ്തു"
   },
   "relief": {
+    "painRightNowTitle": "ഇപ്പോഴത്തെ വേദന",
     "painCanChange": "വേദന ഓരോ മണിക്കൂറിലും മാറാം.",
     "painRightNow": "ഇപ്പോൾ",
     "worst": "ഏറ്റവും കഠിനം",
@@ -838,6 +842,10 @@ export const ml: TranslationSchema = {
     "close": "അടയ്ക്കുക"
   },
   "hygiene": {
+    "period_underwear": "പീരിയഡ് അടിവസ്ത്രം",
+    "timerOff": "നിങ്ങളുടെ ആർത്തവം ഏകദേശം {days} ദിവസം അകലെയാണ്. തുടങ്ങുന്നതിന് 2 ദിവസം മുമ്പ് മാറ്റൽ ടൈമർ ഓണാകും.",
+    "spottingOn": "സ്പോട്ടിംഗ് അല്ലെങ്കിൽ നേരത്തെ രക്തസ്രാവം? ഓണാക്കൂ",
+    "undo": "പഴയപടിയാക്കുക",
     "title": "ആർത്തവ ശുചിത്വം",
     "whatDoYouUse": "നിങ്ങൾ എന്താണ് ഉപയോഗിക്കുന്നത്?",
     "changeTimer": "മാറ്റാനുള്ള സമയം",
@@ -853,6 +861,7 @@ export const ml: TranslationSchema = {
     "cup": "മെൻസ്ട്രുവൽ കപ്പ്",
     "cloth": "തുണി പാഡ്",
     "tapWhenChange": "മാറ്റുമ്പോൾ ടാപ്പ് ചെയ്യുക, അടുത്തത് എപ്പോഴാണെന്ന് സഖി പറയും.",
+    "changedNow": "ഇപ്പോൾ മാറ്റി",
     "lastChanged": "അവസാനം മാറ്റിയത് {time} മുമ്പ്.",
     "changesToday_one": "ഇന്ന് {count} തവണ മാറ്റി",
     "changesToday_other": "ഇന്ന് {count} തവണ മാറ്റി",
@@ -932,6 +941,7 @@ export const ml: TranslationSchema = {
     "noContacts": "അടിയന്തിര നമ്പറുകൾ ഒന്നും ചേർത്തിട്ടില്ല."
   },
   "nearby": {
+    "maternityHospital": "പ്രസവ ആശുപത്രി",
     "title": "അടുത്തുള്ള ആരോഗ്യ കേന്ദ്രങ്ങൾ",
     "phc": "പ്രാഥമിക ആരോഗ്യ കേന്ദ്രം (PHC)",
     "janAushadhi": "ജൻ ഔഷധി (കുറഞ്ഞ നിരക്കിൽ മരുന്നുകൾ)",

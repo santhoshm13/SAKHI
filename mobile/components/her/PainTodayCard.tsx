@@ -75,7 +75,7 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief }: { logs: a
       <PanelTitle
         icon={Lightning}
         iconColor={TW.rose[500]}
-        title={t("relief.painRightNow", "Pain right now")}
+        title={t("relief.painRightNowTitle")}
         subtitle={t("relief.painCanChange", "Pain can change through the day. Log it whenever it does.")}
       />
       {events.length > 0 ? (
