@@ -14,16 +14,16 @@
 - [x] **4. The Menstrual Literacy Index.** A before/after card on Sense, and the five-question myth quiz in the web and mobile apps (Her Mode, Care), taken before use and again after 30 days. Only the score is saved. Live Sense shows paired before/after once 5 women have taken both.
 - [ ] **5. Make it local to Odisha.** Odia on the demo screens (marked as a draft) and the link to Odisha's KHUSHI free-pad scheme (check the current details).
 - [ ] **6. Show real traction, honestly.** "21 early users, 18 active in the last 30 days" and Aram's acceptance screenshot. First remove team and test accounts (`SAKHI_SENSE_EXCLUDE`).
-- [ ] **7. A privacy-by-design slide.** Consent, totals only, groups under 5 hidden, she can delete everything, no ads, no data selling.
-- [ ] **8. One slide linking all five tracks.** Sense (data), the literacy index (awareness), cloth, cups and Aram's pads (reusable products), disposal advice (waste), the app (digital health).
-- [ ] **9. A tailored ask.** IIT Bhubaneswar REP incubation, a UNICEF or Sulabh pilot district, AIIMS Bhubaneswar validation, ₹14 lakh.
+- [x] **7. A privacy-by-design slide.** Consent, totals only, groups under 5 hidden, she can delete everything, no ads, no data selling.
+- [x] **8. One slide linking all five tracks.** Sense (data), the literacy index (awareness), cloth, cups and Aram's pads (reusable products), disposal advice (waste), the app (digital health).
+- [x] **9. A tailored ask.** IIT Bhubaneswar REP incubation, a UNICEF or Sulabh pilot district, AIIMS Bhubaneswar validation, ₹14 lakh.
 - [ ] **10. A leave-behind and a Q&A drill.** A printed A4 page with QR codes; drill the 5 hardest questions with one owner each.
 
 ## Tonight's order
 - [x] #1 and #2: Sense with the stock-out forecast.
 - [x] #4: the literacy index card on Sense and the quiz on web and mobile.
 - [ ] #3: rehearse the live two-screen moment and record a backup video.
-- [ ] #6–#9: deck updates. Fix the title slide to "Data Analytics track · DDMHS-14" and slide 4 to "78 automated tests".
+- [x] #7–#9: deck rebuilt on the official 7-slide finale template (Problem, Solution, Innovation, Evidence, Market, Sustainability, Impact) plus 2 supplementary slides (Sense demo, stock-out forecast), Data Analytics track. #6 traction numbers still to add once test accounts are excluded.
 - [ ] #5: Odia, if time allows.
 - [ ] #10: print the leave-behind and run the Q&A drill.
 - [ ] Commit and push the Sense work (not committed yet).

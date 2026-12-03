@@ -36,8 +36,35 @@
     {
       "name": "web-3010",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev", "--", "--port", "3010"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3010"
+      ],
       "port": 3010
+    },
+    {
+      "name": "mobile-web-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8082"
+      ],
+      "env": {
+        "CI": "1",
+        "BROWSER": "none",
+        "EXPO_PUBLIC_API_URL": "http://localhost:3000"
+      },
+      "port": 8082
     }
   ]
 }
