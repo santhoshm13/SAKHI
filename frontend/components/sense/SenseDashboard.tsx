@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContaine
 import { DownloadSimple, Printer, WarningCircle } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
-import { RANGES, type Range, type SenseArea, type SenseTotals } from "@/lib/sense";
+import { RANGES, type Range, type SenseArea, type SenseTotals, UPDATE_KINDS } from "@/lib/sense";
 import { Bars, C, Card, Delta, Kpi, Segment, fmt } from "@/components/sense/parts";
 import { ProfileMenu, type Viewer } from "@/components/sense/ProfileMenu";
 import { VillageTable } from "@/components/sense/VillageTable";
@@ -15,7 +15,7 @@ type Source = "demo" | "live";
 type ErrorCode = "signin" | "noAccess" | "unavailable" | "network";
 interface SenseResponse { source: Source; generatedAt: string; district: SenseTotals | null; villages: SenseArea[]; viewer: Viewer }
 
-const KPIS = ["women", "active", "checkins", "periodSoon", "shortfall", "hbPending"] as const;
+const KPIS = ["women", "active", "checkins", "updates", "periodSoon", "shortfall", "hbPending"] as const;
 const box = "rounded-xl border border-plum-900/10 bg-white";
 
 /** The Sense page: "demo" is the open simulated district, "live" needs an organisation login. */
@@ -68,7 +68,7 @@ export function SenseDashboard({ source }: { source: Source }) {
   const tracked = view && view.women && view.tracksStock !== null ? `${Math.round((view.tracksStock / view.women) * 100)}%` : "<5";
 
   const kpiValue = (k: typeof KPIS[number], v: SenseTotals) => ({
-    women: fmt(v.women), active: fmt(v.active.now), checkins: fmt(v.checkins.now), periodSoon: fmt(v.forecast.periodSoon),
+    women: fmt(v.women), active: fmt(v.active.now), checkins: fmt(v.checkins.now), updates: fmt(v.updates.now), periodSoon: fmt(v.forecast.periodSoon),
     shortfall: v.forecast.shortfallPads.toLocaleString("en-IN"), hbPending: fmt(v.flaggedUntested),
   })[k];
 
@@ -148,7 +148,7 @@ export function SenseDashboard({ source }: { source: Source }) {
         )}
 
         {!data && !error && (
-          <div aria-busy="true" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div aria-busy="true" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
             <span className="sr-only">{t("sense.loading")}</span>
             {KPIS.map(k => <div key={k} className={`${box} h-24 animate-pulse`} />)}
           </div>
@@ -158,11 +158,11 @@ export function SenseDashboard({ source }: { source: Source }) {
 
         {view && (
           <>
-            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
               {KPIS.map(k => (
                 <Kpi key={k} label={t(`sense.kpi.${k}`)} value={kpiValue(k, view)} info={t(`sense.def.${k}`)} infoLabel={t(`sense.kpi.${k}`)}
                   alert={k === "shortfall" && view.forecast.shortfallPads > 0}>
-                  {(k === "active" || k === "checkins") && (
+                  {(k === "active" || k === "checkins" || k === "updates") && (
                     <Delta value={view[k]} vs={t("sense.vsPrev", { n: range })} same={t("sense.noChange")} />
                   )}
                 </Kpi>
@@ -197,6 +197,12 @@ export function SenseDashboard({ source }: { source: Source }) {
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
+              </Card>
+
+              <Card title={t("sense.updatesTitle")} sub={t("sense.updatesSub", { n: range })} info={t("sense.def.updates")}>
+                <Bars total={view.updates.now} rows={[...UPDATE_KINDS]
+                  .sort((a, b) => (view.updatesByKind[b] ?? 0) - (view.updatesByKind[a] ?? 0))
+                  .map(k => ({ label: t(`sense.updateKinds.${k}`), value: view.updatesByKind[k], color: k === "pad" ? C.pink : C.lav }))} />
               </Card>
 
               <Card title={t("sense.supplyTitle")} info={t("sense.def.shortfall")}>

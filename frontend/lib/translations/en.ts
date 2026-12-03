@@ -836,6 +836,7 @@ export const en = {
     "close": "Close"
   },
   "hygiene": {
+    "period_underwear": "Period underwear",
     "title": "Period care",
     "whatDoYouUse": "What do you use?",
     "changeTimer": "Change timer",
@@ -851,6 +852,7 @@ export const en = {
     "cup": "Menstrual cup",
     "cloth": "Cloth pad",
     "tapWhenChange": "Tap when you change, and Sakhi will tell you when the next one is due.",
+    "changedNow": "I changed just now",
     "lastChanged": "Last changed {time} ago.",
     "changesToday_one": "{count} change today",
     "changesToday_other": "{count} changes today",
@@ -1307,7 +1309,22 @@ export const en = {
     "hidden": "Fewer than 5, hidden for privacy",
     "clear": "Clear filter",
     "filtered": "Showing {area}",
+    "updatesTitle": "What women are logging",
+    "updatesSub": "Entries in the last {n} days, by type",
+    "updateKinds": {
+      "checkin": "Daily check-ins",
+      "pain": "Pain logs",
+      "pad": "Pad changes",
+      "period": "Period starts",
+      "tablet": "Tablets taken",
+      "mood": "Mood checks",
+      "weight": "Weight entries",
+      "lab": "Lab reports",
+      "goal": "Goal entries",
+      "chat": "Messages to Sakhi"
+    },
     "kpi": {
+      "updates": "Updates logged",
       "women": "Women enrolled",
       "active": "Active women",
       "checkins": "Check-ins",
@@ -1316,6 +1333,7 @@ export const en = {
       "hbPending": "Hb tests pending",
     },
     "def": {
+      "updates": "Everything women logged in the selected period: check-ins, pad changes, pain, tablets, mood, weight, lab reports, goals and chats with Sakhi.",
       "women": "Women who have signed up and logged at least once.",
       "active": "Women with at least one check-in in the selected period.",
       "checkins": "Days on which women logged a check-in in the selected period.",

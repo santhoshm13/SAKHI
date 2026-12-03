@@ -21,9 +21,15 @@ export type Range = (typeof RANGES)[number];
 export const TREND_WEEKS = 13;
 const HISTORY_DAYS = 2 * 90;
 
+/** Everything a woman can log in Her Mode, as counted by Sense. */
+export const UPDATE_KINDS = ['checkin', 'pain', 'pad', 'period', 'tablet', 'mood', 'weight', 'lab', 'goal', 'chat'] as const;
+export type UpdateKind = (typeof UPDATE_KINDS)[number];
+
 export interface WomanSnapshot {
   /** days ago she checked in (0 = today), unique, within the last 180 days */
   seen: number[];
+  /** for each kind of update, days ago of every entry she logged (one per entry), last 180 days */
+  updates: Partial<Record<UpdateKind, number[]>>;
   pregnant: boolean;
   product: Product | null;
   supply: SupplyLevel;
@@ -44,8 +50,54 @@ export interface SenseDocs {
   cycle_history?: any[];
   hygiene?: HygieneDoc;
   lab_results?: LabResult[];
-  tablets?: { list?: { name: string }[] };
+  tablets?: { list?: { name: string }[]; taken?: Record<string, unknown[]> };
   preg_profile?: any;
+  mood_checks?: { checks?: { date?: string }[] };
+  weight_log?: { entries?: { date?: string }[] };
+  her_goal?: { intimacy?: string[]; peri?: { date?: string }[]; tests?: { date?: string }[] };
+  chat_her?: { role?: string; at?: string }[];
+}
+
+/** India-time day of a YYYY-MM-DD date or an ISO timestamp, as days before `today` (null if unreadable). */
+function daysAgo(value: unknown, today: number): number | null {
+  if (typeof value !== 'string' || !value) return null;
+  let day = value;
+  if (value.length > 10) {
+    const t = new Date(value);
+    if (!Number.isFinite(t.getTime())) return null;
+    day = t.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  }
+  const n = dayNum(day);
+  if (!Number.isFinite(n)) return null;
+  const ago = today - n;
+  return ago >= 0 && ago < HISTORY_DAYS ? ago : null;
+}
+
+/** Every dated entry she logged, by kind. Relief-tip feedback has no dates and is left out. */
+function updatesOf(d: SenseDocs, logs: any[], history: any[], hygiene: HygieneDoc, labs: LabResult[], today: number): WomanSnapshot['updates'] {
+  const out: WomanSnapshot['updates'] = {};
+  const add = (kind: UpdateKind, value: unknown, times = 1) => {
+    const ago = daysAgo(value, today);
+    if (ago === null || times <= 0) return;
+    (out[kind] ||= []).push(...Array(times).fill(ago));
+  };
+  const days = new Set<string>();
+  for (const l of logs) {
+    const day = typeof l?.log_date === 'string' ? l.log_date : '';
+    if (day && !days.has(day.slice(0, 10))) { days.add(day.slice(0, 10)); add('checkin', day); }
+    // Pain logged on its own (quick tap or chat); pain asked in the check-in is part of the check-in
+    for (const p of Array.isArray(l?.pain_events) ? l.pain_events : []) if (p?.source && p.source !== 'check-in') add('pain', p.at);
+  }
+  for (const c of hygiene.changes || []) add('pad', c);
+  for (const h of history) if (h?.start) add('period', h.start);
+  for (const [day, doses] of Object.entries(d.tablets?.taken || {})) add('tablet', day, Array.isArray(doses) ? doses.length : 0);
+  for (const m of d.mood_checks?.checks || []) add('mood', m?.date);
+  for (const w of d.weight_log?.entries || []) add('weight', w?.date);
+  for (const day of new Set(labs.map(r => r?.date))) add('lab', day); // one report a day, however many values
+  for (const day of d.her_goal?.intimacy || []) add('goal', day);
+  for (const e of [...(d.her_goal?.peri || []), ...(d.her_goal?.tests || [])]) add('goal', e?.date);
+  for (const m of Array.isArray(d.chat_her) ? d.chat_her : []) if (m?.role === 'user') add('chat', m.at);
+  return out;
 }
 
 export function snapshot(d: SenseDocs, today = todayNum()): WomanSnapshot {
@@ -78,6 +130,7 @@ export function snapshot(d: SenseDocs, today = todayNum()): WomanSnapshot {
 
   return {
     seen: [...seen].sort((a, b) => a - b),
+    updates: updatesOf(d, logs, history, hygiene, labs, today),
     pregnant: Boolean(d.preg_profile && typeof d.preg_profile === 'object'),
     product: hygiene.product,
     supply: supply.level,
@@ -102,6 +155,10 @@ export interface SenseTotals {
   range: Range;
   active: Compare;
   checkins: Compare;
+  /** every entry logged in Her Mode (check-ins, pads, pain, tablets, mood, weight, labs, goals, chat) */
+  updates: Compare;
+  /** the same, by kind, for the selected period */
+  updatesByKind: Record<UpdateKind, Safe>;
   pregnant: Safe;
   tracksStock: Safe;
   products: Record<Product | 'unknown', Safe>;
@@ -135,6 +192,10 @@ export function totals(women: WomanSnapshot[], opts: TotalsOptions = {}): SenseT
   const sum = (f: (w: WomanSnapshot) => number) => women.reduce((a, w) => a + f(w), 0);
   const seenIn = (w: WomanSnapshot, from: number, to: number) => w.seen.some(d => d >= from && d < to);
   const daysIn = (w: WomanSnapshot, from: number, to: number) => w.seen.filter(d => d >= from && d < to).length;
+  const kindIn = (w: WomanSnapshot, k: UpdateKind, from: number, to: number) => (w.updates?.[k] || []).filter(d => d >= from && d < to).length;
+  const updatesIn = (w: WomanSnapshot, from: number, to: number) => UPDATE_KINDS.reduce((a, k) => a + kindIn(w, k, from, to), 0);
+  const updatesByKind = {} as Record<UpdateKind, Safe>;
+  for (const k of UPDATE_KINDS) updatesByKind[k] = guard(sum(w => kindIn(w, k, 0, range)));
   const flagged = (w: WomanSnapshot) => w.anaemia === 'check' || w.anaemia === 'low';
 
   const products = {} as Record<Product | 'unknown', Safe>;
@@ -145,6 +206,8 @@ export function totals(women: WomanSnapshot[], opts: TotalsOptions = {}): SenseT
     range,
     active: { now: count(w => seenIn(w, 0, range)), before: count(w => seenIn(w, range, 2 * range)) },
     checkins: { now: guard(sum(w => daysIn(w, 0, range))), before: guard(sum(w => daysIn(w, range, 2 * range))) },
+    updates: { now: guard(sum(w => updatesIn(w, 0, range))), before: guard(sum(w => updatesIn(w, range, 2 * range))) },
+    updatesByKind,
     pregnant: count(w => w.pregnant),
     tracksStock: count(w => w.tracksStock),
     products,
@@ -214,8 +277,15 @@ function simulatedWomen(vi: number, seed: number): WomanSnapshot[] {
     const p = engagement * (0.5 + r());
     const seen: number[] = [];
     for (let d = 0; d < HISTORY_DAYS; d++) if (r() < p * 0.35 * (1 - d / (HISTORY_DAYS * 2.2))) seen.push(d);
+    // Made-up activity on the days she checked in, roughly in the mix real women log
+    const updates: WomanSnapshot['updates'] = { checkin: [...seen] };
+    const mix: [UpdateKind, number, number][] = [['pad', 0.25, 4], ['pain', 0.12, 1], ['tablet', 0.3, 1], ['mood', 0.1, 1], ['chat', 0.2, 3], ['weight', 0.04, 1], ['period', 0.035, 1], ['goal', 0.03, 1], ['lab', 0.01, 1]];
+    for (const d of seen) for (const [k, p, n] of mix) {
+      if (k === 'pad' && !disposable) continue;
+      if (r() < p) (updates[k] ||= []).push(...Array(1 + Math.floor(r() * n)).fill(d));
+    }
     return {
-      seen, pregnant: r() < 0.07, product, supply, tracksStock: tracked, periodSoon, padsNeeded,
+      seen, updates, pregnant: r() < 0.07, product, supply, tracksStock: tracked, periodSoon, padsNeeded,
       shortfall: padsNeeded && stock !== null ? Math.max(0, padsNeeded - stock) : 0,
       anaemia, hbTested: (anaemia === 'check' || anaemia === 'low') && r() < 0.46,
     };

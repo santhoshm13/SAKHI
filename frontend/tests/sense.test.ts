@@ -3,7 +3,7 @@ import { simulatedDistrict, snapshot, totals, type WomanSnapshot } from '@/lib/s
 import { dayToIso, todayNum } from '@/lib/cyclePhase';
 
 const woman = (over: Partial<WomanSnapshot> = {}): WomanSnapshot => ({
-  seen: [0, 3, 40], pregnant: false, product: 'pad', supply: 'ok', tracksStock: true, periodSoon: false,
+  seen: [0, 3, 40], updates: {}, pregnant: false, product: 'pad', supply: 'ok', tracksStock: true, periodSoon: false,
   padsNeeded: 0, shortfall: 0, anaemia: 'clear', hbTested: false, ...over,
 });
 
@@ -57,5 +57,26 @@ describe('SAKHI Sense', () => {
     expect(a.women).toBe(440);
     expect(simulatedDistrict().district.forecast.shortfallPads).toBe(a.forecast.shortfallPads);
     expect(a.literacy!.after).toBeGreaterThan(a.literacy!.before);
+  });
+
+  it('counts every kind of update, hidden below 5', () => {
+    const now = new Date().toISOString();
+    const today = dayToIso(todayNum());
+    const s = snapshot({
+      her_profile: { cycle_length: 28 },
+      daily_logs: [{ log_date: today, pain_events: [{ at: now, level: 6, source: 'check-in' }, { at: now, level: 7, source: 'quick' }] }],
+      hygiene: { product: 'pad', changes: [now, now, now], stock: null, pads: [] },
+      tablets: { taken: { [today]: [{ id: 'a:am', at: '08:00' }, { id: 'a:pm', at: '20:00' }] } },
+      mood_checks: { checks: [{ date: today }] },
+      lab_results: [{ date: today, key: 'hb', value: 11 }, { date: today, key: 'tsh', value: 2 }] as any,
+      chat_her: [{ role: 'user', at: now }, { role: 'assistant', at: now }],
+    });
+    expect(s.updates).toEqual({ checkin: [0], pain: [0], pad: [0, 0, 0], tablet: [0, 0], mood: [0], lab: [0], chat: [0] });
+    const five = [0, 1, 2, 3, 4].map(() => woman({ updates: { pad: [0, 1], chat: [2] } }));
+    const t = totals(five, { range: 7, protect: true })!;
+    expect(t.updates).toEqual({ now: 15, before: 0 });
+    expect(t.updatesByKind.pad).toBe(10);
+    expect(t.updatesByKind.chat).toBe(5);
+    expect(totals(five.map((w, i) => ({ ...w, updates: i ? {} : { pad: [0] } })), { range: 7, protect: true })!.updates.now).toBeNull();
   });
 });

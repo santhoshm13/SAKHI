@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   if ("status" in access) return NextResponse.json({ error: access.status === 401 ? "signin" : "noAccess" }, { status: access.status });
   try {
     const skip = excluded();
-    const owners = await readDocsForAllOwners(["her_profile", "daily_logs", "cycle_history", "hygiene", "lab_results", "tablets", "preg_profile"]);
+    const owners = await readDocsForAllOwners(["her_profile", "daily_logs", "cycle_history", "hygiene", "lab_results", "tablets", "preg_profile", "mood_checks", "weight_log", "her_goal", "chat_her"]);
     // Signed-in women only (no guest visitors), with a profile or at least one check-in
     const women = owners
       // shortcut: every organisation sees all SAKHI users; scope by area once women can join an organisation's program
