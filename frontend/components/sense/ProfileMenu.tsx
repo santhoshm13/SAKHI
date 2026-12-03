@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { DownloadSimple, House, Printer } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
 
-export interface Viewer { org: string; role: string; area: string }
+export interface Viewer { org: string; role: string; area: string; email?: string }
 
 /** Avatar button with a menu, styled like the app's account menu: who is signed in, their area, and actions. */
 export function ProfileMenu({ viewer, area, source, updated, onExport, onPrint }: {
@@ -48,7 +48,7 @@ export function ProfileMenu({ viewer, area, source, updated, onExport, onPrint }
             className="absolute right-0 mt-2 w-72 rounded-2xl bg-white/95 backdrop-blur-xl border border-pink-100 shadow-[0_16px_40px_rgba(45,27,54,0.15)] p-2 z-[80]">
             <div className="px-3 py-3 border-b border-plum-900/5 mb-1">
               <p className="text-sm font-semibold text-plum-900 truncate">{viewer.org}</p>
-              <p className="text-xs text-plum-900/55 truncate">{t(`sense.profile.roles.${viewer.role}`, viewer.role)} · {t("sense.profile.access")}</p>
+              <p className="text-xs text-plum-900/55 truncate">{t(`sense.profile.roles.${viewer.role}`, viewer.role)}{viewer.email && <> · {viewer.email}</>}</p>
             </div>
             <dl className="px-3 py-2 space-y-1.5 text-xs">
               {rows.map(([k, v]) => (

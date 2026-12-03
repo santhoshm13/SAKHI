@@ -47,7 +47,9 @@ export type DocKind =
   | 'her_goal'
   | 'meals'
   | 'hygiene'
-  | 'preferences';
+  | 'preferences'
+  /** SAKHI Sense organisation logins, stored under the 'system:sense' owner */
+  | 'sense_accounts';
 
 export const ALL_KINDS: DocKind[] = [
   'her_profile', 'daily_logs', 'cycle_history', 'preg_profile', 'pregnancy_logs',
