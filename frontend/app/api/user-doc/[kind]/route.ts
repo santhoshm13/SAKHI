@@ -8,7 +8,7 @@ import { getOwner, readDoc, writeDoc, type DocKind, storeErrorResponse } from '@
  *   GET  /api/user-doc/tablets      -> { doc }
  *   PUT  /api/user-doc/tablets {doc} -> { doc }
  */
-const KINDS: ReadonlySet<string> = new Set(['tablets', 'checklists', 'family', 'mood_checks', 'postpartum', 'her_goal', 'meals', 'hygiene']);
+const KINDS: ReadonlySet<string> = new Set(['tablets', 'checklists', 'family', 'mood_checks', 'postpartum', 'her_goal', 'meals', 'hygiene', 'literacy']);
 const MAX_CHARS = 60_000;
 
 type Ctx = { params: Promise<{ kind: string }> };

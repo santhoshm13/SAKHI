@@ -13,7 +13,8 @@ export type UserDocKind =
   | "postpartum"
   | "her_goal"
   | "meals"
-  | "hygiene";
+  | "hygiene"
+  | "literacy";
 
 const cacheKey = (kind: string) => `sakhi_doc_${kind}`;
 // Every mounted copy of a doc, so a save in one (say the pad dialog) shows in the others (the care card)

@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import AnaemiaCard from "@/components/her/AnaemiaCard";
 import { CareLinksCard, PatternsCard } from "@/components/her/HerPanels";
 import HygieneCard from "@/components/her/HygieneCard";
+import LiteracyQuizCard from "@/components/her/LiteracyQuizCard";
 import PcosCheckCard from "@/components/her/PcosCheckCard";
 import { FamilyContactsCard } from "@/components/shared/FamilyAlert";
 import LabResultsCard from "@/components/shared/LabResultsCard";
@@ -25,6 +26,7 @@ export default function HerCare() {
         favourites={h.favourites}
       />
       <HygieneCard cycle={h.hygieneCycle} />
+      <LiteracyQuizCard />
       <AnaemiaCard logs={h.logs} />
       <PcosCheckCard phase={h.phase} profile={h.profile} />
       <TabletsCard mode="her" />

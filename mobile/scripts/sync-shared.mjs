@@ -10,7 +10,7 @@ const src = join(here, "..", "..", "frontend", "lib");
 const dest = join(here, "..", "lib", "shared");
 
 const FILES = [
-  "anaemia", "babyGrowth", "cyclePhase", "fertility", "herGoal", "herInsights", "hygiene",
+  "anaemia", "babyGrowth", "cyclePhase", "fertility", "herGoal", "herInsights", "hygiene", "literacy",
   "labs", "languages", "meals", "milestones", "mood", "painLog", "phaseTips", "postpartum",
   "pregnancyLogs", "pregnancyWeeks", "readings", "reliefTips", "tablets", "triage", "weight", "wellness",
   "ml/cycleForecast", "ml/scoring", "chat/offline/knowledge", "chat/offline/postnatal",

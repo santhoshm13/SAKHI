@@ -10,8 +10,8 @@
 
 - [x] **1. Build the district dashboard** (shipped as **SAKHI Sense**, `/sense`). It covers product availability, access, usage trends, awareness and outcomes. Live data shows totals only: groups under 5 are hidden and counts are rounded to 5. It works in 8 languages and has a profile menu, 7/30/90-day ranges, village filtering, CSV export and printing. *Why:* it answers the track brief word for word.
 - [x] **2. Predict stock-outs.** Each woman's cycle forecast plus her pad count gives the pads short and the women who will run out in the next 14 days, by village. *Why:* we forecast, using a model tested on 1,358 real cycles.
-- [ ] **3. The live two-screen moment.** *Done:* live mode refreshes every 10 s. *To do:* rehearse with the phone and the laptop, record a backup video, set `SAKHI_ADMIN_EMAILS` on Vercel, and add the demo organisation login in `/admin`.
-- [ ] **4. The Menstrual Literacy Index.** *Done:* a before/after card on Sense, using simulated data. *To do:* build the five-question myth quiz in the app (before use and after 30 days) so live scores exist.
+- [ ] **3. The live two-screen moment.** *Done:* live mode refreshes every 10 s. *To do:* rehearse with the phone and the laptop, record a backup video, ~~set `SAKHI_ADMIN_EMAILS` on Vercel and add the demo organisation login~~ (done).
+- [x] **4. The Menstrual Literacy Index.** A before/after card on Sense, and the five-question myth quiz in the web and mobile apps (Her Mode, Care), taken before use and again after 30 days. Only the score is saved. Live Sense shows paired before/after once 5 women have taken both.
 - [ ] **5. Make it local to Odisha.** Odia on the demo screens (marked as a draft) and the link to Odisha's KHUSHI free-pad scheme (check the current details).
 - [ ] **6. Show real traction, honestly.** "21 early users, 18 active in the last 30 days" and Aram's acceptance screenshot. First remove team and test accounts (`SAKHI_SENSE_EXCLUDE`).
 - [ ] **7. A privacy-by-design slide.** Consent, totals only, groups under 5 hidden, she can delete everything, no ads, no data selling.
@@ -21,7 +21,7 @@
 
 ## Tonight's order
 - [x] #1 and #2: Sense with the stock-out forecast.
-- [x] #4: the literacy index card on Sense (quiz still to build).
+- [x] #4: the literacy index card on Sense and the quiz on web and mobile.
 - [ ] #3: rehearse the live two-screen moment and record a backup video.
 - [ ] #6–#9: deck updates. Fix the title slide to "Data Analytics track · DDMHS-14" and slide 4 to "78 automated tests".
 - [ ] #5: Odia, if time allows.

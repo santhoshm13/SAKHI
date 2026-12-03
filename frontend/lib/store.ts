@@ -48,6 +48,7 @@ export type DocKind =
   | 'meals'
   | 'hygiene'
   | 'preferences'
+  | 'literacy'
   /** SAKHI Sense organisation logins, stored under the 'system:sense' owner */
   | 'sense_accounts';
 
@@ -56,7 +57,7 @@ export const ALL_KINDS: DocKind[] = [
   'pregnancy_nutrition', 'pregnancy_appointments', 'appointments_month', 'notifications', 'consent',
   'relief_feedback', 'chat_her', 'chat_mom', 'ai_usage', 'weight_log', 'lab_results',
   'tablets', 'checklists', 'family', 'mood_checks', 'postpartum', 'her_goal', 'meals', 'hygiene',
-  'preferences',
+  'preferences', 'literacy',
 ];
 
 /** Kinds too large for a 4 KB cookie; without Postgres/file storage the browser keeps them. */
