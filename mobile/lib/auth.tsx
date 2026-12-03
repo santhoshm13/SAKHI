@@ -38,9 +38,9 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await unregisterPush();
-    await signOutOfGoogle();
-    await clearAccessToken();
+    // The push-token DELETE needs the bearer token, so let it finish (max 3 s) before clearing it
+    await Promise.race([unregisterPush().catch(() => null), new Promise((r) => setTimeout(r, 3000))]);
+    await Promise.allSettled([signOutOfGoogle(), clearAccessToken()]);
     if (!mounted.current) return;
     setState({ status: "unauthenticated", user: null, hasToken: false });
   }, []);

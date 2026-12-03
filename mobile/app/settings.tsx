@@ -548,14 +548,17 @@ export default function SettingsScreen() {
                     text: t("header.signOut"),
                     style: "destructive",
                     onPress: async () => {
-                      await apiFetch("/api/sign-out", {
+                      void apiFetch("/api/sign-out", {
                         method: "POST",
                         body: JSON.stringify({}),
                       }).catch(() => null);
-                      await clearAllLocalReminders();
-                      await clearSakhiStorage();
+                      await Promise.allSettled([
+                        clearAllLocalReminders(),
+                        clearSakhiStorage(),
+                        signOut(),
+                      ]);
                       qc.clear();
-                      await signOut();
+                      if (router.canDismiss()) router.dismissAll();
                       router.replace("/(auth)/login");
                     },
                   },

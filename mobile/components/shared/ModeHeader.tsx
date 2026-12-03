@@ -137,12 +137,15 @@ function AccountSheet({ open, onClose, mode }: { open: boolean; onClose: () => v
   const doSignOut = async () => {
     setBusy(true);
     try {
-      await apiFetch("/api/sign-out", { method: "POST", body: JSON.stringify({}) }).catch(() => null);
-      await clearAllLocalReminders();
-      await clearSakhiStorage();
+      void apiFetch("/api/sign-out", { method: "POST", body: JSON.stringify({}) }).catch(() => null);
+      await Promise.allSettled([
+        clearAllLocalReminders(),
+        clearSakhiStorage(),
+        signOut(),
+      ]);
       qc.clear();
-      await signOut();
       onClose();
+      if (router.canDismiss()) router.dismissAll();
       router.replace("/(auth)/login");
     } finally {
       setBusy(false);
