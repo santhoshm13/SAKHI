@@ -1,58 +1,64 @@
 import { Lock } from "phosphor-react-native";
 import type { ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/AppText";
 import { BrandHeader } from "@/components/BrandHeader";
 import { useT } from "@/lib/i18n";
-import { spacing, useAppTheme } from "@/theme";
+import { radii, spacing, useAppTheme } from "@/theme";
 
 export interface AuthShellProps {
+  /** Greeting shown large on the plum stage */
+  title: string;
+  subtitle?: string;
   children: ReactNode;
 }
 
 /**
- * Ported from AuthScreen's plum sanctuary stage.
- * Web-only PetalWind, blurred bloom layers, and Framer Motion are intentionally
- * replaced with native views and Reanimated. See mobile/TODO.md.
+ * Plum stage with the brand and a serif greeting, and the form in a raised
+ * card that overlaps it. The stage blooms echo the web AuthScreen.
  */
-export function AuthShell({ children }: AuthShellProps) {
+export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   const theme = useAppTheme();
   const { t } = useT();
 
   return (
-    <SafeAreaView edges={["top", "bottom"]} style={[styles.safe, { backgroundColor: theme.stage }]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.flex}
-      >
+    <SafeAreaView edges={["top"]} style={[styles.flex, { backgroundColor: theme.stage }]}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.flex}>
         <ScrollView
           style={[styles.flex, { backgroundColor: theme.background }]}
-          contentContainerStyle={styles.contentContainer}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={true}
         >
           <View style={[styles.stage, { backgroundColor: theme.stage }]}>
-            <View
-              pointerEvents="none"
-              style={[styles.bloomTop, { backgroundColor: "rgba(169,130,214,0.18)" }]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.bloomBottom, { backgroundColor: "rgba(226,117,141,0.14)" }]}
-            />
-            <BrandHeader />
+            <View pointerEvents="none" style={[styles.bloom, styles.bloomTop]} />
+            <View pointerEvents="none" style={[styles.bloom, styles.bloomBottom]} />
+            <View style={styles.stageInner}>
+              <BrandHeader />
+              <View style={styles.greeting}>
+                <AppText variant="serif" tone="stage" style={styles.title} accessibilityRole="header">
+                  {title}
+                </AppText>
+                {subtitle ? (
+                  <AppText variant="body" tone="stageSoft">
+                    {subtitle}
+                  </AppText>
+                ) : null}
+              </View>
+            </View>
           </View>
 
-          <View style={[styles.formArea, { backgroundColor: theme.background }]}>
-            {children}
+          <View style={styles.column}>
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: theme.surfaceRaised, borderColor: theme.border, shadowColor: theme.shadow },
+              ]}
+            >
+              {children}
+            </View>
+
             <View style={styles.privacy}>
               <Lock size={15} color={theme.textFaint} weight="duotone" />
               <AppText variant="caption" tone="faint" style={styles.privacyText}>
@@ -66,59 +72,74 @@ export function AuthShell({ children }: AuthShellProps) {
   );
 }
 
+const CARD_OVERLAP = 36;
+
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
-  contentContainer: {
+  flex: { flex: 1 },
+  content: {
     flexGrow: 1,
-    paddingBottom: spacing.xxxl * 2,
+    paddingBottom: spacing.xxxl,
   },
   stage: {
     overflow: "hidden",
-    paddingBottom: spacing.md,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    shadowColor: "#2A152F",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
+    paddingBottom: CARD_OVERLAP + spacing.xl,
   },
-  bloomTop: {
-    position: "absolute",
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    top: -110,
-    right: -80,
-  },
-  bloomBottom: {
-    position: "absolute",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    bottom: -140,
-    left: -100,
-  },
-  formArea: {
+  stageInner: {
     paddingHorizontal: spacing.screen,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.md,
-    maxWidth: 440,
+    paddingTop: spacing.sm,
+    gap: spacing.xxl,
+    maxWidth: 480,
     width: "100%",
     alignSelf: "center",
+  },
+  bloom: {
+    position: "absolute",
+    borderRadius: 200,
+  },
+  bloomTop: {
+    width: 280,
+    height: 280,
+    top: -130,
+    right: -90,
+    backgroundColor: "rgba(169, 130, 214, 0.20)",
+  },
+  bloomBottom: {
+    width: 300,
+    height: 300,
+    bottom: -170,
+    left: -120,
+    backgroundColor: "rgba(226, 117, 141, 0.16)",
+  },
+  greeting: {
+    gap: spacing.xs,
+  },
+  title: {
+    fontSize: 34,
+    lineHeight: 40,
+  },
+  column: {
+    marginTop: -CARD_OVERLAP,
+    paddingHorizontal: spacing.md,
+    gap: spacing.md,
+    maxWidth: 480,
+    width: "100%",
+    alignSelf: "center",
+  },
+  card: {
+    borderRadius: radii.card,
+    borderWidth: 1,
+    padding: spacing.lg,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 1,
+    shadowRadius: 24,
+    elevation: 3,
   },
   privacy: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "center",
     gap: spacing.xs,
-    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.sm,
   },
   privacyText: {
     flexShrink: 1,

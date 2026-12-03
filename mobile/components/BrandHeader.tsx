@@ -1,26 +1,36 @@
 import { Image } from "expo-image";
+import { Globe } from "phosphor-react-native";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/AppText";
-import { palette, spacing } from "@/theme";
+import { useT } from "@/lib/i18n";
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "@/lib/languages";
+import { palette, radii, spacing } from "@/theme";
 
+/** Logo, wordmark and the current app language, on the plum auth stage. */
 export function BrandHeader() {
+  const { language } = useT();
+  const lang = SUPPORTED_LANGUAGES.find((l) => l.code === language) ?? DEFAULT_LANGUAGE;
+
   return (
     <View style={styles.container}>
-      <View style={[styles.logoBubble, { backgroundColor: palette.cream }]}>
-        <Image
-          source={require("@/assets/images/sakhi-icon.png")}
-          contentFit="contain"
-          style={styles.logo}
-          accessibilityLabel="Sakhi"
-        />
-      </View>
-      <View style={styles.wordmark}>
-        <AppText variant="section" tone="stage">
+      <View style={styles.brand}>
+        <View style={styles.logoBubble}>
+          <Image
+            source={require("@/assets/images/sakhi-icon.png")}
+            contentFit="contain"
+            style={styles.logo}
+            accessible={false}
+          />
+        </View>
+        <AppText variant="section" tone="stage" accessibilityRole="header">
           Sakhi
         </AppText>
-        <AppText variant="caption" tone="stageSoft">
-          {"Private women's health companion"}
+      </View>
+      <View style={styles.langPill} accessibilityLabel={`Language: ${lang.name}`}>
+        <Globe size={13} color={palette.cream} />
+        <AppText variant="caption" tone="stage" style={styles.langText}>
+          {lang.nativeName}
         </AppText>
       </View>
     </View>
@@ -31,22 +41,36 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.xs,
-    paddingHorizontal: spacing.screen,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xxs,
   },
   logoBubble: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    padding: 3,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    padding: 4,
+    backgroundColor: palette.cream,
   },
   logo: {
     width: "100%",
     height: "100%",
   },
-  wordmark: {
-    gap: 0,
+  langPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: radii.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: "rgba(251, 246, 243, 0.22)",
+  },
+  langText: {
+    fontSize: 12,
   },
 });

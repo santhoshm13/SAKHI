@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
-import { ArrowLeft, ArrowRight, Globe, GoogleLogo } from "phosphor-react-native";
+import { ArrowLeft, ArrowRight, GoogleLogo } from "phosphor-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AlertMessage } from "@/components/AlertMessage";
 import { AppText } from "@/components/AppText";
 import { AuthTabs } from "@/components/AuthTabs";
-import { DemoPanel } from "@/components/DemoPanel";
 import { LanguageGrid } from "@/components/LanguageGrid";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { TextField } from "@/components/TextField";
@@ -14,10 +13,10 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { signInWithGoogle } from "@/lib/google-auth";
 import { useT } from "@/lib/i18n";
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "@/lib/languages";
+import { DEFAULT_LANGUAGE } from "@/lib/languages";
 import { palette, spacing, useAppTheme } from "@/theme";
 import type { MeResponse, RegisterResponse } from "@/types/api";
-import type { AuthMode, DemoMode, SignupStep } from "@/types/auth-ui";
+import type { AuthMode, SignupStep } from "@/types/auth-ui";
 
 interface NativeLoginResponse {
   token: string;
@@ -26,9 +25,6 @@ interface NativeLoginResponse {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const DEMO_TODO =
-  "Sample workspaces are cookie-based on the web. A token-aware demo endpoint is needed before this can open natively. See mobile/TODO.md.";
 
 export interface AuthFormProps {
   mode: AuthMode;
@@ -50,9 +46,6 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-
-  const selectedLanguage =
-    SUPPORTED_LANGUAGES.find((item) => item.code === language) ?? DEFAULT_LANGUAGE;
 
   const switchTab = (next: AuthMode) => {
     if (next === tab) return;
@@ -184,45 +177,20 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
-  const handleDemo = (_mode: DemoMode) => {
-    setError(DEMO_TODO);
-    setSuccess(null);
-    // TODO(demo): POST /api/demo-seed currently sets cookies and returns a
-    // browser redirect. Add a token-aware equivalent before enabling this.
-  };
-
-  const stepLabel =
-    tab === "signup"
-      ? signupStep === 1
-        ? t("auth.step1")
-        : t("auth.step2")
-      : t("common.appName");
-
   return (
     <View style={styles.container}>
-      <View style={styles.topRow}>
-        {/* Sign-up steps carry information; on sign-in the brand header already names the app */}
-        {tab === "signup" ? (
-          <AppText variant="overline" tone="soft">
-            {stepLabel}
-          </AppText>
-        ) : (
-          <View />
-        )}
-        <View style={styles.languagePill}>
-          <Globe size={13} color="rgba(42, 21, 47, 0.65)" />
-          <AppText variant="caption" style={styles.languageText}>
-            {selectedLanguage.nativeName}
-          </AppText>
-        </View>
-      </View>
-
       <AuthTabs value={tab} onChange={switchTab} />
+
+      {tab === "signup" ? (
+        <AppText variant="overline" tone="soft">
+          {signupStep === 1 ? t("auth.step1") : t("auth.step2")}
+        </AppText>
+      ) : null}
 
       {tab === "signup" && signupStep === 1 ? (
         <View style={styles.section}>
           <View style={styles.headerText}>
-            <AppText variant="title">{t("auth.welcome")}</AppText>
+            <AppText variant="section">{t("auth.selectLanguageTitle")}</AppText>
             <AppText variant="body" tone="soft">
               {t("auth.selectLanguagePrompt")}
             </AppText>
@@ -257,12 +225,6 @@ export function AuthForm({ mode }: AuthFormProps) {
               </AppText>
             </Pressable>
           ) : null}
-
-          <View style={styles.headerText}>
-            <AppText variant="section">
-              {tab === "signin" ? t("auth.signInTitle") : t("auth.signUpTitle")}
-            </AppText>
-          </View>
 
           {error ? <AlertMessage kind="error" message={error} /> : null}
           {success ? <AlertMessage kind="success" message={success} /> : null}
@@ -302,6 +264,20 @@ export function AuthForm({ mode }: AuthFormProps) {
               hint={tab === "signup" ? t("auth.passwordHint") : undefined}
             />
 
+            {tab === "signin" ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push("/reset")}
+                disabled={busy}
+                hitSlop={8}
+                style={styles.forgot}
+              >
+                <AppText variant="label" tone="accent">
+                  {t("auth.forgotPassword")}
+                </AppText>
+              </Pressable>
+            ) : null}
+
             {tab === "signup" ? (
               <TextField
                 label={t("auth.confirmPassword")}
@@ -334,18 +310,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             style={styles.submit}
           />
 
-          {tab === "signin" ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/reset")}
-              style={styles.forgot}
-            >
-              <AppText variant="caption" tone="accent">
-                {t("auth.forgotPassword")}
-              </AppText>
-            </Pressable>
-          ) : null}
-
           <View style={styles.orRow}>
             <View style={styles.orRule} />
             <AppText variant="caption" tone="soft" style={styles.orText}>
@@ -361,8 +325,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             onPress={handleGoogle}
             disabled={busy}
           />
-
-          <DemoPanel onSelect={handleDemo} disabled={busy} />
         </View>
       )}
     </View>
@@ -372,28 +334,6 @@ export function AuthForm({ mode }: AuthFormProps) {
 const styles = StyleSheet.create({
   container: {
     gap: spacing.md,
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-  languagePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
-  },
-  languageText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: palette.plum900,
   },
   section: {
     gap: spacing.md,
@@ -414,9 +354,10 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   forgot: {
-    alignSelf: "center",
+    alignSelf: "flex-end",
     minHeight: 44,
     justifyContent: "center",
+    marginTop: -spacing.xs,
   },
   orRow: {
     flexDirection: "row",

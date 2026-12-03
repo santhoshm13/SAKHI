@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/AppText";
+import { useT } from "@/lib/i18n";
 import { palette, radii } from "@/theme";
 import type { AuthMode } from "@/types/auth-ui";
 
@@ -10,9 +11,10 @@ export interface AuthTabsProps {
 }
 
 export function AuthTabs({ value, onChange }: AuthTabsProps) {
+  const { t } = useT();
   const items: { value: AuthMode; label: string }[] = [
-    { value: "signin", label: "Sign in" },
-    { value: "signup", label: "Create account" },
+    { value: "signin", label: t("auth.signIn") },
+    { value: "signup", label: t("auth.createAccount") },
   ];
 
   return (
@@ -60,7 +62,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
