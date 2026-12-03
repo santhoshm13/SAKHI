@@ -452,6 +452,8 @@ export const en = {
     "crampStrength": "Cramp strength, 0 to 10",
   },
   "landing": {
+    "installAndroid": "Get the Android app",
+    "installAndroidNote": "Free APK download",
     "ahaTitle1": "Feeling heavier before your period?",
     "ahaTitle2": "Now you’ll know why.",
     "ahaDesc": "Most apps keep your cycle and your mood in separate boxes. Sakhi lays them side by side, so the low days stop feeling random and start feeling expected, and easier to plan around.",
@@ -1437,6 +1439,78 @@ export const en = {
     "f3": "Changing every 4 to 6 hours helps prevent infection.",
     "f4": "Gentle movement often eases cramps.",
     "f5": "Very heavy bleeding can cause anaemia. Get it checked.",
+  },
+  "asha": {
+    "sense": {
+      "forecast": "Will run out in 14 days (forecast)",
+      "requested": "Asked their ASHA for pads ({n} days)"
+    },
+    "her": {
+      "title": "My ASHA worker",
+      "intro": "Join your ASHA worker with the code on her card. She can bring pads and remind you about Hb tests.",
+      "codeLabel": "ASHA code",
+      "codePlaceholder": "e.g. K7M2QX",
+      "shareLabel": "Let my ASHA see my name on her follow-up list",
+      "shareHelp": "She sees only what needs action, like pads or an Hb test. Never your diary or chats.",
+      "join": "Join my ASHA",
+      "badCode": "That code didn't match an ASHA worker. Check her card and try again.",
+      "signin": "Sign in to join your ASHA worker.",
+      "saveError": "Could not save. Check your connection and try again.",
+      "linked": "Your ASHA worker: {name}, {village}",
+      "askPads": "Ask for pads",
+      "asked": "You asked on {date}. {name} will bring pads.",
+      "delivered": "{name} brought pads on {date}.",
+      "askNote": "Asking shares your name with {name} for this request only.",
+      "seesTitle": "What {name} can see",
+      "seesName": "Your name, only on her follow-up list",
+      "seesNoName": "Not your name. She sees only how many women need help.",
+      "seesActions": "What needs action: pads soon, an Hb test, or a check-in",
+      "seesNever": "Never your diary, chats, symptoms or lab results",
+      "leave": "Stop sharing with my ASHA",
+      "leaveConfirm": "Stop sharing with your ASHA worker? You can join again with her code."
+    },
+    "today": {
+      "hello": "Namaste, {name}",
+      "women": "Women joined: {n}",
+      "codeCard": "Your code:",
+      "carryTitle": "Carry today",
+      "carryPacks": "pad packs",
+      "carryHb": "Hb test slips",
+      "listTitle": "Visits",
+      "empty": "No visits needed today.",
+      "packs": "Pad packs: {n}",
+      "noName": "Name not set",
+      "done": "Done",
+      "private": "Women who keep their name private: {pads} need pads, {hb} need an Hb test, {quiet} have not checked in. Mention it at your next group meeting.",
+      "monthTitle": "This month",
+      "monthVisits": "Visits done",
+      "monthPacks": "Pad packs given",
+      "monthHb": "Hb referrals",
+      "signin": "Sign in to see your list.",
+      "noAccess": "This login isn't an ASHA account. Ask your organisation to add you.",
+      "unavailable": "Could not load your list. Try again.",
+      "refresh": "Refresh",
+      "reason": {
+        "request": "Asked you for pads",
+        "pads": "Period soon, running out of pads",
+        "hb": "Hb test advised",
+        "quiet": "No check-in for {n} days"
+      }
+    },
+    "team": {
+      "title": "ASHA workers",
+      "intro": "Add your ASHA workers. Each one gets a code. Women type it in SAKHI to join her, and she sees her own follow-up list.",
+      "name": "Name",
+      "email": "Email (her SAKHI login)",
+      "village": "Village",
+      "add": "Add ASHA",
+      "code": "Code",
+      "remove": "Remove",
+      "removeConfirm": "Remove {name}? Women linked to her will need a new code.",
+      "empty": "No ASHA workers yet.",
+      "back": "Dashboard",
+      "noAccess": "Only organisation staff can manage ASHA workers."
+    }
   },
 };
 

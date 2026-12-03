@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, WifiSlash, Microphone, ShieldCheck } from "@phosphor-icons/react";
+import { AndroidLogo, ArrowRight, WifiSlash, Microphone, ShieldCheck } from "@phosphor-icons/react";
+
+/** Latest Android build, republished by .github/workflows/android-apk.yml on every mobile change. */
+const ANDROID_APK = "https://github.com/santhoshm13/SAKHI/releases/download/android-latest/sakhi.apk";
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
@@ -62,7 +65,17 @@ export function Hero() {
           >
             {t("landing.sampleData")}
           </Link>
+          <a
+            href={ANDROID_APK}
+            aria-label={`${t("landing.installAndroid")}, ${t("landing.installAndroidNote")}`}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-700/25 bg-white/70 px-6 py-3.5 text-sm font-semibold text-plum-900 transition-[background-color,border-color,transform] duration-150 hover:border-emerald-700/50 hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+          >
+            <AndroidLogo size={18} weight="duotone" className="text-emerald-600" aria-hidden="true" />
+            {t("landing.installAndroid")}
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">APK</span>
+          </a>
         </motion.div>
+
 
         <motion.ul {...rise(0.36)} className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
           <li className="inline-flex items-center gap-2">

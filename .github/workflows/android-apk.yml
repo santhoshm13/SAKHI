@@ -11,6 +11,9 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    # contents: write lets the job publish the APK to the android-latest release
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
@@ -55,3 +58,18 @@ jobs:
           name: sakhi-android-apk
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # A public, permanent download for the landing page's "Get the Android app" link:
+      # https://github.com/<repo>/releases/download/android-latest/sakhi.apk
+      # (Actions artifacts need a GitHub login and expire, so they can't be linked publicly.)
+      - name: Publish to the android-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk sakhi.apk
+          if ! gh release view android-latest --repo "$REPO" >/dev/null 2>&1; then
+            gh release create android-latest --repo "$REPO" --latest=false --title "Sakhi for Android (latest build)" --notes "Built automatically from main. To install, open sakhi.apk on an Android phone and allow installs from your browser when asked."
+          fi
+          gh release upload android-latest sakhi.apk --repo "$REPO" --clobber
