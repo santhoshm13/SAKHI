@@ -305,3 +305,15 @@ div[data-nextjs-portal] {
   height: 0 !important;
 }
 
+
+/* Auth screen: on desktop, render at a denser 90% scale (same as 90% browser zoom).
+   Viewport units inside a zoomed element shrink with it, so heights use --auth-vh. */
+[data-auth-screen] {
+  --auth-vh: 100dvh;
+}
+@media (min-width: 1024px) {
+  [data-auth-screen] {
+    zoom: 0.9;
+    --auth-vh: calc(100dvh / 0.9);
+  }
+}

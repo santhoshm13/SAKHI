@@ -13,16 +13,21 @@ import {
   EyeSlash,
   Lock,
   WarningCircle,
-  Globe,
   Check,
+  CheckCircle,
+  Circle,
 } from "@phosphor-icons/react";
 import { SakhiSpinner } from "@/components/SakhiSpinner";
 import { PetalWind } from "@/components/PetalWind";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
+import { AuthField } from "@/components/auth/AuthField";
+import { ForgotPasswordPanel } from "@/components/auth/ForgotPasswordPanel";
+import { AuthStagePreview } from "@/components/auth/AuthStagePreview";
 
 type AuthTab = "signin" | "signup";
 type PreviewMode = "her" | "mom";
+type FieldName = "name" | "email" | "password" | "confirm";
 
 interface AuthScreenProps {
   initialTab?: AuthTab;
@@ -203,6 +208,9 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
   const [googleBusy, setGoogleBusy] = useState(false);
   const [demoBusy, setDemoBusy] = useState<"her" | "pregnancy" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [capsLock, setCapsLock] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   useEffect(() => {
     if (urlTab) setTab(urlTab);
@@ -266,6 +274,8 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
   const switchTab = (next: AuthTab) => {
     setTab(next);
     setError(null);
+    setFieldErrors({});
+    setForgotOpen(false);
     if (next === "signup") setSignupStep(1);
   };
 
@@ -276,28 +286,20 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedName = name.trim();
 
+    const errs: Partial<Record<FieldName, string>> = {};
+    if (tab === "signup" && trimmedName.length < 2) errs.name = t("auth.nameTooShort");
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) errs.email = t("auth.validEmailRequired");
     if (tab === "signup") {
-      if (trimmedName.length < 2) {
-        setError(t("auth.nameTooShort"));
-        return;
-      }
-      if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        setError(t("auth.validEmailRequired"));
-        return;
-      }
-      if (password.length < 8) {
-        setError(t("auth.passwordTooShort"));
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError(t("auth.passwordsDoNotMatch"));
-        return;
-      }
-    } else {
-      if (!trimmedEmail || !password) {
-        setError(t("auth.invalidCredentials"));
-        return;
-      }
+      if (password.length < 8) errs.password = t("auth.passwordTooShort");
+      else if (password !== confirmPassword) errs.confirm = t("auth.passwordsDoNotMatch");
+    } else if (!password) {
+      errs.password = t("auth.passwordRequired", "Enter your password.");
+    }
+    setFieldErrors(errs);
+    const firstInvalid = (["name", "email", "password", "confirm"] as FieldName[]).find((f) => errs[f]);
+    if (firstInvalid) {
+      document.getElementById(`auth-${firstInvalid}`)?.focus();
+      return;
     }
 
     setSubmitting(true);
@@ -333,7 +335,7 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
       });
 
       if (!signInRes || signInRes.error) {
-        setError(signInRes?.error || "Invalid email or password.");
+        setError(signInRes?.error === "CredentialsSignin" || !signInRes?.error ? t("auth.invalidCredentials") : signInRes.error);
         setSubmitting(false);
         return;
       }
@@ -402,9 +404,9 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
   const busy = submitting || googleBusy || demoBusy !== null;
 
   return (
-    <div className="relative min-h-[100dvh] bg-cream text-ink lg:grid lg:grid-cols-[46fr_54fr]">
+    <div data-auth-screen className="relative min-h-[var(--auth-vh)] bg-cream text-ink lg:grid lg:grid-cols-[46fr_54fr]">
       {/* Compact header on mobile; full sticky sanctuary stage on desktop */}
-      <aside className="relative overflow-hidden bg-plum-900 text-cream px-6 py-5 lg:sticky lg:top-0 lg:h-[100dvh] lg:px-12 lg:py-8 flex flex-col justify-between">
+      <aside className="relative overflow-hidden bg-plum-900 text-cream px-6 py-5 lg:sticky lg:top-0 lg:h-[var(--auth-vh)] lg:overflow-y-auto lg:px-12 lg:py-8 flex flex-col justify-between">
         <PetalWind contained className="pointer-events-none absolute inset-0 z-[1] h-full w-full" />
         {/* Soft breathing blooms inside the sanctuary stage */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -463,8 +465,8 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
           </div>
         </div>
 
-        {/* Repositioned lower doll visual: prominent, borderless, soft pastel/dreamy pale appearance */}
-        <div className="relative z-0 hidden lg:flex flex-1 items-center justify-center overflow-hidden w-full min-h-0 py-2">
+        {/* Mode preview: sample reading + real features */}
+        <div className="relative z-10 hidden lg:flex flex-1 w-full min-h-0 py-6 [@media(max-height:684px)]:py-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={previewMode}
@@ -472,34 +474,9 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-[370px] xl:max-w-[430px] aspect-square flex items-center justify-center select-none pointer-events-none"
+              className="m-auto flex w-full justify-center"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewMode === "her" ? "/her-mode-preview.png" : "/mom-mode-preview.png"}
-                alt=""
-                className="w-full h-full object-contain"
-                style={{
-                  opacity: 0.68,
-                  filter: "brightness(1.12) contrast(0.96)",
-                  maskImage:
-                    "radial-gradient(ellipse 88% 86% at 50% 50%, black 40%, rgba(0, 0, 0, 0.5) 70%, transparent 95%)",
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 88% 86% at 50% 50%, black 40%, rgba(0, 0, 0, 0.5) 70%, transparent 95%)",
-                }}
-              />
-
-              {/* Delicate light pastel / pale dreamy wash overlay */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-gradient-to-tr from-lavender-200/10 via-blush-200/15 to-white/10 mix-blend-screen pointer-events-none opacity-80"
-                style={{
-                  maskImage:
-                    "radial-gradient(ellipse 88% 86% at 50% 50%, black 40%, rgba(0, 0, 0, 0.5) 70%, transparent 95%)",
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 88% 86% at 50% 50%, black 40%, rgba(0, 0, 0, 0.5) 70%, transparent 95%)",
-                }}
-              />
+              <AuthStagePreview mode={previewMode} />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -532,40 +509,54 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
             <LanguageSelector variant="pill" />
           </div>
 
+          {forgotOpen ? (
+            <ForgotPasswordPanel
+              initialEmail={email}
+              onBack={(resetEmail) => {
+                setEmail(resetEmail);
+                setPassword("");
+                setFieldErrors({});
+                setError(null);
+                setForgotOpen(false);
+              }}
+            />
+          ) : (
+          <>
           {/* Mode tabs: Sign In / Create Account */}
           <div
             role="tablist"
             aria-label="Account access mode"
-            className="grid grid-cols-2 rounded-full bg-cream-deep p-1 mb-6"
+            className="grid grid-cols-2 rounded-full bg-cream-deep p-1 mb-7 ring-1 ring-plum-900/5"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "signin"}
-              onClick={() => switchTab("signin")}
-              className={`rounded-full py-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
-                tab === "signin"
-                  ? "bg-cream text-plum-900"
-                  : "text-plum-800/80 hover:text-plum-900"
-              }`}
-            >
-              {t("auth.signIn")}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "signup"}
-              onClick={() => switchTab("signup")}
-              className={`rounded-full py-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
-                tab === "signup"
-                  ? "bg-cream text-plum-900"
-                  : "text-plum-800/80 hover:text-plum-900"
-              }`}
-            >
-              {t("auth.createAccount")}
-            </button>
+            {(
+              [
+                { id: "signin", label: t("auth.signIn") },
+                { id: "signup", label: t("auth.createAccount") },
+              ] as const
+            ).map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`auth-tab-${item.id}`}
+                  aria-selected={active}
+                  aria-controls="auth-panel"
+                  onClick={() => switchTab(item.id)}
+                  className={`rounded-full py-2.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${
+                    active
+                      ? "bg-white text-plum-900 shadow-[0_1px_3px_rgba(42,21,47,0.12)]"
+                      : "text-plum-800/75 hover:text-plum-900"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
+          <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${tab}`}>
           {tab === "signup" && signupStep === 1 ? (
             <div className="space-y-4">
               <header className="mb-2">
@@ -577,24 +568,27 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
                 </p>
               </header>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div role="radiogroup" aria-label={t("auth.selectLanguageTitle")} className="grid grid-cols-2 gap-2.5">
                 {languages.map((l) => {
                   const isSelected = l.code === language;
                   return (
                     <button
                       key={l.code}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      lang={l.code}
                       onClick={() => setLanguage(l.code)}
-                      className={`flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer ${
+                      className={`flex flex-col items-start rounded-xl border px-3.5 py-3 text-left transition-[background-color,border-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
                         isSelected
-                          ? "bg-plum-900 text-cream border-plum-900 shadow-md ring-2 ring-lavender-400"
-                          : "bg-white hover:bg-cream-deep/60 text-plum-900 border-plum-900/15"
+                          ? "bg-plum-900 text-cream border-plum-900"
+                          : "bg-white/80 hover:bg-white hover:border-plum-900/30 text-plum-900 border-plum-900/15"
                       }`}
                     >
-                      <div className="flex w-full items-center justify-between">
-                        <span className="text-lg font-bold tracking-tight">{l.nativeName}</span>
-                        {isSelected && <Check size={18} weight="bold" className="text-cream" />}
-                      </div>
+                      <span className="flex w-full items-center justify-between">
+                        <span className="text-lg font-semibold tracking-tight">{l.nativeName}</span>
+                        {isSelected && <Check size={18} weight="bold" aria-hidden="true" className="text-lavender-200" />}
+                      </span>
                       <span className={`text-xs mt-0.5 ${isSelected ? "text-cream/75" : "text-ink-soft"}`}>
                         {l.name}
                       </span>
@@ -606,7 +600,7 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
               <button
                 type="button"
                 onClick={() => setSignupStep(2)}
-                className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-full bg-plum-900 px-6 py-3.5 text-sm font-medium text-cream hover:bg-plum-800 active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer shadow-sm"
+                className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-full bg-plum-900 px-6 py-3.5 text-sm font-medium text-cream hover:bg-plum-800 active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
               >
                 <span>{t("common.continue")}</span>
                 <ArrowRight size={16} weight="bold" aria-hidden="true" />
@@ -615,19 +609,17 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
           ) : (
             <>
               {tab === "signup" && (
-                <div className="mb-3">
-                  <button
-                    type="button"
-                    onClick={() => setSignupStep(1)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-lavender-700 hover:text-plum-900 transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft size={14} weight="bold" />
-                    <span>{t("auth.selectLanguageTitle")} ({languages.find((l) => l.code === language)?.nativeName})</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setSignupStep(1)}
+                  className="mb-4 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-lavender-600 hover:text-plum-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
+                >
+                  <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+                  <span>{t("auth.selectLanguageTitle")} ({languages.find((l) => l.code === language)?.nativeName})</span>
+                </button>
               )}
 
-              <header className="mb-5">
+              <header className="mb-6">
                 <h1 className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-plum-900">
                   {tab === "signin" ? t("auth.signInTitle") : t("auth.signUpTitle")}
                 </h1>
@@ -646,71 +638,71 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
                 </div>
               )}
 
-              <form onSubmit={handleManualSubmit} noValidate className="space-y-3.5">
+              <form onSubmit={handleManualSubmit} noValidate className="space-y-4">
                 {tab === "signup" && (
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="auth-name" className="text-sm font-medium text-plum-800">
-                      {t("auth.fullName")}
-                    </label>
-                    <input
-                      id="auth-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={t("auth.fullNamePlaceholder")}
-                      disabled={busy}
-                      className="w-full rounded-xl border border-plum-900/15 bg-cream-deep/65 px-4 py-3 text-base text-plum-900 placeholder:text-ink-soft/60 focus:bg-white focus:border-lavender-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500/40 transition-colors duration-150 disabled:opacity-60"
-                    />
-                  </div>
+                  <AuthField
+                    id="auth-name"
+                    name="name"
+                    label={t("auth.fullName")}
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={t("auth.fullNamePlaceholder")}
+                    disabled={busy}
+                    error={fieldErrors.name}
+                  />
                 )}
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-email" className="text-sm font-medium text-plum-800">
-                    {t("auth.email")}
-                  </label>
-                  <input
-                    id="auth-email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t("auth.emailPlaceholder")}
-                    disabled={busy}
-                    className="w-full rounded-xl border border-plum-900/15 bg-cream-deep/65 px-4 py-3 text-base text-plum-900 placeholder:text-ink-soft/60 focus:bg-white focus:border-lavender-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500/40 transition-colors duration-150 disabled:opacity-60"
-                  />
-                </div>
+                <AuthField
+                  id="auth-email"
+                  name="email"
+                  label={t("auth.email")}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("auth.emailPlaceholder")}
+                  disabled={busy}
+                  error={fieldErrors.email}
+                />
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-password" className="text-sm font-medium text-plum-800">
-                    {t("auth.password")}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="auth-password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete={tab === "signup" ? "new-password" : "current-password"}
-                      required
-                      minLength={tab === "signup" ? 8 : undefined}
-                      aria-describedby={tab === "signup" ? "auth-password-hint" : undefined}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={t("auth.passwordPlaceholder")}
-                      disabled={busy}
-                      className="w-full rounded-xl border border-plum-900/15 bg-cream-deep/65 pl-4 pr-12 py-3 text-base text-plum-900 placeholder:text-ink-soft/60 focus:bg-white focus:border-lavender-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500/40 transition-colors duration-150 disabled:opacity-60"
-                    />
+                <AuthField
+                  id="auth-password"
+                  name="password"
+                  label={t("auth.password")}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={tab === "signup" ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyUp={(e) => setCapsLock(e.getModifierState("CapsLock"))}
+                  onBlur={() => setCapsLock(false)}
+                  placeholder={tab === "signup" ? t("auth.passwordPlaceholder") : undefined}
+                  disabled={busy}
+                  error={fieldErrors.password}
+                  labelAction={
+                    tab === "signin" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError(null);
+                          setFieldErrors({});
+                          setForgotOpen(true);
+                        }}
+                        className="rounded-md text-sm font-medium text-lavender-600 hover:text-plum-900 underline-offset-4 hover:underline transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
+                      >
+                        {t("auth.forgotPassword")}
+                      </button>
+                    ) : null
+                  }
+                  trailing={
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       aria-pressed={showPassword}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-ink-soft hover:text-plum-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2.5 text-ink-soft hover:text-plum-900 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
                     >
                       {showPassword ? (
                         <EyeSlash size={18} weight="regular" aria-hidden="true" />
@@ -718,39 +710,56 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
                         <Eye size={18} weight="regular" aria-hidden="true" />
                       )}
                     </button>
-                  </div>
-                  {tab === "signup" && (
-                    <p id="auth-password-hint" className="text-sm text-ink-soft">
-                      {t("auth.passwordHint")}
-                    </p>
-                  )}
-                </div>
+                  }
+                  hint={
+                    capsLock || tab === "signup" ? (
+                      <div className="space-y-1">
+                        {capsLock && (
+                          <p className="font-medium text-plum-800">{t("auth.capsLockOn", "Caps Lock is on")}</p>
+                        )}
+                        {tab === "signup" && (
+                          <p className="flex items-center gap-1.5">
+                            {password.length >= 8 ? (
+                              <CheckCircle size={16} weight="fill" aria-hidden="true" className="text-lavender-500" />
+                            ) : (
+                              <Circle size={16} aria-hidden="true" className="text-ink-faint" />
+                            )}
+                            <span>{t("auth.passwordHint")}</span>
+                          </p>
+                        )}
+                      </div>
+                    ) : undefined
+                  }
+                />
 
                 {tab === "signup" && (
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="auth-confirm" className="text-sm font-medium text-plum-800">
-                      {t("auth.confirmPassword")}
-                    </label>
-                    <input
-                      id="auth-confirm"
-                      name="confirmPassword"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder={t("auth.confirmPasswordPlaceholder")}
-                      disabled={busy}
-                      className="w-full rounded-xl border border-plum-900/15 bg-cream-deep/65 px-4 py-3 text-base text-plum-900 placeholder:text-ink-soft/60 focus:bg-white focus:border-lavender-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500/40 transition-colors duration-150 disabled:opacity-60"
-                    />
-                  </div>
+                  <AuthField
+                    id="auth-confirm"
+                    name="confirmPassword"
+                    label={t("auth.confirmPassword")}
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder={t("auth.confirmPasswordPlaceholder")}
+                    disabled={busy}
+                    error={fieldErrors.confirm}
+                    hint={
+                      !fieldErrors.confirm && confirmPassword && confirmPassword === password ? (
+                        <span className="flex items-center gap-1.5">
+                          <CheckCircle size={16} weight="fill" aria-hidden="true" className="text-lavender-500" />
+                          {t("auth.passwordsMatch", "Passwords match")}
+                        </span>
+                      ) : undefined
+                    }
+                  />
                 )}
 
                 <button
                   type="submit"
                   disabled={busy}
                   aria-busy={submitting}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-full bg-plum-900 px-6 py-3.5 text-sm font-medium text-cream hover:bg-plum-800 active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                  className="!mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full bg-plum-900 px-6 py-3.5 text-sm font-medium text-cream hover:bg-plum-800 active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
                 >
                   {submitting ? (
                     <>
@@ -767,7 +776,11 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
               </form>
 
               {/* Alternative sign-in */}
-              <p className="my-4 text-center text-sm text-plum-800/80">{t("auth.or")}</p>
+              <div className="my-5 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-plum-900/10" />
+                <span className="text-xs font-medium uppercase tracking-wider text-ink-soft">{t("auth.or")}</span>
+                <span className="h-px flex-1 bg-plum-900/10" />
+              </div>
 
               {/* Google OAuth */}
               <button
@@ -802,6 +815,9 @@ export default function AuthScreen({ initialTab = "signin" }: AuthScreenProps) {
                 <span>{googleBusy ? t("common.loading") : t("auth.continueWithGoogle")}</span>
               </button>
             </>
+          )}
+          </div>
+          </>
           )}
 
           {/* Guest sample exploration */}
