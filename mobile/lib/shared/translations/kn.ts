@@ -315,6 +315,12 @@ export const kn: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "ಗೋಚರತೆ",
+    "appearance_system": "ಫೋನ್‌ನಂತೆ",
+    "appearance_light": "ಲೈಟ್",
+    "appearance_dark": "ಡಾರ್ಕ್",
+    "appearanceHint": "\"ಫೋನ್‌ನಂತೆ\" ನಿಮ್ಮ ಫೋನ್‌ನ ಲೈಟ್ ಅಥವಾ ಡಾರ್ಕ್ ಸೆಟ್ಟಿಂಗ್ ಅನುಸರಿಸುತ್ತದೆ.",
+    "appearanceNextOpen": "ಉಳಿಸಲಾಗಿದೆ. ಮುಂದಿನ ಬಾರಿ ತೆರೆದಾಗ ಸಖಿ ಬದಲಾಗುತ್ತದೆ.",
     "language": "ಭಾಷೆ",
     "pinCurrent": "ಪ್ರಸ್ತುತ 4-ಅಂಕಿಯ ಪಿನ್",
     "title": "ಸೆಟ್ಟಿಂಗ್ಸ್",

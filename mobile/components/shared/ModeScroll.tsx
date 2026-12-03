@@ -33,6 +33,25 @@ export function ModeScroll({ header, children, refreshing, onRefresh, loading }:
   const ref = useRef<ScrollViewInstance>(null);
   useScrollToTop(ref as any);
 
+  // The spinner only shows for a refresh she pulled for. Background refetches (opening a tab,
+  // refreshing the saved dashboard, after a save) used to show it too, so the screen jumped
+  // as if it had been pulled.
+  const [pulled, setPulled] = useState(false);
+  const sawRefetch = useRef(false);
+  useEffect(() => {
+    if (!pulled) return;
+    if (refreshing) sawRefetch.current = true;
+    else if (sawRefetch.current) {
+      sawRefetch.current = false;
+      setPulled(false);
+    }
+  }, [pulled, refreshing]);
+  useEffect(() => {
+    if (!pulled) return;
+    const id = setTimeout(() => setPulled(false), 8_000); // never spin forever
+    return () => clearTimeout(id);
+  }, [pulled]);
+
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     const next = e.contentOffset.y;
@@ -68,7 +87,7 @@ export function ModeScroll({ header, children, refreshing, onRefresh, loading }:
           gap: 16,
         }}
         keyboardShouldPersistTaps="handled"
-        refreshControl={onRefresh ? <RefreshControl refreshing={Boolean(refreshing)} onRefresh={() => { selectHaptic(); onRefresh(); }} tintColor={palette.pink500} colors={[palette.pink500]} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={pulled} onRefresh={() => { selectHaptic(); sawRefetch.current = false; setPulled(true); onRefresh(); }} tintColor={palette.pink500} colors={[palette.pink500]} /> : undefined}
       >
         {header}
         {loading ? (

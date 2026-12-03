@@ -315,6 +315,12 @@ export const hi: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "दिखावट",
+    "appearance_system": "फ़ोन के अनुसार",
+    "appearance_light": "लाइट",
+    "appearance_dark": "डार्क",
+    "appearanceHint": "\"फ़ोन के अनुसार\" आपके फ़ोन की लाइट या डार्क सेटिंग का पालन करता है।",
+    "appearanceNextOpen": "सहेजा गया। अगली बार खोलने पर सखी बदल जाएगी।",
     "language": "भाषा",
     "pinCurrent": "वर्तमान 4-अंकीय पिन",
     "title": "सेटिंग्स",

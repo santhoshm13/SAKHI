@@ -315,6 +315,12 @@ export const te: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "రూపం",
+    "appearance_system": "ఫోన్ లాగే",
+    "appearance_light": "లైట్",
+    "appearance_dark": "డార్క్",
+    "appearanceHint": "\"ఫోన్ లాగే\" మీ ఫోన్ లైట్ లేదా డార్క్ సెట్టింగ్‌ను అనుసరిస్తుంది.",
+    "appearanceNextOpen": "సేవ్ అయింది. తదుపరిసారి తెరిచినప్పుడు సఖి మారుతుంది.",
     "language": "భాష",
     "pinCurrent": "ప్రస్తుత 4-అంకెల పిన్",
     "title": "సెట్టింగులు",

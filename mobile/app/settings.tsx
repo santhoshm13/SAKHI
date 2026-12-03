@@ -10,6 +10,7 @@ import {
   CaretLeft,
   Check,
   CheckCircle,
+  CircleHalf,
   DownloadSimple,
   EyeSlash,
   Globe,
@@ -63,7 +64,7 @@ import {
   type VoiceStyle,
 } from "@/lib/voice";
 import { palette, radii } from "@/theme";
-import { themed } from "@/theme/scheme";
+import { appearancePref, setAppearancePref, themed, type AppearancePref } from "@/theme/scheme";
 
 function SectionTitle({ icon: I, children }: { icon: Icon; children: string }) {
   return (
@@ -128,6 +129,15 @@ export default function SettingsScreen() {
       )?.profile?.preferred_name || "",
   );
   const [voiceOn, setVoiceOn] = useState(true);
+  const [appearance, setAppearance] = useState<AppearancePref>(appearancePref);
+  const [appearanceLater, setAppearanceLater] = useState(false);
+  const chooseAppearance = async (p: AppearancePref) => {
+    if (p === appearance) return;
+    setAppearance(p);
+    successHaptic();
+    const appliedNow = await setAppearancePref(p);
+    setAppearanceLater(!appliedNow && p !== appearancePref);
+  };
   const [style, setStyle] = useState<VoiceStyle>("girl");
   const [privateMode, setPrivateMode] = useState(false);
   const [privacyMsg, setPrivacyMsg] = useState<string | null>(null);
@@ -331,6 +341,33 @@ export default function SettingsScreen() {
               );
             })}
           </View>
+        </Panel>
+
+        {/* Appearance: System / Light / Dark */}
+        <Panel>
+          <SectionTitle icon={CircleHalf}>{t("settings.appearance")}</SectionTitle>
+          <View style={styles.langGrid} accessibilityRole="radiogroup">
+            {(["system", "light", "dark"] as const).map((p) => {
+              const on = p === appearance;
+              return (
+                <PressableScale
+                  key={p}
+                  onPress={() => void chooseAppearance(p)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  style={[styles.langChip, on ? styles.langChipActive : styles.langChipInactive]}
+                >
+                  {on ? <Check size={14} color={palette.cream} weight="bold" /> : null}
+                  <AppText style={[styles.langText, { color: on ? palette.cream : palette.plum900 }]}>
+                    {t(`settings.appearance_${p}`)}
+                  </AppText>
+                </PressableScale>
+              );
+            })}
+          </View>
+          <AppText style={[styles.rowHint, { marginTop: 8 }]}>
+            {appearanceLater ? t("settings.appearanceNextOpen") : t("settings.appearanceHint")}
+          </AppText>
         </Panel>
 
         {/* Voice Replies */}

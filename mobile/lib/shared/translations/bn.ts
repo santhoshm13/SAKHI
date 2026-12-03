@@ -315,6 +315,12 @@ export const bn: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "চেহারা",
+    "appearance_system": "ফোনের মতো",
+    "appearance_light": "লাইট",
+    "appearance_dark": "ডার্ক",
+    "appearanceHint": "\"ফোনের মতো\" আপনার ফোনের লাইট বা ডার্ক সেটিং মেনে চলে।",
+    "appearanceNextOpen": "সংরক্ষিত। পরের বার খুললে সখী বদলে যাবে।",
     "language": "ভাষা",
     "pinCurrent": "বর্তমান ৪-সংখ্যার পिन",
     "title": "সেটিংস",

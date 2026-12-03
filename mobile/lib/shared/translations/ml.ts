@@ -315,6 +315,12 @@ export const ml: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "രൂപം",
+    "appearance_system": "ഫോണിലേതുപോലെ",
+    "appearance_light": "ലൈറ്റ്",
+    "appearance_dark": "ഡാർക്ക്",
+    "appearanceHint": "\"ഫോണിലേതുപോലെ\" നിങ്ങളുടെ ഫോണിന്റെ ലൈറ്റ് അല്ലെങ്കിൽ ഡാർക്ക് ക്രമീകരണം പിന്തുടരുന്നു.",
+    "appearanceNextOpen": "സേവ് ചെയ്തു. അടുത്ത തവണ തുറക്കുമ്പോൾ സഖി മാറും.",
     "language": "ഭാഷ",
     "pinCurrent": "നിലവിലെ 4-അക്ക പിൻ",
     "title": "ക്രമീകരണങ്ങൾ",

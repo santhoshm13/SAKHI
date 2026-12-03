@@ -1,5 +1,6 @@
 /**
- * Light or dark, chosen once at launch from the phone's appearance setting.
+ * Light or dark, chosen once at launch: her choice in Settings (System, Light or
+ * Dark), where System follows the phone's appearance setting.
  *
  * Every colour in the app goes through `themed()`. In light mode it returns the
  * colour untouched. In dark mode it keeps the hue and remaps lightness so the
@@ -11,9 +12,48 @@
  * them. Instead the app holds the launch appearance (native chrome included)
  * until it is next opened.
  */
-import { Appearance } from "react-native";
+import * as SecureStore from "expo-secure-store";
+import { Appearance, DevSettings, Platform } from "react-native";
 
-export const isDark = Appearance.getColorScheme() === "dark";
+export type AppearancePref = "system" | "light" | "dark";
+const PREF_KEY = "sakhi_appearance";
+
+// Read synchronously: the palette below is built before the first render
+function readPref(): AppearancePref {
+  try {
+    const v = Platform.OS === "web" ? globalThis.localStorage?.getItem(PREF_KEY) : SecureStore.getItem(PREF_KEY);
+    return v === "light" || v === "dark" ? v : "system";
+  } catch {
+    return "system";
+  }
+}
+
+/** Her choice in Settings, as the app launched with it. */
+export const appearancePref: AppearancePref = readPref();
+
+export const isDark = appearancePref === "system" ? Appearance.getColorScheme() === "dark" : appearancePref === "dark";
+
+/**
+ * Save a new choice. Web and development builds reload straight away (returns
+ * true); a store build applies it the next time Sakhi opens (returns false).
+ */
+export async function setAppearancePref(pref: AppearancePref): Promise<boolean> {
+  try {
+    if (Platform.OS === "web") globalThis.localStorage?.setItem(PREF_KEY, pref);
+    else await SecureStore.setItemAsync(PREF_KEY, pref);
+  } catch {
+    return false;
+  }
+  if (Platform.OS === "web") {
+    globalThis.location?.reload();
+    return true;
+  }
+  if (__DEV__) {
+    DevSettings.reload();
+    return true;
+  }
+  return false;
+}
 
 try {
   Appearance.setColorScheme?.(isDark ? "dark" : "light");

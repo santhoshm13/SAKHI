@@ -315,6 +315,12 @@ export const ta: TranslationSchema = {
     },
   },
   "settings": {
+    "appearance": "தோற்றம்",
+    "appearance_system": "ஃபோன் போலவே",
+    "appearance_light": "லைட்",
+    "appearance_dark": "டார்க்",
+    "appearanceHint": "\"ஃபோன் போலவே\" உங்கள் ஃபோனின் லைட் அல்லது டார்க் அமைப்பைப் பின்பற்றும்.",
+    "appearanceNextOpen": "சேமிக்கப்பட்டது. அடுத்த முறை திறக்கும்போது சகி மாறும்.",
     "language": "மொழி",
     "pinCurrent": "தற்போதைய 4-இலக்க பின்",
     "title": "அமைப்புகள்",

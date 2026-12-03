@@ -313,6 +313,12 @@ export const en = {
     },
   },
   "settings": {
+    "appearance": "Appearance",
+    "appearance_system": "Same as phone",
+    "appearance_light": "Light",
+    "appearance_dark": "Dark",
+    "appearanceHint": "\"Same as phone\" follows your phone's light or dark setting.",
+    "appearanceNextOpen": "Saved. Sakhi will switch the next time you open it.",
     "language": "Language",
     "pinCurrent": "Current 4-digit PIN",
     "title": "Settings",
