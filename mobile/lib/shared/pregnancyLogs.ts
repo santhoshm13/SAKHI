@@ -1,5 +1,5 @@
-import { todayIso } from "./pregnancyWeeks";
 // GENERATED from frontend/lib/pregnancyLogs.ts by scripts/sync-shared.mjs. Do not edit here.
+import { todayIso } from "./pregnancyWeeks";
 /**
  * Merge a pregnancy vitals entry into the day's existing log without wiping
  * fields that were logged earlier (shared by the check-in form and the chat).

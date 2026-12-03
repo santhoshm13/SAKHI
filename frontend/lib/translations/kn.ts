@@ -205,6 +205,7 @@ export const kn: TranslationSchema = {
     "basedOnCycles": "ನಿಮ್ಮ {count} ಸೈಕಲ್‌ಗಳ ಆಧಾರದ ಮೇಲೆ (ಸಾಮಾನ್ಯವಾಗಿ {mean} ದಿನಗಳು, ±{sd} ದಿನಗಳು)."
   },
   "pregnancy": {
+    "daysToGoShort": "ದಿನಗಳು ಬಾಕಿ",
     "daysToDue": "{days} ದಿನಗಳು ಬಾಕಿ",
     "dueAround": "ಸಂಭವನೀಯ ದಿನಾಂಕ: {date}",
     "weeksPregnant": "{weeks} ವಾರಗಳ ಗರ್ಭಧಾರಣೆ",
@@ -251,6 +252,8 @@ export const kn: TranslationSchema = {
     "mayNotApply": "ಅನ್ವಯಿಸದಿರಬಹುದು",
   },
   "chat": {
+    "askMomHint": "ನಿಮ್ಮ ಗರ್ಭಾವಸ್ಥೆ, ಮಗು ಅಥವಾ ಇಂದು ನಿಮಗೆ ಹೇಗೆ ಅನಿಸುತ್ತಿದೆ ಎಂದು ಕೇಳಿ.",
+    "askHerHint": "ನಿಮ್ಮ ಚಕ್ರ, ಸೆಳೆತ ಅಥವಾ ಮನಸ್ಸಿನಲ್ಲಿರುವ ಯಾವುದರ ಬಗ್ಗೆಯೂ ಕೇಳಿ.",
     "askHerMobile": "ಸಖಿಯನ್ನು ಕೇಳಿ",
     "askMomMobile": "ಸಖಿಯನ್ನು ಕೇಳಿ",
     "herSubtitle": "ನಿಮ್ಮ ಋತುಚಕ್ರ, ಲಕ್ಷಣಗಳು ಅಥವಾ ನೀವು ಹೇಗೆ ಭಾವಿಸುತ್ತಿದ್ದೀರಿ ಎಂದು ಕೇಳಿ.",
@@ -565,6 +568,7 @@ export const kn: TranslationSchema = {
     "signedInAs": "ಎಂದು ಸೈನ್ ಇನ್ ಆಗಿದ್ದಾರೆ"
   },
   "relief": {
+    "painRightNowTitle": "ಈಗಿನ ನೋವು",
     "painCanChange": "ನೋವು ಗಂಟೆಗೊಮ್ಮೆ ಬದಲಾಗಬಹುದು.",
     "painRightNow": "ಈಗ",
     "worst": "ತೀವ್ರ",
@@ -839,6 +843,9 @@ export const kn: TranslationSchema = {
   },
   "hygiene": {
     "period_underwear": "ಪೀರಿಯಡ್ ಒಳಉಡುಪು",
+    "timerOff": "ನಿಮ್ಮ ಮುಟ್ಟು ಸುಮಾರು {days} ದಿನಗಳ ದೂರದಲ್ಲಿದೆ. ಶುರುವಾಗುವ 2 ದಿನ ಮೊದಲು ಬದಲಾವಣೆ ಟೈಮರ್ ಆನ್ ಆಗುತ್ತದೆ.",
+    "spottingOn": "ಸ್ಪಾಟಿಂಗ್ ಅಥವಾ ಬೇಗ ರಕ್ತಸ್ರಾವ? ಆನ್ ಮಾಡಿ",
+    "undo": "ರದ್ದುಮಾಡಿ",
     "title": "ಮುಟ್ಟಿನ ನೈರ್ಮಲ್ಯ",
     "whatDoYouUse": "ನೀವು ಏನನ್ನು ಬಳಸುತ್ತೀರಿ?",
     "changeTimer": "ಬದಲಾಯಿಸುವ ಸಮಯ",
@@ -934,6 +941,7 @@ export const kn: TranslationSchema = {
     "noContacts": "ಯಾವುದೇ ತುರ್ತು ಸಂಪರ್ಕ ಸೇರಿಸಲಾಗಿಲ್ಲ."
   },
   "nearby": {
+    "maternityHospital": "ಹೆರಿಗೆ ಆಸ್ಪತ್ರೆ",
     "title": "ನಿಮ್ಮ ಸಮೀಪದ ಆರೋಗ್ಯ ಸೇವೆಗಳು",
     "phc": "ಪ್ರಾಥಮಿಕ ಆರೋಗ್ಯ ಕೇಂದ್ರ (PHC)",
     "janAushadhi": "ಜನೌಷಧಿ ಕೇಂದ್ರ (ಕಡಿಮೆ ದರದ ಔಷಧಿ)",

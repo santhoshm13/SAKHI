@@ -203,6 +203,7 @@ export const en = {
     "basedOnCycles": "Based on {count} of your cycles (usually {mean} days, give or take {sd} days)."
   },
   "pregnancy": {
+    "daysToGoShort": "days to go",
     "daysToDue": "{days} days to go",
     "dueAround": "Due around {date}",
     "weeksPregnant": "{weeks} weeks pregnant",
@@ -249,6 +250,8 @@ export const en = {
     "mayNotApply": "May not apply",
   },
   "chat": {
+    "askMomHint": "Ask about your pregnancy, your baby or how you feel today.",
+    "askHerHint": "Ask about your cycle, cramps or anything on your mind.",
     "askHerMobile": "Ask Sakhi",
     "askMomMobile": "Ask Sakhi",
     "herSubtitle": "Ask about your cycle, symptoms, or how you're feeling.",
@@ -563,6 +566,7 @@ export const en = {
     "signedInAs": "Signed in as"
   },
   "relief": {
+    "painRightNowTitle": "Pain right now",
     "painCanChange": "Pain can change hour by hour.",
     "painRightNow": "Right now",
     "worst": "Worst",
@@ -837,6 +841,9 @@ export const en = {
   },
   "hygiene": {
     "period_underwear": "Period underwear",
+    "timerOff": "Your period is about {days} days away. The change timer turns on 2 days before it starts.",
+    "spottingOn": "Spotting or bleeding early? Turn it on",
+    "undo": "Undo",
     "title": "Period care",
     "whatDoYouUse": "What do you use?",
     "changeTimer": "Change timer",
@@ -932,6 +939,7 @@ export const en = {
     "noContacts": "No emergency contacts added yet."
   },
   "nearby": {
+    "maternityHospital": "Maternity hospital",
     "title": "Help near you",
     "phc": "Primary health centre (PHC)",
     "janAushadhi": "Jan Aushadhi (low-cost medicines)",

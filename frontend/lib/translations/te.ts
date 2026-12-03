@@ -205,6 +205,7 @@ export const te: TranslationSchema = {
     "basedOnCycles": "మీ {count} సైకిళ్ల ఆధారంగా (సాధారణంగా {mean} రోజులు, ±{sd} రోజులు)."
   },
   "pregnancy": {
+    "daysToGoShort": "రోజులు మిగిలాయి",
     "daysToDue": "{days} రోజులు మిగిలి ఉన్నాయి",
     "dueAround": "అంచనా తేదీ: {date}",
     "weeksPregnant": "{weeks} వారాల గర్భం",
@@ -251,6 +252,8 @@ export const te: TranslationSchema = {
     "mayNotApply": "వర్తించకపోవచ్చు",
   },
   "chat": {
+    "askMomHint": "మీ గర్భం, మీ బిడ్డ లేదా ఈ రోజు మీకు ఎలా అనిపిస్తుందో అడగండి.",
+    "askHerHint": "మీ చక్రం, నొప్పులు లేదా మనసులో ఉన్న ఏదైనా గురించి అడగండి.",
     "askHerMobile": "సఖిని అడగండి",
     "askMomMobile": "సఖిని అడగండి",
     "herSubtitle": "మీ పీరియడ్, లక్షణాలు లేదా మీకు ఎలా అనిపిస్తుందో అడగండి.",
@@ -565,6 +568,7 @@ export const te: TranslationSchema = {
     "signedInAs": "గా సైನ್ ఇన్ అయ్యారు"
   },
   "relief": {
+    "painRightNowTitle": "ఇప్పటి నొప్పి",
     "painCanChange": "నొప్పి గంటగంటకు మారవచ్చు.",
     "painRightNow": "ఇప్పుడు",
     "worst": "తీవ్రమైనది",
@@ -839,6 +843,9 @@ export const te: TranslationSchema = {
   },
   "hygiene": {
     "period_underwear": "పీరియడ్ లోదుస్తులు",
+    "timerOff": "మీ పీరియడ్ సుమారు {days} రోజుల దూరంలో ఉంది. మొదలయ్యే 2 రోజుల ముందు మార్చే టైమర్ ఆన్ అవుతుంది.",
+    "spottingOn": "స్పాటింగ్ లేదా ముందే రక్తస్రావం? ఆన్ చేయండి",
+    "undo": "రద్దు చేయి",
     "title": "పీరియడ్ సంరక్షణ",
     "whatDoYouUse": "మీరు దేనిని ఉపయోగిస్తున్నారు?",
     "changeTimer": "మార్చుకునే సమయం",
@@ -934,6 +941,7 @@ export const te: TranslationSchema = {
     "noContacts": "ఇంకా అత్యవసర పరిచయాలు జోడించలేదు."
   },
   "nearby": {
+    "maternityHospital": "ప్రసూతి ఆసుపత్రి",
     "title": "మీ దగ్గరలోని వైద్య సహాయం",
     "phc": "ప్రాథమిక ఆరోగ్య కేంద్రం (PHC)",
     "janAushadhi": "జన్ ఔషధి (తక్కువ ధర మందులు)",

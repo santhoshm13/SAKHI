@@ -205,6 +205,7 @@ export const hi: TranslationSchema = {
     "basedOnCycles": "आपके {count} चक्रों पर आधारित (आमतौर पर {mean} दिन, ±{sd} दिन)।"
   },
   "pregnancy": {
+    "daysToGoShort": "दिन बाकी",
     "daysToDue": "{days} दिन बाकी",
     "dueAround": "संभावित डिलीवरी: {date}",
     "weeksPregnant": "गर्भावस्था के {weeks} सप्ताह",
@@ -251,6 +252,8 @@ export const hi: TranslationSchema = {
     "mayNotApply": "शायद लागू न हो",
   },
   "chat": {
+    "askMomHint": "अपनी गर्भावस्था, अपने शिशु या आज आप कैसा महसूस कर रही हैं, इसके बारे में पूछिए।",
+    "askHerHint": "अपने चक्र, ऐंठन या मन की किसी भी बात के बारे में पूछिए।",
     "askHerMobile": "सखी से पूछें",
     "askMomMobile": "सखी से पूछें",
     "herSubtitle": "अपने पीरियड, लक्षणों या आप कैसा महसूस कर रही हैं, इस बारे में पूछें।",
@@ -565,6 +568,7 @@ export const hi: TranslationSchema = {
     "signedInAs": "इस रूप में साइन इन किया"
   },
   "relief": {
+    "painRightNowTitle": "अभी दर्द",
     "painCanChange": "दर्द हर घंटे बदल सकता है।",
     "painRightNow": "अभी",
     "worst": "सबसे तेज़",
@@ -839,6 +843,9 @@ export const hi: TranslationSchema = {
   },
   "hygiene": {
     "period_underwear": "पीरियड अंडरवियर",
+    "timerOff": "आपका पीरियड लगभग {days} दिन दूर है। बदलने का टाइमर शुरू होने से 2 दिन पहले चालू होगा।",
+    "spottingOn": "स्पॉटिंग या जल्दी ब्लीडिंग? इसे चालू करें",
+    "undo": "पूर्ववत करें",
     "title": "मासिक धर्म देखभाल",
     "whatDoYouUse": "आप क्या उपयोग करती हैं?",
     "changeTimer": "बदलने का समय",
@@ -934,6 +941,7 @@ export const hi: TranslationSchema = {
     "noContacts": "कोई आपातकालीन संपर्क नहीं जोड़ा गया।"
   },
   "nearby": {
+    "maternityHospital": "प्रसूति अस्पताल",
     "title": "आपके नजदीकी चिकित्सा केंद्र",
     "phc": "प्राथमिक स्वास्थ्य केंद्र (PHC)",
     "janAushadhi": "जन औषधि केंद्र (सस्ती दवाइयां)",
