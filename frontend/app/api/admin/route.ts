@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 
 async function admin() {
   const user = await getSessionUser();
-  if (!user) return { res: NextResponse.json({ error: 'signin' }, { status: 401 }) };
-  if (!isAdmin(user.email)) return { res: NextResponse.json({ error: 'forbidden' }, { status: 403 }) };
+  // 404 rather than 401/403, so the endpoint does not reveal that it exists
+  if (!user || !isAdmin(user.email)) return { res: NextResponse.json({ error: 'Not found' }, { status: 404 }) };
   return { user };
 }
 

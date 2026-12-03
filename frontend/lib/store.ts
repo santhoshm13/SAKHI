@@ -60,7 +60,8 @@ export const ALL_KINDS: DocKind[] = [
 ];
 
 /** Kinds too large for a 4 KB cookie; without Postgres/file storage the browser keeps them. */
-const NO_COOKIE: ReadonlySet<DocKind> = new Set(['chat_her', 'chat_mom']);
+// Never stored in (or read from) cookies; sense_accounts grants access, so a planted cookie must never count
+const NO_COOKIE: ReadonlySet<DocKind> = new Set(['chat_her', 'chat_mom', 'sense_accounts']);
 
 const YEAR = 60 * 60 * 24 * 365;
 const GUEST_COOKIE = 'sakhi_guest_id';
@@ -294,7 +295,7 @@ async function queryWithRetry(pool: any, text: string, params: any[]) {
 export async function readDoc<T>(kind: DocKind, fallback: T, owner?: Owner): Promise<T> {
   const who = owner || (await getOwner());
   const store = await cookies();
-  const legacy = store.get(cookieName(kind, who))?.value;
+  const legacy = NO_COOKIE.has(kind) ? undefined : store.get(cookieName(kind, who))?.value;
 
   let pool = null;
   try {
