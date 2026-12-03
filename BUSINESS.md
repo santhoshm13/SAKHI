@@ -119,7 +119,7 @@ Combined, non-identifiable trends, such as anaemia signs by district, could be o
 
 ## 3. SAKHI Care Store: low-cost pads and essentials
 
-**First partner (November 2026):** Aram Cotton Napkins, a women-led cotton pad maker in Pallipalayam, Erode (4.9 stars from 293 Google reviews; packs of 16 to 24 pads for about ₹75). They agreed to be listed in SAKHI. They are shown in Period care after the free and ₹1 options, with no health claims. Commission and terms are not agreed yet.
+**First partner (November 2026):** Aram Cotton Napkins, a women-led cotton pad maker in Pallipalayam, Erode (4.9 stars from 293 Google reviews; packs of 16 to 24 pads for about ₹75). They agreed to be listed in SAKHI and, after reviewing the app, accepted us as a collaborator (December 2026) and told us it is a very good app. They are shown in Period care after the free and ₹1 options, with no health claims. Commission and terms are not agreed yet.
 
 ### The idea
 

@@ -518,6 +518,36 @@ export async function readAllDocs(owner?: Owner) {
   return out;
 }
 
+/**
+ * Every owner's documents of the given kinds, for SAKHI Sense totals only.
+ * Never send this to a browser: callers must reduce it to aggregate counts.
+ */
+export async function readDocsForAllOwners(kinds: DocKind[]): Promise<{ owner: string; docs: Partial<Record<DocKind, any>>; updatedAt: string | null }[]> {
+  const byOwner = new Map<string, { docs: Partial<Record<DocKind, any>>; updatedAt: string | null }>();
+  const pool = await ensureTable().catch(() => null);
+  if (pool) {
+    const { rows } = await queryWithRetry(pool,
+      `SELECT COALESCE('user:' || lower(u.email), d.owner_key) AS owner, d.kind, d.data, d.updated_at
+       FROM user_documents d LEFT JOIN users u ON u.id = d.user_id
+       WHERE d.kind = ANY($1) ORDER BY d.updated_at ASC`, [kinds]);
+    for (const r of rows) {
+      const o = byOwner.get(r.owner) || { docs: {}, updatedAt: null };
+      o.docs[r.kind as DocKind] = r.data;
+      const at = new Date(r.updated_at).toISOString();
+      if (!o.updatedAt || at > o.updatedAt) o.updatedAt = at;
+      byOwner.set(r.owner, o);
+    }
+  } else if (!dbConfigured() && await fileBackendUsable()) {
+    const db = await loadFile();
+    for (const [owner, docs] of Object.entries(db)) {
+      const picked: Partial<Record<DocKind, any>> = {};
+      for (const k of kinds) if (k in docs) picked[k] = docs[k];
+      byOwner.set(owner, { docs: picked, updatedAt: null });
+    }
+  }
+  return [...byOwner].map(([owner, v]) => ({ owner, ...v }));
+}
+
 /** Reassign documents created during a guest session to the newly signed-in user. */
 export async function claimGuestDocuments(guestOwner: Owner, userOwner: Owner): Promise<void> {
   if (!guestOwner.isGuest || userOwner.isGuest || !userOwner.userId) return;

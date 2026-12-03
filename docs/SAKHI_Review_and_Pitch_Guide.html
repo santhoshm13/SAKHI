@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAKHI · Review and Pitch Guide · Team FAB4</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --plum:#2A152F; --pink:#DB2777; --lav:#8F63C2; --ink:#2B2230; --soft:#6B5F70; --line:#E6DDEA; --pinkLt:#FCE7F1; --lavLt:#F4EEFA; --green:#15803D; --greenLt:#E7F6EC; --amber:#B45309; --amberLt:#FEF3E2; --red:#B91C1C; --redLt:#FDECEC; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: var(--ink); margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--plum); line-height: 1.2; }
+  h1 { font-size: 30pt; margin: 0 0 6px; }
+  h2 { font-size: 17pt; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 2px solid var(--pink); break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 14px 0 5px; break-after: avoid; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  section { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--plum); color: #fff; text-align: left; padding: 5px 7px; font-weight: 700; }
+  td { padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #FBF8FC; }
+  .muted { color: var(--soft); }
+  .small { font-size: 8.8pt; }
+  .kicker { font-size: 9pt; font-weight: 700; letter-spacing: 2px; color: var(--pink); text-transform: uppercase; margin-bottom: 4px; }
+  .box { border-radius: 8px; padding: 9px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .say { background: var(--lavLt); border-left: 4px solid var(--lav); }
+  .say b:first-child { color: var(--lav); }
+  .warn { background: var(--amberLt); border-left: 4px solid var(--amber); }
+  .stop { background: var(--redLt); border-left: 4px solid var(--red); }
+  .ok { background: var(--greenLt); border-left: 4px solid var(--green); }
+  .pink { background: var(--pinkLt); border-left: 4px solid var(--pink); }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: .6px; padding: 1px 6px; border-radius: 9px; white-space: nowrap; }
+  .t-val { background: var(--greenLt); color: var(--green); }
+  .t-built { background: #E8F0FE; color: #1D4ED8; }
+  .t-est { background: var(--lavLt); color: #5B3C88; }
+  .t-plan { background: var(--amberLt); color: var(--amber); }
+  .qa { border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; margin: 0 0 8px; break-inside: avoid; }
+  .qa .q { font-weight: 700; color: var(--plum); margin-bottom: 3px; }
+  .qa .q::before { content: "Q  "; color: var(--pink); }
+  .qa .a::before { content: "A  "; font-weight: 700; color: var(--lav); }
+  .qa .tip { font-size: 8.8pt; color: var(--soft); margin-top: 3px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+  .stat { background: var(--lavLt); border-radius: 8px; padding: 8px 10px; break-inside: avoid; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 20pt; font-weight: 700; color: var(--plum); line-height: 1.1; }
+  .stat .l { font-size: 9pt; }
+  .cover { height: 262mm; display: flex; flex-direction: column; justify-content: space-between; background: var(--plum); color: #fff; margin: -16mm -15mm 0; padding: 22mm 18mm 16mm; }
+  .cover h1 { color: #fff; font-size: 44pt; }
+  .cover .sub { font-family: Cambria, Georgia, serif; font-style: italic; font-size: 17pt; color: #F7C6DC; margin-bottom: 18px; }
+  .cover .pill { display: inline-block; border: 1px solid #6B4A72; background: #4A2B52; border-radius: 14px; padding: 3px 11px; margin: 0 6px 6px 0; font-size: 10pt; font-weight: 700; }
+  .cover .toc { columns: 2; column-gap: 24px; font-size: 10.5pt; color: #EADFF0; }
+  .cover .toc div { margin-bottom: 4px; break-inside: avoid; }
+  .cover .toc b { color: #F7C6DC; }
+  .legend span { margin-right: 10px; }
+  .check li { list-style: none; margin-left: -16px; }
+  .check li::before { content: "☐  "; color: var(--pink); font-weight: 700; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #F3EEF5; padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ COVER -->
+<div class="cover">
+  <div>
+    <div class="kicker" style="color:#F7C6DC">ReFlow 2026 Finale · Review preparation</div>
+    <h1>SAKHI</h1>
+    <div class="sub">Review and pitch guide for Team FAB4</div>
+    <p style="font-size:12pt;color:#EADFF0;max-width:150mm">Everything the team needs before the review and on stage: the pitch scripts, every feature with the evidence behind it, how each machine-learning model was built and tested, the claims we must not make, how to defend the ₹14 lakh ask, and how to answer the judges' hardest questions.</p>
+    <div style="margin-top:14px">
+      <span class="pill">Chennai Institute of Technology</span><span class="pill">Health Tech track</span><span class="pill">Prepared 3 December 2026</span>
+    </div>
+  </div>
+  <div>
+    <div class="toc">
+      <div><b>1</b> · How to use this guide</div>
+      <div><b>2</b> · The pitch: 30-second, 2-minute and 6-minute versions</div>
+      <div><b>3</b> · The problem and its evidence</div>
+      <div><b>4</b> · Every feature and its evidence</div>
+      <div><b>5</b> · The machine-learning models in depth</div>
+      <div><b>6</b> · Claims we must never make</div>
+      <div><b>7</b> · Business model and defending the ₹14 lakh ask</div>
+      <div><b>8</b> · Judge questions and model answers</div>
+      <div><b>9</b> · Live demo plan</div>
+      <div><b>10</b> · Checklist for review day</div>
+      <div><b>11</b> · Sources</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ 1 -->
+<section>
+  <div class="kicker">Section 1</div>
+  <h2>How to use this guide</h2>
+  <p>Judges at a finale reward two things above polish: <b>a clear problem with real numbers</b>, and <b>honesty about what is proven and what is not</b>. A team that says "this is validated, this is an estimate, this is our next step" is trusted. A team caught over-claiming once loses the whole room.</p>
+  <p>Every claim in this guide carries one of four labels. Use the same words out loud.</p>
+  <table>
+    <tr><th style="width:22%">Label</th><th>Meaning</th><th style="width:38%">How to say it</th></tr>
+    <tr><td><span class="tag t-val">VALIDATED</span></td><td>Measured on real data, or a published and validated clinical standard.</td><td>"We tested this on…", "This is the published standard…"</td></tr>
+    <tr><td><span class="tag t-built">BUILT</span></td><td>Working in the app today and covered by automated tests, but not yet tested with real users.</td><td>"This works in the prototype today."</td></tr>
+    <tr><td><span class="tag t-est">ESTIMATE</span></td><td>A calculated figure or price we will test with partners.</td><td>"Our estimate is…", "We will test this price with…"</td></tr>
+    <tr><td><span class="tag t-plan">PLANNED</span></td><td>Not built yet. On the roadmap and in the ask.</td><td>"Next, we will…", "The funding builds…"</td></tr>
+  </table>
+
+  <h3>The five facts every team member must know by heart</h3>
+  <div class="grid3">
+    <div class="stat"><div class="n">57%</div><div class="l">of Indian women aged 15–49 are anaemic (NFHS-5)</div></div>
+    <div class="stat"><div class="n">1 in 5</div><div class="l">young women still don't use a hygienic method (NFHS-6)</div></div>
+    <div class="stat"><div class="n">0.88</div><div class="l">PCOS screen accuracy (ROC-AUC) on 541 Indian women</div></div>
+    <div class="stat"><div class="n">2.1 days</div><div class="l">average forecast error on 1,358 real cycles, beating a 28-day calendar (2.8)</div></div>
+    <div class="stat"><div class="n">₹1.5</div><div class="l">running cost per woman per month at 10,000 users (estimate)</div></div>
+    <div class="stat"><div class="n">₹14 lakh</div><div class="l">pilot ask: 1,000 women, 50 ASHA workers, one district, 12 months</div></div>
+  </div>
+
+  <h3>What is true about our traction today</h3>
+  <table>
+    <tr><th style="width:30%">Fact</th><th>Status</th></tr>
+    <tr><td>Aram Cotton Napkins (Pallipalayam, Erode)</td><td><span class="tag t-val">CONFIRMED</span> Our first collaborator. They reviewed the app, accepted us as a collaborator in December 2026 and called it "a very good app". They are listed in the Care Store after the free and ₹1 options. <b>Commission and terms are not agreed yet.</b></td></tr>
+    <tr><td>NGOs</td><td>6 NGOs contacted for review. Gramalaya (Trichy), Eco Femme (Villupuram), IFMR LEAD and NHM Tamil Nadu are being approached. <b>None has signed.</b></td></tr>
+    <tr><td>Gynaecologist</td><td>Reviewing every red flag using our <code>CLINICAL_REVIEW.md</code> checklist. <b>Not signed off yet.</b></td></tr>
+    <tr><td>Real users</td><td><b>None yet in a formal pilot.</b> The next step is 20–50 women for 2–4 weeks.</td></tr>
+    <tr><td>Automated tests</td><td>70 passing, 3 skipped (the real-data cycle test needs a file download). Checked 3 December 2026.</td></tr>
+  </table>
+  <div class="box warn"><b>Update the deck:</b> slide 4 says "63 automated tests". The suite now has 70 passing. Either say "70" or "about 70".</div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section>
+  <div class="kicker">Section 2</div>
+  <h2>The pitch</h2>
+
+  <h3>The one-line version</h3>
+  <div class="box pink"><b>SAKHI is a free menstrual health companion for Indian women. It turns everyday period check-ins into practical care, early warnings for anaemia, PCOS and pregnancy risk, and a doctor-ready record, in her own language, connected to the ASHA workers who already reach her village.</b></div>
+
+  <h3>30-second version (for the corridor, or when a judge says "tell me quickly")</h3>
+  <div class="box say">
+    <p>"57% of Indian women are anaemic, and one in five young women still can't manage her period safely. Even in Tamil Nadu, where 98% of young women already get pads, one in three girls lacks good hygiene practice. Pads alone don't fix it.</p>
+    <p>SAKHI is a free app, in eight Indian languages, that turns daily period check-ins into care: what to do today, when tiredness and heavy flow mean she needs a blood test, and a one-page summary for her doctor. A safety check runs before any AI. Our PCOS screen scores 0.88 on 541 Indian women.</p>
+    <p>Women never pay. Health departments, CSR sponsors and clinics pay to deploy it. We're asking ₹14 lakh to pilot it with 1,000 women and 50 ASHA workers in one Tamil Nadu district."</p>
+  </div>
+
+  <h3>2-minute version (structure)</h3>
+  <table>
+    <tr><th style="width:16%">Time</th><th style="width:22%">Beat</th><th>What to say</th></tr>
+    <tr><td>0:00–0:20</td><td>Hook</td><td>"India's period problem is bigger than pads." Give 57% anaemia and 1 in 5 without a hygienic method. Then: "Even in Tamil Nadu, with 98% pad use, one in three girls lacks good practice."</td></tr>
+    <tr><td>0:20–0:40</td><td>Who</td><td>Kavya (17, uses cloth, misses school), Lakshmi (26, shares her husband's phone, always tired, never had a blood test), Meera (24, first pregnancy, readings on paper). Say clearly: <i>"these are example users built from our research."</i></td></tr>
+    <tr><td>0:40–1:10</td><td>Solution</td><td>She checks in by chat, voice or tap. A safety check runs first. Then SAKHI gives period care for the product she really uses, an anaemia watch, PCOS and pregnancy screens, and a printable doctor summary. Same account from first period to pregnancy.</td></tr>
+    <tr><td>1:10–1:30</td><td>Proof</td><td>PCOS screen 0.88 AUC on 541 Indian women. Forecast 2.1 days error on 1,358 real cycles versus 2.8 for a calendar. 70 automated tests. Aram Cotton Napkins is our first collaborator.</td></tr>
+    <tr><td>1:30–1:50</td><td>Money</td><td>Free for her, always. NHM pays ₹10–30 per woman a year, clinics pay ₹1,500–3,000 a month, CSR funds districts, and the Care Store earns a small margin. It costs about ₹1.5 per woman a month to run.</td></tr>
+    <tr><td>1:50–2:00</td><td>Ask</td><td>"₹14 lakh, one district, 1,000 women, 50 ASHA workers, 12 months, measured against a baseline."</td></tr>
+  </table>
+
+  <h3>6-minute version: matches the deck (finale format is 5–6 minutes)</h3>
+  <table>
+    <tr><th style="width:8%">Slide</th><th style="width:24%">Title</th><th style="width:10%">Time</th><th>Key line and the one number to land</th></tr>
+    <tr><td>Title</td><td>SAKHI</td><td>0:15</td><td>"A menstrual health companion built for India." Team FAB4, Chennai Institute of Technology.</td></tr>
+    <tr><td>1</td><td>India's period problem is bigger than pads</td><td>0:45</td><td>1 in 5 · 57% · ~1 in 4 miss school · ≤9% have a 28-day cycle. Pilot in Tamil Nadu, where pads alone did not fix it.</td></tr>
+    <tr><td>2</td><td>Everyday check-ins become care</td><td>0:50</td><td>Safety check first. Period care, anaemia watch, risk screens, doctor summary.</td></tr>
+    <tr><td>3</td><td>Innovation</td><td>0:40</td><td>The free link between the public supply chain (pads, ASHA workers, PHCs) and her own health record. Comparison with Kilkari, Flo/Maya and paid urban apps.</td></tr>
+    <tr><td>4</td><td>Prototype and evidence</td><td>0:50</td><td>2.13 vs 2.30 vs 2.81 days. 0.88 PCOS. PBAC. 70 tests. Honest: no real users yet.</td></tr>
+    <tr><td>5</td><td>Market and adoption</td><td>0:40</td><td>10.4 lakh ASHA workers as the route in. Aram confirmed; others being approached.</td></tr>
+    <tr><td>6</td><td>Business model</td><td>0:40</td><td>Four payers. ₹1.5 per woman a month. No ads, no selling data.</td></tr>
+    <tr><td>7</td><td>Impact and ask</td><td>0:45</td><td>1,000 women, 50 ASHAs, the KPIs, ₹14 lakh.</td></tr>
+    <tr><td>Close</td><td>Thank you</td><td>0:10</td><td>"Free for every woman. Built for India. Ready to pilot." Live link: sakhi1.vercel.app</td></tr>
+  </table>
+  <div class="box ok"><b>Rule of thumb on stage:</b> one number per slide, said slowly. If you run long, cut the Innovation slide to 20 seconds, never the evidence or the ask.</div>
+</section>
+
+<!-- ================================================================ 3 -->
+<section>
+  <div class="kicker">Section 3</div>
+  <h2>The problem and its evidence</h2>
+  <p>SAKHI serves all of India. Tamil Nadu is the pilot, chosen because the app already speaks Tamil, and because Tamil Nadu proves that solving pad supply does not solve menstrual health.</p>
+
+  <h3>India-wide figures (lead with these)</h3>
+  <table class="small">
+    <tr><th style="width:18%">Figure</th><th>What it means</th><th style="width:30%">Source</th></tr>
+    <tr><td><b>1 in 5</b></td><td>Women aged 15–24 who don't use a hygienic method of period protection (79.2% do, up from 77.6%).</td><td>NFHS-6 (2023–24, provisional fact sheet)</td></tr>
+    <tr><td><b>73% vs 90%</b></td><td>Hygienic method use, rural vs urban. The rural gap is our target.</td><td>NFHS-5 (2019–21), via FactChecker</td></tr>
+    <tr><td><b>57%</b></td><td>Women aged 15–49 who are anaemic, up from 53% in NFHS-4. NFHS-6's first fact sheet leaves anaemia out, so this is the latest national figure.</td><td>NFHS-5 India fact sheet</td></tr>
+    <tr><td><b>~1 in 4</b></td><td>Girls who miss school during their periods, pooled across studies.</td><td>van Eijk et al., meta-analysis of studies in India, PubMed 26936906</td></tr>
+    <tr><td><b>~10%</b></td><td>Indian women with PCOS (Rotterdam criteria). 5.8% under the stricter NIH criteria. Avoid "1 in 5", which some startups use.</td><td>Bharali et al., <i>Cureus</i> 2022 (meta-analysis)</td></tr>
+    <tr><td><b>≤ 9%</b></td><td>Women in a South Indian study with a textbook 28-day cycle. Average 31.8 days (SD 6.7). Calendar apps get most women wrong.</td><td>South Indian cohort, 8,308 cycles, PubMed 1340049</td></tr>
+    <tr><td><b>10.4 lakh</b></td><td>ASHA workers, the first contact for women's health in villages. Our route in.</td><td>Government figure via news reports (older figure 10.52 lakh, June 2022)</td></tr>
+    <tr><td><b>₹1 a pad</b></td><td>Jan Aushadhi Suvidha pads. 18,000+ Kendras; 100 crore pads sold by January 2026. SAKHI points to these first.</td><td>PIB, March 2026</td></tr>
+  </table>
+
+  <h3>Tamil Nadu figures (use for the pilot story)</h3>
+  <table class="small">
+    <tr><th style="width:18%">Figure</th><th>What it means</th><th style="width:30%">Source</th></tr>
+    <tr><td><b>98.3%</b></td><td>Young women (15–24) in Tamil Nadu using a hygienic method. Supply is largely solved.</td><td>NFHS-5 Tamil Nadu fact sheet</td></tr>
+    <tr><td><b>1.21 crore</b></td><td>Girls and women reached each year by Tamil Nadu's free napkin programme (since 2011).</td><td>DT Next</td></tr>
+    <tr><td><b>~63% / ~66%</b></td><td>Rural / urban girls meeting good-hygiene criteria (changing often, daily bathing, washing with soap). So about <b>1 in 3 does not</b>. 15–23% missed school.</td><td>Study of 393 TN girls aged 11–19, <i>Tamil Nadu Journal of Public Health and Medical Research</i>, reported by DT Next. <b>Publication year not confirmed.</b></td></tr>
+    <tr><td><b>53.4%</b></td><td>Tamil Nadu women aged 15–49 who are anaemic. ICMR 2023–25 found 52.8%.</td><td>NFHS-5 TN; ICMR via DT Next</td></tr>
+  </table>
+  <div class="box say"><b>How to say it:</b> "Tamil Nadu has already solved pad supply: 98% of young women use a hygienic method. Yet one in three girls still lacks good practice, and more than half of women are anaemic. SAKHI solves what comes after the pad: practice, pain and the early warning signs."</div>
+
+  <h3>The four linked problems SAKHI addresses</h3>
+  <ol>
+    <li><b>Hygiene practice and access.</b> Many use cloth without knowing how to wash and dry it safely; some can't afford pads every month.</li>
+    <li><b>Silence and myths.</b> No bathing, no kitchen, no talking. Warning signs get ignored.</li>
+    <li><b>Hidden illness.</b> Heavy or irregular periods often signal anaemia, PCOS or thyroid problems. Without a record, these are found late.</li>
+    <li><b>No continuity.</b> When she becomes pregnant, her history is lost in paper records and short clinic visits.</li>
+  </ol>
+</section>
+
+<!-- ================================================================ 4 -->
+<section>
+  <div class="kicker">Section 4</div>
+  <h2>Every feature and its evidence</h2>
+  <p class="legend small"><span class="tag t-val">VALIDATED</span> real data or published standard &nbsp; <span class="tag t-built">BUILT</span> works today, tested in code &nbsp; <span class="tag t-plan">PLANNED</span> not built yet</p>
+
+  <h3>A. Safety first</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it does</th><th style="width:33%">Evidence and basis</th><th style="width:10%">Status</th></tr>
+    <tr><td><b>Safety check before any AI</b></td><td>Every message is checked by fixed rules <i>before</i> it reaches Gemini or any model. Danger signs (heavy bleeding, seizures or fits, fainting, chest pain, severe headache, blurred vision, suicidal thoughts and more) get urgent guidance: 112/108, the nearest hospital and a family alert.</td><td>Deterministic rules, the same whatever AI is in use (<code>frontend/lib/chat/safety.ts</code>). Covered by <code>safety.test.ts</code>. Red-flag list is being reviewed by our gynaecologist.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Mood check and Tele-MANAS</b></td><td>A short mood check. Low mood or distress offers Tele-MANAS (14416, free, 24/7), in her language.</td><td>Tele-MANAS is the Government of India's national mental-health helpline.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Keeps working without AI</b></td><td>If Gemini is down, over its daily limit or not allowed, a rule-based chat still understands what she reports (it handles "no pain" correctly), saves it, and answers common questions. Danger signs still get urgent guidance.</td><td><code>offlineChat.ts</code>; chat tests. Protects against AI outages and cost spikes.</td><td><span class="tag t-built">BUILT</span></td></tr>
+  </table>
+
+  <h3>B. Period care (menstrual hygiene)</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it does</th><th style="width:33%">Evidence and basis</th><th style="width:10%">Status</th></tr>
+    <tr><td><b>Care for her product</b></td><td>Guidance for pads, cloth, cups, tampons and period underwear, including how to wash and sun-dry cloth and when to replace it.</td><td>General WASH and menstrual-hygiene guidance; <code>hygiene.test.ts</code>; in the gynaecologist's review checklist.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Change timer</b></td><td>Reminds her when it is time to change, based on her product and flow.</td><td><code>hygiene.ts</code>; tested.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Supply check</b></td><td>Estimates how many pads she needs from her own period length and flow and warns before she runs out.</td><td>Calculated from her logs; tested.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Blood-loss score (PBAC)</b></td><td>Pad logging feeds a blood-loss score. A score above 100 signals heavy bleeding and feeds the anaemia watch.</td><td><b>Pictorial Blood loss Assessment Chart</b>, Higham, O'Brien &amp; Shaw, 1990: a published, validated clinical tool. A score over 100 is the standard cut-off.</td><td><span class="tag t-val">VALIDATED</span></td></tr>
+    <tr><td><b>Low-cost access</b></td><td>Points first to free and ₹1 Jan Aushadhi Suvidha pads, ASHA workers and the nearest Kendra.</td><td>PIB: ₹1 a pad, 18,000+ Kendras.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Infection and toxic shock warnings</b></td><td>Lists warning signs and when to see a doctor.</td><td>Standard clinical warning signs; under gynaecologist review.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Myth-busting card</b></td><td>A daily card that challenges one myth (bathing, kitchen, exercise).</td><td>Content under clinical review.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Care Store</b></td><td>"Get more" when supplies are low: free and cheapest options first, then labelled sponsors. Aram Cotton Napkins listed.</td><td>Aram partnership confirmed. Ordering and payment are not built.</td><td><span class="tag t-plan">PARTLY</span></td></tr>
+  </table>
+
+  <h3>C. Cycle and health</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it does</th><th style="width:33%">Evidence and basis</th><th style="width:10%">Status</th></tr>
+    <tr><td><b>Next-period forecast</b></td><td>A Bayesian model that starts from a population average and learns her own cycle. Gives a range and an honest confidence level.</td><td>Tested on <b>1,358 real cycles from 135 women</b> (Marquette University data): 2.13 days error vs 2.81 for a 28-day calendar. Details in section 5.</td><td><span class="tag t-val">VALIDATED</span></td></tr>
+    <tr><td><b>Fertility calendar</b></td><td>Fertile window from her own logs; widens when cycles vary; stops forecasting and suggests a test if her period is late.</td><td>Luteal phase ≈ 14 days (standard physiology).</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Anaemia watch</b></td><td>Combines heavy days, long periods, PBAC score, tiredness, dizziness and her latest Hb or ferritin to say whether a blood test is worth asking for. It never diagnoses.</td><td>WHO anaemia cut-offs (Hb below 12 g/dL non-pregnant, below 11 in pregnancy); PBAC &gt; 100.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>PCOS screen</b></td><td>Asks nine self-reportable questions and gives a screening score with the main reasons.</td><td><b>ROC-AUC 0.88</b> on 541 women from Kerala hospitals. Section 5.</td><td><span class="tag t-val">VALIDATED</span></td></tr>
+    <tr><td><b>Thyroid symptom screen</b></td><td>Flags hypo- or hyperthyroid period patterns and suggests a TSH test.</td><td>Rule-based; ATA ranges for TSH.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Pain relief toolkit and pain log</b></td><td>Relief tips and a pain log that feeds the doctor summary.</td><td><code>pain-log.test.ts</code>.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Lab report reading</b></td><td>She photographs a lab report; values are read, checked against normal ranges (pregnancy ranges if pregnant) and shown for her to confirm before saving.</td><td>Reads 12 tests including Hb, ferritin, HbA1c, TSH, B12. Has a review step. <b>Accuracy on real reports not yet measured</b> (plan: 30+ reports).</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Tablet ledger</b></td><td>Tracks tablets the Indian way ("1-0-1", before or after food), timed to her own meals; records on time, late or missed.</td><td><code>cycle-tablets.test.ts</code>.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Doctor summary</b></td><td>A one-page, printable brief: cycles, readings, labs, tablets, mood and risk screens.</td><td>Descriptive statistics plus the same screens shown in the app.</td><td><span class="tag t-built">BUILT</span></td></tr>
+  </table>
+
+  <h3>D. Pregnancy and after birth</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it does</th><th style="width:33%">Evidence and basis</th><th style="width:10%">Status</th></tr>
+    <tr><td><b>Pregnancy risk screen</b></td><td>Uses BP, blood sugar, age and heart rate to flag general pregnancy risk, with the reasons.</td><td>Trained on UCI Maternal Health Risk data: <b>ROC-AUC 0.84</b>. Section 5. <b>This is a general risk screen, not a preeclampsia model.</b></td><td><span class="tag t-val">VALIDATED</span></td></tr>
+    <tr><td><b>BP and sugar checks</b></td><td>BP at or above 140/90 needs attention; 160/110 or above is urgent. Sugar at or above 140 mg/dL two hours after glucose is flagged as gestational diabetes.</td><td>Standard hypertension-in-pregnancy cut-offs; <b>DIPSI</b>, the Indian standard test for gestational diabetes.</td><td><span class="tag t-val">STANDARD</span></td></tr>
+    <tr><td><b>Readings without a BP machine</b></td><td>Accepts readings from her MCP card, her ASHA worker or ANM, or a health centre, records who measured each one, and asks for a fresh check when a reading is old.</td><td><code>readings.test.ts</code>. Designed for women who don't own devices.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Week-by-week guidance, contraction timer, postnatal checks</b></td><td>Pregnancy week content, a contraction timer and recovery checks after birth.</td><td>Content under clinical review.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Scheme matching</b></td><td>Works out which government schemes she is eligible for.</td><td>Based on published scheme rules.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Vaccine schedule</b></td><td>Baby's vaccine dates by age.</td><td>Universal Immunisation Programme schedule (MoHFW).</td><td><span class="tag t-built">BUILT</span></td></tr>
+  </table>
+
+  <h3>E. Built for India</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it does</th><th style="width:33%">Evidence and basis</th><th style="width:10%">Status</th></tr>
+    <tr><td><b>8 Indian languages</b></td><td>The app interface is in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi and Bengali.</td><td>Translation files for all 8. <b>Native-speaker review of health wording is still to do.</b></td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Voice</b></td><td>She can speak instead of typing, and hear replies.</td><td>Uses the phone's own speech support, so quality varies by language and phone. <b>Don't promise "voice in every language".</b></td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Discreet mode</b></td><td>For a shared phone: a 4-digit PIN, a plain title, and reminders that don't say what they're about.</td><td>The PIN is stored only as a salted hash on the phone.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Saved on a weak signal</b></td><td>A check-in saved with no signal is kept on the phone and sent when the connection returns, in order.</td><td><code>outbox.ts</code>. <b>Not the same as "fully offline"</b>: AI chat and sign-in need a connection.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Her data is hers</b></td><td>Consent screen, download her data, delete her data.</td><td>Designed with the DPDP Act 2023 in mind. <b>No formal compliance audit yet.</b></td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>Android app and web app</b></td><td>Native Android app (Expo) and a web app on Vercel, one shared account.</td><td>Live at sakhi1.vercel.app.</td><td><span class="tag t-built">BUILT</span></td></tr>
+    <tr><td><b>ASHA and clinic dashboards</b></td><td>A view for ASHA workers and a patient-tracking view for clinics, with her consent.</td><td>Part of what the ₹14 lakh builds.</td><td><span class="tag t-plan">PLANNED</span></td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 5 -->
+<section>
+  <div class="kicker">Section 5</div>
+  <h2>The machine-learning models in depth</h2>
+  <p>All risk models are <b>logistic regression</b>, trained in Python (<code>ai-health-app/ml-service/train_models.py</code>) and stored as plain numbers in <code>risk_models.json</code>. The same numbers run in the app in TypeScript, so scores still work if the ML server is down. A script (<code>check_parity.py</code>) confirms that the Python and TypeScript versions give identical results. Every score is tested with <b>5-fold stratified cross-validation</b>: each woman is scored by a model that never saw her.</p>
+  <div class="box say"><b>Why logistic regression, not deep learning?</b> "Because a doctor and an ASHA worker need to see <i>why</i> she was flagged. Logistic regression shows the contribution of each factor, runs on a cheap phone with no server, and on small medical datasets it performs as well as complex models. We report gradient boosting for comparison on every model."</div>
+
+  <h3>Model 1 · PCOS symptom screen <span class="tag t-val">VALIDATED</span></h3>
+  <table>
+    <tr><th style="width:26%">Item</th><th>Detail</th></tr>
+    <tr><td>Dataset</td><td>PCOS dataset, Kerala, India (Kottarathil, Kaggle): <b>541 women</b> from hospitals in Kerala; 32.7% had PCOS diagnosed by a clinician.</td></tr>
+    <tr><td>Inputs (9, all self-reportable)</td><td>Irregular cycles, bleeding days, BMI, age, weight gain, extra hair growth, skin darkening, hair loss, acne. <b>No blood tests or ultrasound needed</b>, so it works at home.</td></tr>
+    <tr><td>Validation</td><td>10 × 5-fold cross-validation and 1,000 bootstrap samples (<code>scripts/validate_pcos.py</code>).</td></tr>
+    <tr><td>Accuracy</td><td><b>ROC-AUC 0.88 (95% CI 0.85–0.91)</b>. With BMI and age unknown: 0.87. Answers only: 0.87.</td></tr>
+    <tr><td>At the screening cut-off (0.23)</td><td>Sensitivity <b>0.86</b> (finds 86 of 100 women with PCOS); specificity 0.76.</td></tr>
+    <tr><td>Calibration</td><td>Good: women given a 75–100% chance had PCOS 88% of the time. Brier score 0.118.</td></tr>
+    <tr><td>Comparison</td><td>Gradient boosting scored 0.85, lower than our logistic regression.</td></tr>
+    <tr><td><b>Honest limits</b></td><td>Hospital data from one state. Only 50 women under 25 (AUC 0.98 there, but too few to trust). No second Indian dataset tested yet.</td></tr>
+    <tr><td>Next step</td><td>Test on the Amrita, Coimbatore PCOS questionnaire dataset on IEEE DataPort (DOI 10.21227/amjd-4g75) using our IEEE access. Then collect consented answers from young women in the pilot.</td></tr>
+  </table>
+
+  <h3>Model 2 · Next-period forecast <span class="tag t-val">VALIDATED</span></h3>
+  <table>
+    <tr><th style="width:26%">Item</th><th>Detail</th></tr>
+    <tr><td>Method</td><td>Bayesian normal-normal update. It starts from a population average (worth 2 cycles of evidence) and moves towards her own logged cycles. It also learns how much her cycles vary, ignores outliers and gives an 80% range.</td></tr>
+    <tr><td>Dataset</td><td>Marquette University "Menstrual Cycle Data" (Fehring, 2012): about 1,665 cycles from 159 women, anonymised, reuse consented.</td></tr>
+    <tr><td>Test</td><td>Walk-forward: predict each cycle using only the cycles before it. <b>135 women, 1,358 predictions.</b></td></tr>
+    <tr><td>Result</td><td><b>SAKHI 2.13 days</b> average error · average of last 3 cycles 2.30 · fixed 28-day calendar 2.81. The range held the real date 91% of the time.</td></tr>
+    <tr><td>India adjustment (3 Dec 2026)</td><td>The starting average was raised from 29 to <b>30 days</b>, because a South Indian cohort averaged 31.8 days. It only affects her first few forecasts. On simulated cohorts this cut first-forecast error by about 0.4 days for South-Indian-like cycles, at almost no cost elsewhere. <b>The 2.13 figure was measured with the old 29-day start; re-run the real-data test before quoting it as current.</b></td></tr>
+    <tr><td><b>Honest limits</b></td><td>US women using natural family planning, whose cycles are more regular than an Indian population with more PCOS. No open Indian cycle dataset exists. Real Indian accuracy will come from consented pilot logs.</td></tr>
+  </table>
+
+  <h3>Model 3 · General pregnancy risk <span class="tag t-val">VALIDATED</span></h3>
+  <table>
+    <tr><th style="width:26%">Item</th><th>Detail</th></tr>
+    <tr><td>Dataset</td><td>UCI Maternal Health Risk (Ahmed &amp; Kashem, 2020): 1,014 records from rural health centres in Bangladesh; <b>452 unique records used</b> after removing duplicates. 24.8% labelled high risk. Licence CC BY 4.0.</td></tr>
+    <tr><td>Inputs</td><td>Systolic BP, diastolic BP, blood sugar, age, heart rate.</td></tr>
+    <tr><td>Accuracy</td><td><b>ROC-AUC 0.84</b>; Brier 0.12.</td></tr>
+    <tr><td>Two cut-offs</td><td><b>Screening (0.14):</b> sensitivity 0.87, specificity 0.55, so it catches most high-risk women but has false alarms. <b>High (0.5):</b> specificity 0.97, precision 0.84.</td></tr>
+    <tr><td>Comparison</td><td>Gradient boosting scored 0.91. We chose logistic regression for explainability and phone use, and say so openly.</td></tr>
+    <tr><td><b>Honest limits</b></td><td>The label is "high risk" as judged in the source data, <b>not preeclampsia</b>. Bangladesh, not India, though the setting (rural South Asian health centres) is similar. Fixed BP rules (140/90, 160/110) always run alongside the model.</td></tr>
+  </table>
+
+  <h3>Model 4 · Diabetes tendency (proxy) <span class="tag t-val">VALIDATED</span></h3>
+  <table>
+    <tr><th style="width:26%">Item</th><th>Detail</th></tr>
+    <tr><td>Dataset</td><td>Pima Indians Diabetes Database (NIDDK): 768 women; target is diabetes within 5 years. Public domain.</td></tr>
+    <tr><td>Inputs</td><td>Blood glucose, BMI, age, number of previous pregnancies.</td></tr>
+    <tr><td>Accuracy</td><td><b>ROC-AUC 0.83</b>; at the screening cut-off sensitivity 0.85, specificity 0.64.</td></tr>
+    <tr><td><b>Honest limits</b></td><td><b>This is not a gestational diabetes model.</b> The Pima are a Native American group in the USA, not Indian women. The app labels it "diabetes tendency (proxy)". For pregnancy, the <b>DIPSI rule</b> (≥140 mg/dL two hours after 75 g glucose) decides the gestational diabetes flag.</td></tr>
+    <tr><td>Next step</td><td>Replace with Indian data. Open Indian GDM data doesn't exist; request data from the STRiDE (South India, 3,070 women) or WINGS (Delhi) study teams, or apply for NFHS-5 records.</td></tr>
+  </table>
+
+  <h3>Datasets that will strengthen the models</h3>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:28%">Dataset</th><th>What it adds</th><th style="width:24%">Access</th></tr>
+    <tr><td>1</td><td><b>NFHS-5 individual records</b> (DHS Program): about 7.2 lakh women, with haemoglobin, BP, blood glucose and BMI</td><td>An Indian anaemia risk model; Indian BP and blood-sugar data to replace or check the Pima proxy. A 2024 study used it for pregnancy risk in 28,408 pregnant women.</td><td>Free registration with a short research description. Apply now: approval takes time.</td></tr>
+    <tr><td>2</td><td><b>Amrita PCOS dataset</b>, Coimbatore (IEEE DataPort)</td><td>Second, Tamil Nadu validation for the PCOS model.</td><td>Team's IEEE membership</td></tr>
+    <tr><td>3</td><td><b>STRiDE / WINGS</b> gestational diabetes cohorts</td><td>A true Indian GDM model.</td><td>Email the authors</td></tr>
+    <tr><td>4</td><td><b>SAKHI pilot logs</b> (consented, anonymised)</td><td>The only Indian cycle data: re-test the forecast, PCOS and anaemia watch on real users.</td><td>From the pilot, with ethics approval</td></tr>
+  </table>
+  <div class="box say"><b>How to say it:</b> "Every model is validated, and we tell you exactly on what data. The PCOS screen is already Indian data. Our next step, funded by this pilot, is to re-validate everything on Indian women, starting with NFHS-5 and our own consented pilot logs."</div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section>
+  <div class="kicker">Section 6</div>
+  <h2>Claims we must never make</h2>
+  <p>These appeared in earlier posters, flyers or drafts. A judge who catches one will doubt everything else. Use the right-hand column instead.</p>
+  <table>
+    <tr><th style="width:36%">Don't say</th><th style="width:30%">Why</th><th>Say instead</th></tr>
+    <tr><td>"Real lives transformed", "traction", "thousands of users"</td><td>No formal pilot or user numbers yet.</td><td>"A working prototype, ready for a 50-woman pilot."</td></tr>
+    <tr><td>"Preeclampsia model", "GDM model"</td><td>The data labels are general high risk and future diabetes.</td><td>"A general pregnancy risk screen" and "a diabetes-tendency screen; DIPSI decides gestational diabetes."</td></tr>
+    <tr><td>"Zero hallucinations", "100% safe AI"</td><td>No AI can promise this.</td><td>"Danger signs are caught by fixed rules before any AI runs."</td></tr>
+    <tr><td>"DPDP compliant", "certified"</td><td>No audit has been done.</td><td>"Designed with the DPDP Act in mind: consent, export, delete. A formal review is in our plan."</td></tr>
+    <tr><td>"Works fully offline"</td><td>AI chat and sign-in need a connection.</td><td>"Check-ins are saved on a weak signal and sent later; the chat keeps working without AI."</td></tr>
+    <tr><td>"Voice in 8 languages"</td><td>Depends on the phone's speech support.</td><td>"The app is in 8 languages; voice works where the phone supports the language."</td></tr>
+    <tr><td>"ASHA dashboard", "clinic dashboard" as if built</td><td>Not built yet.</td><td>"The funding builds the ASHA and clinic dashboards."</td></tr>
+    <tr><td>"1 in 5 Indian women has PCOS"</td><td>Meta-analyses say about 10%.</td><td>"About 1 in 10 (Rotterdam criteria)."</td></tr>
+    <tr><td>"1 in 5 women have no pads", "1 in 5 can't manage periods"</td><td>NFHS measures the method used, not access.</td><td>"1 in 5 young women still don't use a hygienic method."</td></tr>
+    <tr><td>"Partnered with Gramalaya / Eco Femme / NHM"</td><td>Being approached only.</td><td>"Aram Cotton Napkins is confirmed; we're approaching Gramalaya, Eco Femme, IFMR LEAD and NHM Tamil Nadu."</td></tr>
+    <tr><td>"Doctor-approved", "clinically validated app"</td><td>The gynaecologist review isn't signed off.</td><td>"A gynaecologist is reviewing every red flag now."</td></tr>
+    <tr><td>"Diagnoses PCOS / anaemia"</td><td>It screens; it doesn't diagnose.</td><td>"It tells her when a test or a doctor visit is worth it."</td></tr>
+    <tr><td>Images of a child-like character shown pregnant</td><td>Seen as promoting child marriage.</td><td>Use an adult character for pregnancy visuals.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 7 -->
+<section>
+  <div class="kicker">Section 7</div>
+  <h2>Business model and defending the ₹14 lakh ask</h2>
+
+  <h3>The core rule</h3>
+  <div class="box pink"><b>Everything a woman needs to stay safe is free, always. Institutions that benefit when she is healthier pay to deploy SAKHI.</b> No ads. No selling data. Free features include period care, cycle tracking, red-flag alerts, emergency numbers, pregnancy danger signs, scheme matching, the offline chat and deleting her data.</div>
+
+  <h3>Who pays, and why they will <span class="tag t-est">ESTIMATE</span></h3>
+  <table>
+    <tr><th style="width:17%">Payer</th><th style="width:24%">What they buy</th><th style="width:20%">Price to test</th><th>Why they pay (their own goal)</th></tr>
+    <tr><td><b>State NHM / district</b> (main long-term)</td><td>District roll-out plus an ASHA dashboard: red flags, missed visits, women due an Hb test.</td><td>Setup ₹5–15 lakh per district; then ₹10–30 per woman a year, or a district licence.</td><td>They are already funded and measured on Anaemia Mukt Bharat, menstrual hygiene, antenatal care and immunisation. SAKHI is a tool for targets they already have.</td></tr>
+    <tr><td><b>CSR sponsors</b> (fastest money)</td><td>"Sponsor SAKHI in a district", with impact reports.</td><td>₹20–50 lakh a year per district.</td><td>Companies above the threshold must spend 2% of profit on CSR; women's health and sanitation qualify. Pad brands, pharma, banks, FMCG.</td></tr>
+    <tr><td><b>Private clinics</b></td><td>A patient-tracking dashboard between visits.</td><td>₹1,500–3,000 a month, or ₹50–150 per pregnancy.</td><td>One delivery is worth ₹30,000–1.5 lakh to a private hospital. Fewer missed visits means more deliveries stay with them.</td></tr>
+    <tr><td><b>Care Store</b></td><td>Sponsored pads and essentials.</td><td>5–15% commission; listing fees.</td><td>Aram Cotton Napkins is the first partner. Free and ₹1 Jan Aushadhi options always shown first.</td></tr>
+    <tr><td>Later</td><td>Teleconsults, reports, family plan, lab referrals.</td><td>₹29–399</td><td>Small, mostly urban. Extra income, not the base.</td></tr>
+  </table>
+
+  <h3>Unit economics: it is cheap to run <span class="tag t-est">ESTIMATE</span></h3>
+  <table>
+    <tr><th>Users</th><th>AI (Gemini 2.5 Flash-Lite)</th><th>Hosting + database</th><th>Total per woman per month</th><th>Per woman per year</th></tr>
+    <tr><td>1,000</td><td>≈ ₹1.1</td><td>≈ ₹4</td><td><b>≈ ₹5</b></td><td>≈ ₹60</td></tr>
+    <tr><td>10,000</td><td>≈ ₹1.1</td><td>≈ ₹0.4</td><td><b>≈ ₹1.5</b></td><td>≈ ₹18</td></tr>
+    <tr><td>1,00,000</td><td>≈ ₹1.1</td><td>≈ ₹0.25</td><td><b>≈ ₹1.4</b></td><td>≈ ₹17</td></tr>
+  </table>
+  <p class="small muted">Assumes about 30 AI replies per woman a month, about 3,000 input and 300 output tokens each, ₹85 to the dollar. Costs stay low because the rule-based chat answers many messages free, a daily limit caps AI spend, and a local model can remove AI cost entirely. Training, support and the team are extra: to cover everything, a government or CSR deal needs about <b>₹50–60 per woman a year</b>.</p>
+
+  <h3>The ₹14 lakh: where every rupee goes <span class="tag t-est">SUGGESTED SPLIT · TEAM TO CONFIRM</span></h3>
+  <p>The deck says the pilot is "mostly people". Judges will ask for the split. This is a reasonable breakdown that adds up to ₹14 lakh; <b>agree it as a team and use the same numbers every time.</b></p>
+  <table>
+    <tr><th style="width:42%">Line</th><th style="width:30%">Basis</th><th style="width:14%">Amount</th><th>Share</th></tr>
+    <tr><td>Field coordinator in the pilot district</td><td>1 person × ₹30,000 × 12 months</td><td>₹3.6 lakh</td><td>26%</td></tr>
+    <tr><td>ASHA worker incentives</td><td>50 ASHAs × ₹500 a month × 12</td><td>₹3.0 lakh</td><td>21%</td></tr>
+    <tr><td>Baseline and endline survey, impact evaluation</td><td>With an evaluation partner (e.g. IFMR LEAD)</td><td>₹2.0 lakh</td><td>14%</td></tr>
+    <tr><td>Tamil content, native-language review and clinical review</td><td>Translator, gynaecologist time</td><td>₹2.0 lakh</td><td>14%</td></tr>
+    <tr><td>ASHA training and community sessions</td><td>Training days, schools, SHG meetings</td><td>₹1.5 lakh</td><td>11%</td></tr>
+    <tr><td>Dashboards build (ASHA and clinic views)</td><td>Student team plus cloud tools</td><td>Team time</td><td>—</td></tr>
+    <tr><td>Hosting, AI, SMS reminders</td><td>≈ ₹5/woman/month at 1,000 women, plus SMS</td><td>₹0.5 lakh</td><td>4%</td></tr>
+    <tr><td>Printed QR cards, posters, phone data packs for ASHAs</td><td>Materials</td><td>₹0.6 lakh</td><td>4%</td></tr>
+    <tr><td>Contingency</td><td>About 6%</td><td>₹0.8 lakh</td><td>6%</td></tr>
+    <tr><td><b>Total</b></td><td></td><td><b>₹14.0 lakh</b></td><td>100%</td></tr>
+  </table>
+
+  <h3>How to stay strong when judges push on the money</h3>
+  <div class="grid2">
+    <div class="box ok"><b>1. It buys evidence, not just an app.</b> The money produces a measured result: baseline vs 12-month change in hygienic method use, red-flag follow-up and Hb testing. That result is what NHM and CSR buyers need before they pay ₹10–50 lakh. "₹14 lakh buys the proof that unlocks the revenue."</div>
+    <div class="box ok"><b>2. It is cheap per woman.</b> ₹14 lakh ÷ 1,000 women ≈ ₹1,400 per woman for a pilot that includes evaluation and training. At scale the running cost drops to about ₹17–60 per woman a year.</div>
+    <div class="box ok"><b>3. It fits a real funding scheme.</b> BIRAC BIG offers up to ₹50 lakh for early-stage ideas. ₹14 lakh is well under that and suits a one-district pilot.</div>
+    <div class="box ok"><b>4. One deal pays back the pilot.</b> A single CSR district programme (₹20–50 lakh a year) or 50 clinics at ₹2,000 a month (≈ ₹12 lakh a year) covers the pilot cost. That is the path to sustainability.</div>
+    <div class="box ok"><b>5. The product is already built.</b> Most money goes to people on the ground, not to building from scratch. The prototype, 70 tests and validated models already exist.</div>
+    <div class="box ok"><b>6. Clear milestones.</b> 3 months: clinician sign-off, 50-user pilot, demo video. 6 months: 1,000 users, ASHA view. 12 months: results to NHM, state partnership talks.</div>
+  </div>
+
+  <h3>Path to sustainability</h3>
+  <table>
+    <tr><th style="width:18%">When</th><th>Step</th><th style="width:30%">Money in</th></tr>
+    <tr><td>Now – 12 months</td><td>One CSR- or grant-funded district pilot; free sponsored pads via ASHA workers</td><td>₹14 lakh pilot funding</td></tr>
+    <tr><td>3–6 months</td><td>Clinic dashboard prototype with 3–5 clinics, starting with our gynaecologist</td><td>First clinic fees (testing price)</td></tr>
+    <tr><td>6–12 months</td><td>Pilot results to Tamil Nadu NHM; charge clinics (target 50)</td><td>≈ ₹12 lakh/year from clinics</td></tr>
+    <tr><td>12–24 months</td><td>State contract or CSR programmes; white-label for NGOs; more states</td><td>₹20–50 lakh per district a year</td></tr>
+  </table>
+  <div class="box warn"><b>Be honest:</b> all prices are early estimates to test with partners. Government contracts take 6–18 months and go through tenders, which is why CSR and clinics come first. Open questions: the legal entity (company or Section 8), the CSR sponsor, ASHA incentive routing, and whether clinic risk alerts need CDSCO advice.</div>
+</section>
+
+<!-- ================================================================ 8 -->
+<section>
+  <div class="kicker">Section 8</div>
+  <h2>Judge questions and model answers</h2>
+  <p>General rules: <b>answer in under 30 seconds</b>, start with the direct answer, give one number, then stop. If you don't know, say "We haven't measured that yet; here's how we will." Never invent a figure. Decide in advance who answers which topic (tech, clinical, business).</p>
+
+  <h3>Problem and need</h3>
+  <div class="qa"><div class="q">Tamil Nadu already gives free pads. Why does it need SAKHI?</div><div class="a">Exactly why we chose it. 98% of young women there use a hygienic method, yet a study of 393 Tamil Nadu girls found one in three lacked good hygiene practice, and over half of women are anaemic. Supply is solved; practice, pain and early warning signs are not. That's what SAKHI does.</div></div>
+  <div class="qa"><div class="q">Isn't this just another period tracker like Flo or Clue?</div><div class="a">No. Those are generic trackers built for urban Western users. SAKHI works in 8 Indian languages, on a shared phone in discreet mode, takes readings from her ASHA worker or MCP card, points to ₹1 Jan Aushadhi pads, matches government schemes, and runs a safety check before any AI. It connects the woman to the public health system.</div></div>
+  <div class="qa"><div class="q">How is it different from Kilkari?</div><div class="a">Kilkari reached 53 million women with one-way voice calls, but only during pregnancy and not in Tamil. SAKHI is two-way, starts at her first period, carries the same record into pregnancy, and gives personal care rather than broadcast messages.</div></div>
+  <div class="qa"><div class="q">Have you spoken to real women?</div><div class="a">Our personas are built from published research and our partners' experience. Aram Cotton Napkins, a women-led pad maker, reviewed the app and accepted us as a collaborator. Structured interviews and a 20–50 woman pilot are our immediate next step.</div><div class="tip">If the team has done any interviews, add them here with numbers and quotes. It is the single biggest gap judges will probe.</div></div>
+
+  <h3>Technology and AI</h3>
+  <div class="qa"><div class="q">What if the AI gives wrong medical advice?</div><div class="a">Danger signs never reach the AI first. A fixed-rule safety check runs on every message and sends urgent guidance: 112/108, the nearest hospital and a family alert. The AI handles everyday questions, every warning points to a doctor, and a gynaecologist is reviewing all red flags.</div></div>
+  <div class="qa"><div class="q">What happens if Gemini goes down or costs spike?</div><div class="a">SAKHI keeps working. A rule-based chat understands what she reports and answers common questions with no AI. There's a daily per-user AI limit, and the design can switch to a small local model. Risk scores also run inside the app if the ML server is down.</div></div>
+  <div class="qa"><div class="q">Does it work offline? Villages have bad networks.</div><div class="a">Check-ins saved with no signal are kept on the phone and sent when the connection returns. The AI chat and sign-in need a connection; the rest is designed for patchy networks and low-cost Android phones.</div></div>
+  <div class="qa"><div class="q">What about women who can't read?</div><div class="a">Voice input and read-aloud where the phone supports her language, simple tap check-ins, icons, and ASHA-assisted sign-up. The ASHA worker is part of the model, not an afterthought.</div></div>
+  <div class="qa"><div class="q">Is the data secure? Who sees it?</div><div class="a">Consent first. She can download or delete all her data. Discreet mode hides the app on a shared phone with a PIN stored only as a hash. No ads and no selling data. Clinics and ASHA workers will see her data only if she chooses to share it. We designed with the DPDP Act in mind; a formal compliance review is part of the plan.</div><div class="tip">Never say "DPDP compliant" or "certified".</div></div>
+
+  <h3>Machine learning</h3>
+  <div class="qa"><div class="q">Your pregnancy model is trained on Bangladesh data. Why trust it for India?</div><div class="a">Fair point. It's rural South Asian health-centre data, the closest open data we found, and scores 0.84 AUC. We don't rely on it alone: fixed BP rules (140/90 and 160/110) always run alongside it. Re-validating on Indian data, starting with NFHS-5 records, is part of the pilot.</div></div>
+  <div class="qa"><div class="q">The Pima dataset isn't Indian and isn't pregnancy data.</div><div class="a">Correct, and we label it honestly as a diabetes-tendency proxy, not a gestational diabetes model. For pregnancy, the Indian DIPSI test (140 mg/dL two hours after glucose) decides the flag. There's no open Indian GDM dataset; we're requesting data from Indian cohort studies.</div></div>
+  <div class="qa"><div class="q">AUC 0.88 sounds high. Is it overfitted?</div><div class="a">We used 10 repeats of 5-fold cross-validation, so every woman was scored by a model that never saw her, and 1,000 bootstrap samples for the confidence interval: 0.85 to 0.91. Calibration is good too. The real limit is that it's one Kerala hospital dataset, so our next step is a Tamil Nadu dataset from IEEE DataPort.</div></div>
+  <div class="qa"><div class="q">Why not deep learning?</div><div class="a">Explainability and size. A doctor needs to see why she was flagged; logistic regression shows each factor. It runs on a cheap phone. And gradient boosting didn't beat it on PCOS (0.85 vs 0.88).</div></div>
+  <div class="qa"><div class="q">What's your sensitivity? Missing a case matters more than a false alarm.</div><div class="a">Agreed, so we screen at cut-offs set for high sensitivity: 0.86 for PCOS, 0.87 for pregnancy risk, 0.85 for diabetes tendency. The trade-off is more false alarms, which we handle by saying "worth a test", never "you have it".</div></div>
+  <div class="qa"><div class="q">Your cycle forecast was tested on US women.</div><div class="a">Yes, it's the best open real cycle data. It beat a 28-day calendar by 0.7 days. Because South Indian women average about 32 days, we raised the starting average to 30 days. No open Indian cycle data exists, so our pilot's consented logs will be the first Indian test.</div></div>
+
+  <h3>Clinical and regulatory</h3>
+  <div class="qa"><div class="q">Has a doctor validated this?</div><div class="a">A gynaecologist is reviewing every red flag, lab threshold and piece of hygiene advice against a written checklist. It isn't signed off yet; that's in our next 3 months.</div><div class="tip">If the review is done by the finale, give the reviewer's name and role.</div></div>
+  <div class="qa"><div class="q">Is this a medical device? Do you need CDSCO approval?</div><div class="a">SAKHI screens and gives wellness guidance; it never diagnoses, and every warning points to a doctor. We'll get CDSCO advice before charging clinics for risk alerts; mentoring on that is part of our ask.</div></div>
+
+  <h3>Business and money</h3>
+  <div class="qa"><div class="q">If women don't pay, how do you make money?</div><div class="a">Institutions pay because SAKHI helps them hit targets they're already funded for. NHM pays ₹10–30 per woman a year; CSR sponsors fund districts at ₹20–50 lakh a year; clinics pay ₹1,500–3,000 a month for a dashboard that keeps pregnant patients coming back. The Care Store adds a small margin.</div></div>
+  <div class="qa"><div class="q">Why ₹14 lakh? Break it down.</div><div class="a">About ₹3.6 lakh for a field coordinator, ₹3 lakh for ASHA incentives, ₹2 lakh for evaluation, ₹2 lakh for Tamil and clinical content review, ₹1.5 lakh for training, and the rest for hosting, materials and contingency. It's mostly people, because the app is already built.</div><div class="tip">Use the team's agreed split (section 7). Every member must give the same numbers.</div></div>
+  <div class="qa"><div class="q">Government takes years to pay. How will you survive?</div><div class="a">That's why government isn't first. CSR and clinics come first; government contracts take 6–18 months, so we start with a funded pilot and use its results for the tender. Running costs are tiny: about ₹1.5 per woman a month.</div></div>
+  <div class="qa"><div class="q">Will clinics really pay ₹2,000 a month?</div><div class="a">We don't know yet, and we'll test it. Our first test is asking our reviewing gynaecologist and 3–5 clinics. The logic is strong: a private hospital earns ₹30,000 to ₹1.5 lakh per delivery, and our dashboard keeps patients coming back.</div></div>
+  <div class="qa"><div class="q">Isn't the Care Store a conflict of interest?</div><div class="a">The rules prevent it: free and ₹1 Jan Aushadhi options always come first, sponsored items are labelled, the store never appears on emergency or mood screens, and order history is never shared with sponsors.</div></div>
+  <div class="qa"><div class="q">What's your traction?</div><div class="a">A working prototype on Android and web, validated models, and Aram Cotton Napkins as our first collaborator. Six NGOs contacted, and a gynaecologist reviewing. We don't have pilot users yet; that's what this funding is for.</div></div>
+
+  <h3>Scale and team</h3>
+  <div class="qa"><div class="q">How will women find the app?</div><div class="a">Through people they trust, not app stores: 10.4 lakh ASHA workers during home visits, schools in period-health sessions, self-help groups, and QR codes on antenatal cards in clinics.</div></div>
+  <div class="qa"><div class="q">How do you scale beyond Tamil Nadu?</div><div class="a">Phase 1 is one district; Phase 2 all of Tamil Nadu; Phase 3 South India and more languages; Phase 4 national, linked to ABHA health records. The app is already in 8 languages and runs on low-cost phones.</div></div>
+  <div class="qa"><div class="q">You're students. Who maintains this after the hackathon?</div><div class="a">We're committed to the pilot year. Clinical content is kept current by an advisory board, the code is open for government reuse, and it isn't locked to one AI vendor. A funded pilot lets us form the legal entity to run it.</div></div>
+  <div class="qa"><div class="q">What's your biggest risk?</div><div class="a">Low uptake. An app alone won't reach rural women. That's why ASHA workers, incentives and NGO champions are in the budget, and why we measure monthly active users from day one.</div></div>
+  <div class="qa"><div class="q">What's the environmental impact?</div><div class="a">Clear guidance on cloth pads and menstrual cups makes reusable products a safe choice, and disposal advice for each product reduces flushing and dumping in drains. Aram makes cotton pads.</div></div>
+</section>
+
+<!-- ================================================================ 9 -->
+<section style="break-before:auto;margin-top:18px">
+  <div class="kicker">Section 9</div>
+  <h2>Live demo plan</h2>
+  <p>A short, rehearsed demo beats a long one. Use a test account prepared beforehand, never sign in live, and keep a screen recording as a backup in case the network fails.</p>
+  <table>
+    <tr><th style="width:8%">Step</th><th style="width:30%">Show</th><th>Say</th><th style="width:10%">Time</th></tr>
+    <tr><td>1</td><td>Home in Tamil, then switch language</td><td>"Eight Indian languages."</td><td>10 s</td></tr>
+    <tr><td>2</td><td>Period care card: change timer and supply check</td><td>"She uses cloth. Here's how to wash and dry it, and she's warned before she runs out."</td><td>20 s</td></tr>
+    <tr><td>3</td><td>Chat: type a danger sign (e.g. heavy bleeding and fainting)</td><td>"Before any AI, the safety check gives 108, the nearest hospital and a family alert."</td><td>20 s</td></tr>
+    <tr><td>4</td><td>Anaemia watch and PCOS screen</td><td>"Heavy days plus tiredness: SAKHI suggests an Hb test. It screens, it never diagnoses."</td><td>20 s</td></tr>
+    <tr><td>5</td><td>Next-period forecast with its range</td><td>"A range, not a promise, and it learns her own cycle."</td><td>10 s</td></tr>
+    <tr><td>6</td><td>Doctor summary</td><td>"One page for her doctor instead of memory."</td><td>10 s</td></tr>
+    <tr><td>7</td><td>Discreet mode</td><td>"On a shared phone, a PIN and a plain title."</td><td>10 s</td></tr>
+  </table>
+  <div class="box warn"><b>Before the demo:</b> phone fully charged, mobile data and Wi-Fi both available, test account signed in, screen recording ready, AI daily limit not used up, screen brightness up, notifications off.</div>
+</section>
+
+<!-- ================================================================ 10 -->
+<section>
+  <div class="kicker">Section 10</div>
+  <h2>Checklist for review day</h2>
+  <div class="grid2">
+    <div>
+      <h3>Content</h3>
+      <ul class="check">
+        <li>Deck follows the 7 required slides in order, 5–6 minutes</li>
+        <li>Validated work kept apart from estimates on every slide</li>
+        <li>Slide 4: test count updated from 63 to 70</li>
+        <li>Forecast real-data test re-run with the 30-day start</li>
+        <li>₹14 lakh split agreed and identical for every member</li>
+        <li>Team member names on the title slide</li>
+        <li>No claim from section 6 anywhere (deck, posters, flyer)</li>
+        <li>Sources slide or appendix ready if asked</li>
+      </ul>
+      <h3>Evidence to carry</h3>
+      <ul class="check">
+        <li>Aram Cotton Napkins acceptance message (screenshot)</li>
+        <li>Gynaecologist's name, role and review status</li>
+        <li>List of the 6 NGOs contacted and their replies</li>
+        <li>PCOS validation numbers (<code>pcos_validation.json</code>)</li>
+        <li>Test run screenshot (70 passing)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Rehearsal</h3>
+      <ul class="check">
+        <li>Full pitch timed three times, under 6 minutes</li>
+        <li>Each member owns a Q&amp;A topic: tech, clinical, business</li>
+        <li>Practise the 10 hardest questions in section 8 aloud</li>
+        <li>Practise saying "we haven't measured that yet"</li>
+        <li>Demo rehearsed on the actual phone</li>
+      </ul>
+      <h3>On the day</h3>
+      <ul class="check">
+        <li>Deck as .pptx and PDF on two devices and a pen drive</li>
+        <li>Backup demo video downloaded, not streamed</li>
+        <li>Live site sakhi1.vercel.app checked that morning</li>
+        <li>APK installed on a demo phone</li>
+        <li>Printed one-page summary for judges</li>
+      </ul>
+      <h3>Before the finale, if time allows</h3>
+      <ul class="check">
+        <li>Apply for NFHS-5 data (DHS Program)</li>
+        <li>Download Amrita PCOS data and re-test the model</li>
+        <li>Interview 10 women and 3 ASHA workers; add quotes</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 11 -->
+<section>
+  <div class="kicker">Section 11</div>
+  <h2>Sources</h2>
+  <table class="small">
+    <tr><th style="width:34%">Claim</th><th>Source</th></tr>
+    <tr><td>79.2% hygienic method use, ages 15–24</td><td>NFHS-6 fact sheet summaries (provisional): PARI library, ruralindiaonline.org; Medical Dialogues</td></tr>
+    <tr><td>73% rural vs 90% urban</td><td>NFHS-5 via FactChecker (factchecker.in)</td></tr>
+    <tr><td>57% anaemia, women 15–49</td><td>NFHS-5 India fact sheet (PARI library)</td></tr>
+    <tr><td>~10% PCOS</td><td>Bharali et al., <i>Cureus</i> 2022, PMC9826643</td></tr>
+    <tr><td>~1 in 4 girls miss school</td><td>van Eijk et al., meta-analysis, PubMed 26936906</td></tr>
+    <tr><td>Cycle mean 31.8 days; ≤9% 28-day cycles</td><td>South Indian cohort of 8,308 cycles, PubMed 1340049</td></tr>
+    <tr><td>98.3% hygienic method use, Tamil Nadu; 53.4% anaemia</td><td>NFHS-5 Tamil Nadu fact sheet; NHSRC Tamil Nadu health dossier</td></tr>
+    <tr><td>52.8% anaemia, Tamil Nadu</td><td>ICMR study 2023–25, via DT Next</td></tr>
+    <tr><td>~63% / ~66% good hygiene practice, 393 girls</td><td><i>Tamil Nadu Journal of Public Health and Medical Research</i>, reported by DT Next ("Study shows period hygiene gaps in Tamil Nadu")</td></tr>
+    <tr><td>1.21 crore reached by TN napkin programme</td><td>DT Next</td></tr>
+    <tr><td>₹1 Suvidha pads; 18,000+ Kendras; 100 crore sold</td><td>PIB, March 2026</td></tr>
+    <tr><td>10.4 lakh ASHA workers</td><td>Government figure via NewKerala</td></tr>
+    <tr><td>Kilkari: 53 million reached</td><td>ARMMAN</td></tr>
+    <tr><td>India femtech $1.49B (2025); women's health apps $277M, 46% menstrual</td><td>IMARC; Grand View Research (report summaries)</td></tr>
+    <tr><td>PBAC blood-loss chart</td><td>Higham, O'Brien &amp; Shaw, 1990</td></tr>
+    <tr><td>Marquette cycle data</td><td>Fehring, 2012, epublications.marquette.edu/data_nfp/7</td></tr>
+    <tr><td>UCI Maternal Health Risk</td><td>Ahmed &amp; Kashem, 2020, archive.ics.uci.edu/dataset/863</td></tr>
+    <tr><td>Pima Indians Diabetes</td><td>NIDDK, via Kaggle (uciml)</td></tr>
+    <tr><td>PCOS, Kerala</td><td>Kottarathil, Kaggle</td></tr>
+    <tr><td>Amrita PCOS dataset</td><td>IEEE DataPort, DOI 10.21227/amjd-4g75</td></tr>
+    <tr><td>NFHS-5 microdata</td><td>DHS Program; World Bank Microdata Library, catalogue 4482</td></tr>
+    <tr><td>BIRAC BIG up to ₹50 lakh</td><td>BIRAC</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">Prepared for Team FAB4 from the SAKHI repository (SUBMISSION.md, BUSINESS.md, RESEARCH.md, model files and tests) on 3 December 2026. Prices and market sizes are estimates; NFHS-6 figures are provisional.</p>
+</section>
+
+</body>
+</html>
