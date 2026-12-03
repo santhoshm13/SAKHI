@@ -12,6 +12,7 @@ import { useT } from "@/lib/i18n";
 import { checkLab, formatLab, labTest, latestLabs, type LabResult, type LabStatus } from "@/lib/shared/labs";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export const STATUS_STYLE: Record<LabStatus, { bg: string; fg: string; word: string }> = {
   ok: { bg: TW.emerald[100], fg: TW.emerald[800], word: "Healthy" },
@@ -51,7 +52,7 @@ export default function LabResultsCard({ mode, pregnant }: { mode: "her" | "preg
         ) : (
           <View style={{ gap: 10 }}>
             {ranked.map(({ r, c }) => (
-              <View key={r.key} style={{ borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.8)", padding: 14 }}>
+              <View key={r.key} style={{ borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.8)"), padding: 14 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <AppText style={{ flex: 1, fontSize: 12, fontWeight: "600", color: ink[65] }}>{labTest(r.key)?.label}</AppText>
                   <StatusBadge text={STATUS_STYLE[c.status].word} bg={STATUS_STYLE[c.status].bg} fg={STATUS_STYLE[c.status].fg} />

@@ -26,6 +26,7 @@ import { useT } from "@/lib/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 import { palette, radii, spacing, useAppTheme } from "@/theme";
 import type { ConsentResponse } from "@/types/api";
+import { themed } from "@/theme/scheme";
 
 export default function ConsentScreen() {
   const router = useRouter();
@@ -119,9 +120,9 @@ export default function ConsentScreen() {
           ]}
         >
           {successNotice ? (
-            <View style={[styles.successBanner, { backgroundColor: "#DCFCE7", borderColor: "#86EFAC" }]}>
-              <CheckCircle size={18} color="#14532D" weight="fill" />
-              <AppText variant="caption" style={{ color: "#14532D", fontWeight: "600" }}>
+            <View style={[styles.successBanner, { backgroundColor: themed("#DCFCE7"), borderColor: themed("#86EFAC") }]}>
+              <CheckCircle size={18} color={themed("#14532D")} weight="fill" />
+              <AppText variant="caption" style={{ color: themed("#14532D"), fontWeight: "600" }}>
                 {t("settings.savedSuccess")}
               </AppText>
             </View>

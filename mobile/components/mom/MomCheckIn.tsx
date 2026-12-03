@@ -7,7 +7,9 @@
 import { CheckCircle, Sparkle } from "phosphor-react-native";
 import { useState } from "react";
 import { View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+
+import { popIn, riseIn } from "@/theme/motion";
 
 import { AppText } from "@/components/AppText";
 import { useT } from "@/lib/i18n";
@@ -17,6 +19,7 @@ import { successHaptic } from "@/lib/haptics";
 import { TW } from "@/lib/tw";
 import { dayKey } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 const MOVEMENT = ["Active & Kicking (5+ kicks)", "Normal Movement", "Gentle Flutters", "Less than usual", "Not felt yet / Early week"];
@@ -79,10 +82,10 @@ export default function MomCheckIn({ name, onComplete }: { name: string; onCompl
   };
 
   return (
-    <Panel style={{ borderColor: "rgba(221,214,254,0.9)" }}>
+    <Panel style={{ borderColor: themed("rgba(221,214,254,0.9)") }}>
       <PanelTitle title={t("pregnancy.howAreYouToday")} icon={Sparkle} iconColor={palette.lavender500} />
       {step === 99 ? (
-        <Animated.View entering={ZoomIn.duration(240)} style={{ alignItems: "center", paddingVertical: 20, gap: 6 }}>
+        <Animated.View entering={popIn()} style={{ alignItems: "center", paddingVertical: 20, gap: 6 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: palette.pink100, alignItems: "center", justifyContent: "center" }}>
             <Sparkle size={24} color={palette.pink500} weight="duotone" />
           </View>
@@ -95,28 +98,28 @@ export default function MomCheckIn({ name, onComplete }: { name: string; onCompl
           {step === 0 ? <Chips options={MOVEMENT} value={movement} onPick={(o) => { setMovement(o); go(1); }} /> : movement ? <Me>{`Baby Movement: ${movement}`}</Me> : null}
 
           {step >= 1 ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 4 }}>
               <Bot>Did you measure your Blood Pressure today? 🩺 (Helps screen for Preeclampsia)</Bot>
               {step === 1 ? <Chips options={BP} value={bp} onPick={(o) => { setBp(o); go(2); }} /> : bp ? <Me>{`BP: ${bp}`}</Me> : null}
             </Animated.View>
           ) : null}
 
           {step >= 2 ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 4 }}>
               <Bot>How are your Blood Sugar levels today? 🩸 (Monitors Gestational Diabetes)</Bot>
               {step === 2 ? <Chips options={SUGAR} value={sugar} onPick={(o) => { setSugar(o); go(3); }} /> : sugar ? <Me>{`Sugar: ${sugar}`}</Me> : null}
             </Animated.View>
           ) : null}
 
           {step >= 3 ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 4 }}>
               <Bot>How is your mood and emotional wellness today? 🌸</Bot>
               {step === 3 ? <Chips options={MOODS} value={MOODS.find((m) => m.split(" ")[0] === mood) ?? null} onPick={(o) => { setMood(o.split(" ")[0]); go(4); }} /> : mood ? <Me>{`Mood: ${mood}`}</Me> : null}
             </Animated.View>
           ) : null}
 
           {step >= 4 ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 4 }}>
               <Bot>How many hours of restful sleep did you get last night? 🌙</Bot>
               {step === 4 ? (
                 <Chips options={SLEEP.map((h) => `${h} ${h === 9 ? "+ hrs" : "hrs"}`)} value={`${sleep} ${sleep === 9 ? "+ hrs" : "hrs"}`} onPick={(o) => { setSleep(parseInt(o, 10)); go(5); }} />
@@ -127,16 +130,16 @@ export default function MomCheckIn({ name, onComplete }: { name: string; onCompl
           ) : null}
 
           {step >= 5 ? (
-            <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 6 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 6 }}>
               <Bot>{t("pregnancy.anySymptomsToday")}</Bot>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
                 {SYMPTOMS.map((s) => {
                   const on = symptoms.includes(s);
                   const warn = s.includes("⚠️");
-                  const bg = on ? (warn ? TW.red[500] : palette.plum900) : "rgba(255,255,255,0.75)";
+                  const bg = on ? (warn ? TW.red[500] : palette.plum900) : themed("rgba(255,255,255,0.75)");
                   return (
                     <PressableScale key={s} onPress={() => toggle(s)} scaleTo={0.95} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: bg, borderWidth: 1, borderColor: on ? bg : ink[10] }}>
-                      <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? "#fff" : palette.plum900 }}>{s}</AppText>
+                      <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? themed("#fff") : palette.plum900 }}>{s}</AppText>
                     </PressableScale>
                   );
                 })}
@@ -155,7 +158,7 @@ export default function MomCheckIn({ name, onComplete }: { name: string; onCompl
 
 function Bot({ children }: { children: string }) {
   return (
-    <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: "rgba(255,255,255,0.85)", borderWidth: 1, borderColor: ink[7], marginBottom: 4 }}>
+    <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: themed("rgba(255,255,255,0.85)"), borderWidth: 1, borderColor: ink[7], marginBottom: 4 }}>
       <AppText style={{ fontSize: 14, lineHeight: 20, color: palette.plum900 }}>{children}</AppText>
     </View>
   );
@@ -173,8 +176,8 @@ function Chips({ options, value, onPick }: { options: string[]; value: string | 
       {options.map((o) => {
         const on = value === o;
         return (
-          <PressableScale key={o} onPress={() => onPick(o)} scaleTo={0.95} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: on ? palette.plum900 : "rgba(255,255,255,0.75)", borderWidth: 1, borderColor: on ? palette.plum900 : ink[10] }}>
-            <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? "#fff" : palette.plum900 }}>{o}</AppText>
+          <PressableScale key={o} onPress={() => onPick(o)} scaleTo={0.95} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: on ? palette.plum900 : themed("rgba(255,255,255,0.75)"), borderWidth: 1, borderColor: on ? palette.plum900 : ink[10] }}>
+            <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? themed("#fff") : palette.plum900 }}>{o}</AppText>
           </PressableScale>
         );
       })}

@@ -32,6 +32,7 @@ import type {
   DoctorSummaryPregnancy,
   DoctorSummaryResponse,
 } from "@/types/api";
+import { themed } from "@/theme/scheme";
 
 function fmtDate(d?: string | null): string {
   if (!d) return "—";
@@ -534,7 +535,7 @@ export default function DoctorSummaryScreen() {
               <AppText
                 variant="caption"
                 style={{
-                  color: days === d ? "#FFFFFF" : theme.textSoft,
+                  color: days === d ? themed("#FFFFFF") : theme.textSoft,
                   fontWeight: days === d ? "700" : "500",
                 }}
               >
@@ -703,8 +704,8 @@ export default function DoctorSummaryScreen() {
                       ) : null}
                     </View>
                     {isIrregular ? (
-                      <View style={[styles.miniBadge, { backgroundColor: "#FEE2E2" }]}>
-                        <AppText variant="caption" style={{ color: "#991B1B", fontSize: 10, fontWeight: "700" }}>
+                      <View style={[styles.miniBadge, { backgroundColor: themed("#FEE2E2") }]}>
+                        <AppText variant="caption" style={{ color: themed("#991B1B"), fontSize: 10, fontWeight: "700" }}>
                           Irregular
                         </AppText>
                       </View>
@@ -731,10 +732,10 @@ export default function DoctorSummaryScreen() {
                         {
                           backgroundColor:
                             herData.screens.pcos.risk_level === "High"
-                              ? "#FEE2E2"
+                              ? themed("#FEE2E2")
                               : herData.screens.pcos.risk_level === "Moderate"
-                              ? "#FEF3C7"
-                              : "#DCFCE7",
+                              ? themed("#FEF3C7")
+                              : themed("#DCFCE7"),
                         },
                       ]}
                     >
@@ -743,10 +744,10 @@ export default function DoctorSummaryScreen() {
                         style={{
                           color:
                             herData.screens.pcos.risk_level === "High"
-                              ? "#991B1B"
+                              ? themed("#991B1B")
                               : herData.screens.pcos.risk_level === "Moderate"
-                              ? "#92400E"
-                              : "#166534",
+                              ? themed("#92400E")
+                              : themed("#166534"),
                           fontWeight: "700",
                         }}
                       >
@@ -772,10 +773,10 @@ export default function DoctorSummaryScreen() {
                         {
                           backgroundColor:
                             herData.screens.thyroid.risk_level === "High"
-                              ? "#FEE2E2"
+                              ? themed("#FEE2E2")
                               : herData.screens.thyroid.risk_level === "Moderate"
-                              ? "#FEF3C7"
-                              : "#DCFCE7",
+                              ? themed("#FEF3C7")
+                              : themed("#DCFCE7"),
                         },
                       ]}
                     >
@@ -784,10 +785,10 @@ export default function DoctorSummaryScreen() {
                         style={{
                           color:
                             herData.screens.thyroid.risk_level === "High"
-                              ? "#991B1B"
+                              ? themed("#991B1B")
                               : herData.screens.thyroid.risk_level === "Moderate"
-                              ? "#92400E"
-                              : "#166534",
+                              ? themed("#92400E")
+                              : themed("#166534"),
                           fontWeight: "700",
                         }}
                       >
@@ -884,7 +885,7 @@ export default function DoctorSummaryScreen() {
                             variant="caption"
                             style={{
                               flex: 1,
-                              color: highBp ? "#DC2626" : theme.text,
+                              color: highBp ? themed("#DC2626") : theme.text,
                               fontWeight: highBp ? "700" : "500",
                             }}
                           >
@@ -893,7 +894,7 @@ export default function DoctorSummaryScreen() {
                           <AppText
                             variant="caption"
                             style={{
-                              color: highSugar ? "#DC2626" : theme.text,
+                              color: highSugar ? themed("#DC2626") : theme.text,
                               fontWeight: highSugar ? "700" : "500",
                             }}
                           >
@@ -925,10 +926,10 @@ export default function DoctorSummaryScreen() {
                       {
                         backgroundColor:
                           l.status === "urgent"
-                            ? "#FEE2E2"
+                            ? themed("#FEE2E2")
                             : l.status === "attention"
-                            ? "#FEF3C7"
-                            : "#DCFCE7",
+                            ? themed("#FEF3C7")
+                            : themed("#DCFCE7"),
                       },
                     ]}
                   >
@@ -937,10 +938,10 @@ export default function DoctorSummaryScreen() {
                       style={{
                         color:
                           l.status === "urgent"
-                            ? "#991B1B"
+                            ? themed("#991B1B")
                             : l.status === "attention"
-                            ? "#92400E"
-                            : "#166534",
+                            ? themed("#92400E")
+                            : themed("#166534"),
                         fontWeight: "700",
                       }}
                     >
@@ -971,7 +972,7 @@ export default function DoctorSummaryScreen() {
                     <AppText
                       variant="caption"
                       style={{
-                        color: tRow.missed > 3 ? "#DC2626" : theme.textSoft,
+                        color: tRow.missed > 3 ? themed("#DC2626") : theme.textSoft,
                         fontWeight: tRow.missed > 3 ? "700" : "500",
                       }}
                     >
@@ -992,14 +993,14 @@ export default function DoctorSummaryScreen() {
             {data.flags.length > 0 ? (
               <View style={styles.flagsBox}>
                 <View style={styles.calloutHeader}>
-                  <WarningCircle size={16} color="#B45309" weight="fill" />
-                  <AppText variant="caption" style={{ color: "#92400E", fontWeight: "700" }}>
+                  <WarningCircle size={16} color={themed("#B45309")} weight="fill" />
+                  <AppText variant="caption" style={{ color: themed("#92400E"), fontWeight: "700" }}>
                     Identified Clinical Flags
                   </AppText>
                 </View>
                 {data.flags.map((f, idx) => (
                   <View key={idx} style={styles.bulletRow}>
-                    <AppText variant="caption" style={{ color: "#78350F" }}>• {f}</AppText>
+                    <AppText variant="caption" style={{ color: themed("#78350F") }}>• {f}</AppText>
                   </View>
                 ))}
               </View>
@@ -1132,7 +1133,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     borderWidth: 1,
     borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.6)",
+    backgroundColor: themed("rgba(255,255,255,0.6)"),
   },
   tableRow: {
     flexDirection: "row",
@@ -1157,16 +1158,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   flagsBox: {
-    backgroundColor: "#FEF3C7",
-    borderColor: "#FDE68A",
+    backgroundColor: themed("#FEF3C7"),
+    borderColor: themed("#FDE68A"),
     borderWidth: 1,
     borderRadius: 8,
     padding: spacing.xs,
     marginBottom: spacing.xs,
   },
   questionsBox: {
-    backgroundColor: "#FDF2F8",
-    borderColor: "#FBCFE8",
+    backgroundColor: themed("#FDF2F8"),
+    borderColor: themed("#FBCFE8"),
     borderWidth: 1,
     borderRadius: 8,
     padding: spacing.xs,

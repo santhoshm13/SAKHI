@@ -1,8 +1,10 @@
+import { themedTable } from "@/theme/scheme";
+
 /**
  * Tailwind colour lookups, so data shared with the web (which stores class names
  * like "text-rose-600" or "bg-rose-50 border-rose-200") renders the same here.
  */
-export const TW: Record<string, Record<number, string>> = {
+export const TW: Record<string, Record<number, string>> = themedTable({
   rose: { 50: "#FFF1F2", 100: "#FFE4E6", 200: "#FECDD3", 300: "#FDA4AF", 400: "#FB7185", 500: "#F43F5E", 600: "#E11D48", 700: "#BE123C", 800: "#9F1239" },
   pink: { 50: "#FDF2F8", 100: "#FCE7F3", 200: "#FBCFE8", 300: "#F9A8D4", 400: "#F472B6", 500: "#EC4899", 600: "#DB2777", 700: "#BE185D" },
   emerald: { 50: "#ECFDF5", 100: "#D1FAE5", 200: "#A7F3D0", 300: "#6EE7B7", 400: "#34D399", 500: "#10B981", 600: "#059669", 700: "#047857", 800: "#065F46" },
@@ -16,7 +18,7 @@ export const TW: Record<string, Record<number, string>> = {
   teal: { 50: "#F0FDFA", 100: "#CCFBF1", 500: "#14B8A6", 600: "#0D9488", 700: "#0F766E" },
   blue: { 50: "#EFF6FF", 100: "#DBEAFE", 500: "#3B82F6", 600: "#2563EB", 700: "#1D4ED8" },
   purple: { 50: "#FAF5FF", 100: "#F3E8FF", 500: "#A855F7", 600: "#9333EA", 700: "#7E22CE" },
-};
+});
 
 /** "text-rose-600" | "rose-600" -> "#E11D48" (undefined if unknown) */
 export function twColor(cls: string): string | undefined {

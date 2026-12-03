@@ -21,6 +21,7 @@ import { getString } from "@/lib/storage";
 import { TW } from "@/lib/tw";
 import { useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export interface Contact { name: string; relation: string; phone: string }
 interface FamilyDoc { contacts: Contact[] }
@@ -86,8 +87,8 @@ export function AlertButtons({ contacts, reason, tone = "light" }: { contacts: C
 
   if (!contacts.length) return null;
   const onRed = tone === "onRed";
-  const solid = { bg: onRed ? "#fff" : palette.plum900, fg: onRed ? TW.rose[700] : palette.cream };
-  const ghost = { bg: onRed ? "rgba(255,255,255,0.15)" : "#fff", fg: onRed ? "#fff" : palette.plum900, border: onRed ? "transparent" : "rgba(42,21,47,0.15)" };
+  const solid = { bg: onRed ? themed("#fff") : palette.plum900, fg: onRed ? TW.rose[700] : palette.cream };
+  const ghost = { bg: onRed ? themed("rgba(255,255,255,0.15)") : themed("#fff"), fg: onRed ? themed("#fff") : palette.plum900, border: onRed ? "transparent" : themed("rgba(42,21,47,0.15)") };
   const Btn = ({ label, icon: I, onPress, variant }: { label: string; icon: typeof Phone; onPress: () => void; variant: "solid" | "ghost" }) => {
     const c = variant === "solid" ? { bg: solid.bg, fg: solid.fg, border: "transparent" } : ghost;
     return (
@@ -104,7 +105,7 @@ export function AlertButtons({ contacts, reason, tone = "light" }: { contacts: C
         const text = alertText(c, reason, map, me);
         return (
           <View key={c.phone} style={{ gap: 6 }}>
-            <AppText style={{ fontSize: 14, fontWeight: "500", color: onRed ? "#fff" : palette.plum900 }}>
+            <AppText style={{ fontSize: 14, fontWeight: "500", color: onRed ? themed("#fff") : palette.plum900 }}>
               {c.name}
               {c.relation ? ` (${c.relation})` : ""}
             </AppText>
@@ -117,8 +118,8 @@ export function AlertButtons({ contacts, reason, tone = "light" }: { contacts: C
         );
       })}
       <Pressable onPress={() => void addLocation()} disabled={locState === "busy" || Boolean(map)} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36 }}>
-        <MapPin size={16} color={onRed ? "rgba(255,255,255,0.9)" : palette.lavender600} />
-        <AppText style={{ fontSize: 12, fontWeight: "500", color: onRed ? "rgba(255,255,255,0.9)" : palette.lavender600 }}>
+        <MapPin size={16} color={onRed ? themed("rgba(255,255,255,0.9)") : palette.lavender600} />
+        <AppText style={{ fontSize: 12, fontWeight: "500", color: onRed ? themed("rgba(255,255,255,0.9)") : palette.lavender600 }}>
           {map
             ? "Your location is added to the message"
             : locState === "busy"
@@ -155,7 +156,7 @@ export function RedFlagBanner({ mode }: { mode: "her" | "pregnancy" }) {
           <AppText style={{ fontSize: 18, fontWeight: "600", color: "#fff" }}>
             {crisis ? "You don't have to face this alone" : mode === "pregnancy" ? "This needs a doctor now, mama" : "This needs a doctor now"}
           </AppText>
-          <AppText style={{ marginTop: 4, fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.9)" }}>
+          <AppText style={{ marginTop: 4, fontSize: 14, lineHeight: 20, color: themed("rgba(255,255,255,0.9)") }}>
             {crisis
               ? "Talk to someone now. Tele-MANAS is free, 24 hours, in your language."
               : mode === "pregnancy"
@@ -165,12 +166,12 @@ export function RedFlagBanner({ mode }: { mode: "her" | "pregnancy" }) {
         </View>
       </View>
       {doc.contacts.length > 0 ? (
-        <View style={{ borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)", padding: 12, gap: 8 }}>
+        <View style={{ borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.1)"), padding: 12, gap: 8 }}>
           <AppText style={{ fontSize: 14, fontWeight: "600", color: "#fff" }}>{t("familyExtra.letFamilyKnow")}</AppText>
           <AlertButtons contacts={doc.contacts} reason={hit.reason} tone="onRed" />
         </View>
       ) : (
-        <AppText style={{ fontSize: 14, color: "rgba(255,255,255,0.8)" }}>{t("familyExtra.tipAddContact")}</AppText>
+        <AppText style={{ fontSize: 14, color: themed("rgba(255,255,255,0.8)") }}>{t("familyExtra.tipAddContact")}</AppText>
       )}
       <View style={atom.wrap}>
         {crisis ? <BannerBtn label="Call 14416" solid fg={palette.plum800} onPress={() => void call("14416")} /> : null}
@@ -184,7 +185,7 @@ export function RedFlagBanner({ mode }: { mode: "her" | "pregnancy" }) {
 
 function BannerBtn({ label, onPress, solid, fg = "#fff" }: { label: string; onPress: () => void; solid?: boolean; fg?: string }) {
   return (
-    <PressableScale onPress={onPress} scaleTo={0.95} accessibilityRole="button" style={{ borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: "center", backgroundColor: solid ? "#fff" : "rgba(255,255,255,0.15)" }}>
+    <PressableScale onPress={onPress} scaleTo={0.95} accessibilityRole="button" style={{ borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: "center", backgroundColor: solid ? themed("#fff") : themed("rgba(255,255,255,0.15)") }}>
       <AppText style={{ fontSize: 14, fontWeight: solid ? "600" : "500", color: solid ? fg : "#fff" }}>{label}</AppText>
     </PressableScale>
   );
@@ -225,7 +226,7 @@ export function FamilyContactsCard() {
       ) : null}
       <View style={{ marginTop: 12, gap: 8 }}>
         {doc.contacts.map((c) => (
-          <View key={c.phone} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.7)", paddingHorizontal: 12, paddingVertical: 10 }}>
+          <View key={c.phone} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.7)"), paddingHorizontal: 12, paddingVertical: 10 }}>
             <View style={{ flex: 1 }}>
               <AppText style={{ fontSize: 14, color: palette.plum900 }}>
                 <AppText style={{ fontSize: 14, fontWeight: "500" }}>{c.name}</AppText>
@@ -234,13 +235,13 @@ export function FamilyContactsCard() {
               <AppText style={atom.small}>{c.phone}</AppText>
             </View>
             <Pressable onPress={() => remove(c.phone)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${c.name}`} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
-              <Trash size={16} color="rgba(42,21,47,0.35)" />
+              <Trash size={16} color={themed("rgba(42,21,47,0.35)")} />
             </Pressable>
           </View>
         ))}
       </View>
       {adding ? (
-        <View style={{ marginTop: 12, gap: 8, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.7)", padding: 12 }}>
+        <View style={{ marginTop: 12, gap: 8, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.7)"), padding: 12 }}>
           <Field label="Name" value={form.name} onChangeText={(v) => setForm((f) => ({ ...f, name: v }))} autoComplete="name" />
           <Field label="Relation" value={form.relation} placeholder="Husband, Amma…" onChangeText={(v) => setForm((f) => ({ ...f, relation: v }))} />
           <Field label="Mobile" value={form.phone} placeholder="98765 43210" keyboardType="phone-pad" autoComplete="tel" onChangeText={(v) => setForm((f) => ({ ...f, phone: v }))} />

@@ -5,6 +5,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { radii, spacing, useAppTheme } from "@/theme";
 
 import { PressableScale } from "./PressableScale";
+import { themed } from "@/theme/scheme";
 
 export interface CardProps {
   children: ReactNode;
@@ -33,7 +34,7 @@ export function Card({ children, variant = "default", onPress, accessibilityLabe
     variant === "inset"
       ? { backgroundColor: theme.surfaceMuted, borderColor: "transparent" }
       : variant === "hero"
-        ? { borderColor: dark ? "rgba(217,194,238,0.22)" : "rgba(58,31,67,0.10)" }
+        ? { borderColor: dark ? themed("rgba(217,194,238,0.22)") : themed("rgba(58,31,67,0.10)") }
         : {
             backgroundColor: theme.surface,
             shadowColor: theme.shadow,
@@ -47,7 +48,7 @@ export function Card({ children, variant = "default", onPress, accessibilityLabe
     <>
       {variant === "hero" ? (
         <LinearGradient
-          colors={dark ? ["#3E2148", "#2A1530", "#24122A"] : ["#F3E8FB", "#FBEFF3", "#FFFCFA"]}
+          colors={dark ? [themed("#3E2148"), themed("#2A1530"), themed("#24122A")] : [themed("#F3E8FB"), themed("#FBEFF3"), themed("#FFFCFA")]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}

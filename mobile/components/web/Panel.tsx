@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "reac
 
 import { AppText } from "@/components/AppText";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 /**
  * The web dashboard's card surface (HerPanels `panelCard`): soft white,
@@ -55,7 +56,7 @@ export function IconBubble({ icon: IconCmp, bg, color, size = 44 }: { icon: Icon
 }
 
 /** Pill chip (web: rounded-full px-3 py-1.5 text-xs border). */
-export function Chip({ label, bg = "rgba(255,255,255,0.8)", border = "rgba(42,21,47,0.10)", color = "rgba(42,21,47,0.75)" }: { label: string; bg?: string; border?: string; color?: string }) {
+export function Chip({ label, bg = themed("rgba(255,255,255,0.8)"), border = themed("rgba(42,21,47,0.10)"), color = themed("rgba(42,21,47,0.75)") }: { label: string; bg?: string; border?: string; color?: string }) {
   return (
     <View style={[styles.chip, { backgroundColor: bg, borderColor: border }]}>
       <AppText style={[styles.chipText, { color }]}>{label}</AppText>
@@ -65,33 +66,33 @@ export function Chip({ label, bg = "rgba(255,255,255,0.8)", border = "rgba(42,21
 
 export const ink = {
   900: palette.plum900,
-  80: "rgba(42,21,47,0.80)",
-  75: "rgba(42,21,47,0.75)",
-  70: "rgba(42,21,47,0.70)",
-  65: "rgba(42,21,47,0.65)",
-  60: "rgba(42,21,47,0.60)",
-  55: "rgba(42,21,47,0.55)",
-  50: "rgba(42,21,47,0.50)",
-  45: "rgba(42,21,47,0.45)",
-  40: "rgba(42,21,47,0.40)",
-  10: "rgba(42,21,47,0.10)",
-  7: "rgba(42,21,47,0.07)",
-  5: "rgba(42,21,47,0.05)",
+  80: themed("rgba(42,21,47,0.80)"),
+  75: themed("rgba(42,21,47,0.75)"),
+  70: themed("rgba(42,21,47,0.70)"),
+  65: themed("rgba(42,21,47,0.65)"),
+  60: themed("rgba(42,21,47,0.60)"),
+  55: themed("rgba(42,21,47,0.55)"),
+  50: themed("rgba(42,21,47,0.50)"),
+  45: themed("rgba(42,21,47,0.45)"),
+  40: themed("rgba(42,21,47,0.40)"),
+  10: themed("rgba(42,21,47,0.10)"),
+  7: themed("rgba(42,21,47,0.07)"),
+  5: themed("rgba(42,21,47,0.05)"),
 };
 
 export const styles = StyleSheet.create({
   panel: {
     // Opaque: Android elevation shows through translucent fills as a grey frame
-    backgroundColor: "#FEFCFB",
+    backgroundColor: themed("#FEFCFB"),
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: "rgba(42,21,47,0.07)",
+    borderColor: themed("rgba(42,21,47,0.07)"),
     padding: 20,
     overflow: "hidden",
     // Android elevation renders as a grey box under fading parents, so Android cards stay flat with a border
     ...Platform.select({
       ios: { shadowColor: "#4A2A52", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
-      default: { borderColor: "rgba(42,21,47,0.09)" },
+      default: { borderColor: themed("rgba(42,21,47,0.09)") },
     }),
   },
   titleWrap: { gap: 4 },

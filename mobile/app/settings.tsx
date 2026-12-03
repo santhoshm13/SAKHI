@@ -63,6 +63,7 @@ import {
   type VoiceStyle,
 } from "@/lib/voice";
 import { palette, radii } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 function SectionTitle({ icon: I, children }: { icon: Icon; children: string }) {
   return (
@@ -100,8 +101,8 @@ function SettingRow({
         value={value}
         onValueChange={onChange}
         accessibilityLabel={label || title}
-        trackColor={{ true: palette.plum900, false: "rgba(42, 21, 47, 0.12)" }}
-        thumbColor="#FFFFFF"
+        trackColor={{ true: palette.plum900, false: themed("rgba(42, 21, 47, 0.12)") }}
+        thumbColor={themed("#FFFFFF")}
       />
     </View>
   );
@@ -534,8 +535,8 @@ export default function SettingsScreen() {
               style={[styles.actionButton, styles.dangerButton]}
               accessibilityRole="button"
             >
-              <Trash size={16} color="#B91C1C" weight="bold" />
-              <AppText style={[styles.actionButtonText, { color: "#B91C1C" }]}>
+              <Trash size={16} color={themed("#B91C1C")} weight="bold" />
+              <AppText style={[styles.actionButtonText, { color: themed("#B91C1C") }]}>
                 {t("settings.deleteAllData")}
               </AppText>
             </PressableScale>
@@ -567,7 +568,7 @@ export default function SettingsScreen() {
               style={styles.signOutButton}
               accessibilityRole="button"
             >
-              <SignOut size={16} color="rgba(42, 21, 47, 0.65)" weight="bold" />
+              <SignOut size={16} color={themed("rgba(42, 21, 47, 0.65)")} weight="bold" />
               <AppText style={styles.signOutText}>{t("header.signOut")}</AppText>
             </PressableScale>
           </View>
@@ -610,7 +611,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: palette.cream,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(42, 21, 47, 0.06)",
+    borderBottomColor: themed("rgba(42, 21, 47, 0.06)"),
   },
   backButton: {
     width: 40,
@@ -618,9 +619,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
     shadowColor: "rgba(42, 21, 47, 0.06)",
     shadowOffset: { width: 0, height: 1.5 },
     shadowOpacity: 0.1,
@@ -635,7 +636,7 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(42, 21, 47, 0.60)",
+    color: themed("rgba(42, 21, 47, 0.60)"),
     marginTop: 1,
   },
   content: {
@@ -653,7 +654,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "rgba(251, 207, 232, 0.5)",
+    backgroundColor: themed("rgba(251, 207, 232, 0.5)"),
     alignItems: "center",
     justifyContent: "center",
   },
@@ -670,9 +671,9 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
   },
   rowTitle: {
     fontSize: 15,
@@ -682,7 +683,7 @@ const styles = StyleSheet.create({
   rowHint: {
     fontSize: 13,
     lineHeight: 18,
-    color: "rgba(42, 21, 47, 0.62)",
+    color: themed("rgba(42, 21, 47, 0.62)"),
   },
   langGrid: {
     flexDirection: "row",
@@ -708,8 +709,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   langChipInactive: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    backgroundColor: themed("#FFFFFF"),
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
   },
   langText: {
     fontSize: 14,
@@ -719,9 +720,9 @@ const styles = StyleSheet.create({
     marginTop: 10,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
     gap: 12,
   },
   voiceStyleRow: {
@@ -734,9 +735,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 3,
     borderRadius: radii.pill,
-    backgroundColor: "rgba(246, 236, 233, 0.8)",
+    backgroundColor: themed("rgba(246, 236, 233, 0.8)"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.06)",
+    borderColor: themed("rgba(42, 21, 47, 0.06)"),
   },
   voiceTab: {
     minHeight: 32,
@@ -756,7 +757,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "rgba(42, 21, 47, 0.06)",
+    borderTopColor: themed("rgba(42, 21, 47, 0.06)"),
   },
   testVoiceButton: {
     flexShrink: 0,
@@ -767,9 +768,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radii.pill,
     justifyContent: "center",
-    backgroundColor: "rgba(251, 207, 232, 0.3)",
+    backgroundColor: themed("rgba(251, 207, 232, 0.3)"),
     borderWidth: 1,
-    borderColor: "rgba(251, 207, 232, 0.8)",
+    borderColor: themed("rgba(251, 207, 232, 0.8)"),
   },
   testVoiceText: {
     fontSize: 13,
@@ -779,7 +780,7 @@ const styles = StyleSheet.create({
   fieldHint: {
     marginTop: 6,
     fontSize: 12,
-    color: "rgba(42, 21, 47, 0.55)",
+    color: themed("rgba(42, 21, 47, 0.55)"),
     lineHeight: 16,
   },
   pinContainer: {
@@ -788,15 +789,15 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 13,
-    color: "#E11D48",
+    color: themed("#E11D48"),
     fontWeight: "500",
   },
   modeSwitchCard: {
     padding: 18,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(251, 207, 232, 0.8)",
-    backgroundColor: "#FFFFFF",
+    borderColor: themed("rgba(251, 207, 232, 0.8)"),
+    backgroundColor: themed("#FFFFFF"),
     gap: 14,
     shadowColor: "rgba(42, 21, 47, 0.06)",
     shadowOffset: { width: 0, height: 3 },
@@ -813,7 +814,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(251, 207, 232, 0.4)",
+    backgroundColor: themed("rgba(251, 207, 232, 0.4)"),
     alignItems: "center",
     justifyContent: "center",
   },
@@ -825,7 +826,7 @@ const styles = StyleSheet.create({
   modeSwitchDesc: {
     fontSize: 13,
     lineHeight: 18,
-    color: "rgba(42, 21, 47, 0.65)",
+    color: themed("rgba(42, 21, 47, 0.65)"),
     marginTop: 2,
   },
   modeSwitchButton: {
@@ -851,7 +852,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 13,
     lineHeight: 18,
-    color: "rgba(42, 21, 47, 0.60)",
+    color: themed("rgba(42, 21, 47, 0.60)"),
   },
   actionButton: {
     flexDirection: "row",
@@ -860,9 +861,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 46,
     borderRadius: radii.pill,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.12)",
+    borderColor: themed("rgba(42, 21, 47, 0.12)"),
   },
   actionButtonText: {
     fontSize: 14,
@@ -870,8 +871,8 @@ const styles = StyleSheet.create({
     color: palette.plum900,
   },
   dangerButton: {
-    borderColor: "#FECACA",
-    backgroundColor: "rgba(254, 242, 242, 0.5)",
+    borderColor: themed("#FECACA"),
+    backgroundColor: themed("rgba(254, 242, 242, 0.5)"),
   },
   signOutButton: {
     flexDirection: "row",
@@ -884,7 +885,7 @@ const styles = StyleSheet.create({
   signOutText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "rgba(42, 21, 47, 0.65)",
+    color: themed("rgba(42, 21, 47, 0.65)"),
   },
   footer: {
     position: "absolute",
@@ -893,9 +894,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
-    backgroundColor: "rgba(251, 246, 243, 0.96)",
+    backgroundColor: themed("rgba(251, 246, 243, 0.96)"),
     borderTopWidth: 1,
-    borderTopColor: "rgba(42, 21, 47, 0.08)",
+    borderTopColor: themed("rgba(42, 21, 47, 0.08)"),
     flexDirection: "row",
     gap: 12,
   },
@@ -905,9 +906,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.12)",
+    borderColor: themed("rgba(42, 21, 47, 0.12)"),
   },
   cancelBtnText: {
     fontSize: 14,

@@ -2,12 +2,12 @@ import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
 import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
 import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
 import { InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif/400Regular_Italic";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -16,21 +16,16 @@ import OpenNudge from "@/components/shared/OpenNudge";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LanguageProvider } from "@/lib/i18n";
 import { ModeProvider } from "@/lib/mode";
-import { lightTheme } from "@/theme";
+import { hydrateQueryCache, persistQueryCache, queryClient } from "@/lib/queryClient";
+import { isDark, useAppTheme } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
   // Splash prevention is best-effort; the app still renders if it fails.
 });
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      staleTime: 30_000,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+// Saved dashboards load while the splash is still up, so Today opens with data
+const cacheReady = hydrateQueryCache();
+persistQueryCache();
 
 export default function RootLayout() {
 
@@ -48,7 +43,13 @@ export default function RootLayout() {
     return () => clearTimeout(t);
   }, []);
 
-  if (!fontsLoaded && !fontError) {
+  const theme = useAppTheme();
+  const [cacheLoaded, setCacheLoaded] = useState(false);
+  useEffect(() => {
+    void cacheReady.then(() => setCacheLoaded(true));
+  }, []);
+
+  if ((!fontsLoaded && !fontError) || !cacheLoaded) {
     return null;
   }
 
@@ -58,8 +59,8 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <AppProviders>
-              <StatusBar style="dark" />
-              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: lightTheme.background } }}>
+              <StatusBar style={isDark ? "light" : "dark"} />
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="(auth)" />
                 <Stack.Screen name="onboarding/index" />

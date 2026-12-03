@@ -36,6 +36,7 @@ import { PHASE_GUIDE, type Tip } from "@/lib/shared/phaseTips";
 import type { Pattern, PhaseStat } from "@/lib/shared/herInsights";
 import { TW, twColor, twSoft } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const CONF_LABEL = { high: "High confidence", medium: "Medium confidence", low: "Rough estimate" } as const;
 const CONF_STYLE = {
@@ -46,10 +47,10 @@ const CONF_STYLE = {
 
 /** Soft two-tone gradients per phase, kept close to the brand's rose and lavender. */
 const RING_GRAD: Record<Phase, [string, string]> = {
-  menstrual: ["#fb7f9c", "#e2486e"],
-  follicular: ["#7fd8c3", "#2fb393"],
-  ovulatory: ["#ffd27a", "#f4a53c"],
-  luteal: ["#c9b2f2", "#8f63c2"],
+  menstrual: [themed("#fb7f9c"), themed("#e2486e")],
+  follicular: [themed("#7fd8c3"), themed("#2fb393")],
+  ovulatory: [themed("#ffd27a"), themed("#f4a53c")],
+  luteal: [themed("#c9b2f2"), themed("#8f63c2")],
 };
 const PHASE_WORD: Record<Phase, string> = { menstrual: "Period", follicular: "Follicular", ovulatory: "Ovulation", luteal: "Luteal" };
 
@@ -129,7 +130,7 @@ function PhaseRing({ info }: { info: PhaseInfo }) {
           ))}
           <Circle cx={ov.x} cy={ov.y} r={3} fill={RING_GRAD.ovulatory[1]} />
           {/* Today: a knob in the card's own colour so nothing pale shows around it */}
-          <Circle cx={marker.x} cy={marker.y} r={11} fill="#FEFCFB" stroke={color} strokeWidth={3.5} />
+          <Circle cx={marker.x} cy={marker.y} r={11} fill={themed("#FEFCFB")} stroke={color} strokeWidth={3.5} />
           <Circle cx={marker.x} cy={marker.y} r={4.5} fill={color} />
         </Svg>
         <View style={{ alignItems: "center", maxWidth: 124 }} importantForAccessibility="no-hide-descendants">
@@ -365,7 +366,7 @@ export function TodayTipsCard({ tips, adapted }: { tips: Tip[]; adapted: boolean
 export function PainNowCard({ onOpen, todayPain }: { onOpen: () => void; todayPain: number }) {
   const { t } = useT();
   return (
-    <Panel tint="#FFF2F3">
+    <Panel tint={themed("#FFF2F3")}>
       <IconBubble icon={FirstAidKit} bg={TW.rose[100]} color={TW.rose[600]} />
       <AppText style={[s.h2, { marginTop: 16 }]}>{t("cycle.crampsOrPainNow")}</AppText>
       <AppText style={[s.body, { marginTop: 4, color: ink[65] }]}>
@@ -520,9 +521,9 @@ export function CareLinksCard({ onOpenRelief, onOpenSettings, favourites }: { on
   const router = useRouter();
   return (
     <Panel style={{ gap: 12 }}>
-      <LinkRow icon={FirstAidKit} color={TW.rose[500]} bg="rgba(255,241,242,0.8)" title={t("cycle.painReliefToolkit")} sub={favourites.length ? favourites.join(", ") : t("cycle.crampsRotatingIdeas")} onPress={onOpenRelief} />
-      <LinkRow icon={FileText} color={palette.plum900} bg="rgba(255,255,255,0.75)" title={t("cycle.doctorVisitSummary")} sub={t("cycle.doctorVisitSummaryDesc")} onPress={() => router.push({ pathname: "/doctor-summary", params: { mode: "her" } })} />
-      <LinkRow icon={ShieldCheck} color={TW.emerald[600]} bg="rgba(255,255,255,0.75)" title={t("header.settings")} sub={t("settings.preferredNameHint")} onPress={onOpenSettings} />
+      <LinkRow icon={FirstAidKit} color={TW.rose[500]} bg={themed("rgba(255,241,242,0.8)")} title={t("cycle.painReliefToolkit")} sub={favourites.length ? favourites.join(", ") : t("cycle.crampsRotatingIdeas")} onPress={onOpenRelief} />
+      <LinkRow icon={FileText} color={palette.plum900} bg={themed("rgba(255,255,255,0.75)")} title={t("cycle.doctorVisitSummary")} sub={t("cycle.doctorVisitSummaryDesc")} onPress={() => router.push({ pathname: "/doctor-summary", params: { mode: "her" } })} />
+      <LinkRow icon={ShieldCheck} color={TW.emerald[600]} bg={themed("rgba(255,255,255,0.75)")} title={t("header.settings")} sub={t("settings.preferredNameHint")} onPress={onOpenSettings} />
     </Panel>
   );
 }
@@ -542,14 +543,14 @@ const s = StyleSheet.create({
   phaseTitle: { fontSize: 30, lineHeight: 36, fontWeight: "600", letterSpacing: -0.6, marginTop: 4 },
   h2: { fontSize: 20, lineHeight: 26, fontWeight: "600", letterSpacing: -0.3, color: palette.plum900 },
   body: { fontSize: 14, lineHeight: 21, color: ink[75], marginTop: 8 },
-  note: { marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: ink[10], backgroundColor: "rgba(255,255,255,0.7)", paddingHorizontal: 12, paddingVertical: 8 },
+  note: { marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: ink[10], backgroundColor: themed("rgba(255,255,255,0.7)"), paddingHorizontal: 12, paddingVertical: 8 },
   pillBtn: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 999, paddingHorizontal: 16, minHeight: 44 },
   pillBtnSm: { borderRadius: 999, paddingHorizontal: 14, minHeight: 36, justifyContent: "center" },
-  inner: { borderRadius: 16, backgroundColor: "rgba(255,255,255,0.75)", borderWidth: 1, borderColor: palette.pink100, padding: 16 },
-  innerTight: { borderRadius: 16, backgroundColor: "rgba(255,255,255,0.75)", borderWidth: 1, borderColor: palette.pink100 },
+  inner: { borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.75)"), borderWidth: 1, borderColor: palette.pink100, padding: 16 },
+  innerTight: { borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.75)"), borderWidth: 1, borderColor: palette.pink100 },
   fullBtn: { marginTop: 20, backgroundColor: palette.plum900, borderRadius: 999, minHeight: 50, alignItems: "center", justifyContent: "center" },
   grid2: { marginTop: 20, flexDirection: "row", flexWrap: "wrap", gap: 12 },
   statBox: { flexBasis: "47%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 16 },
-  okBox: { marginTop: 16, gap: 8, alignItems: "flex-start", borderRadius: 16, backgroundColor: "rgba(236,253,245,0.7)", borderWidth: 1, borderColor: TW.emerald[100], padding: 16 },
+  okBox: { marginTop: 16, gap: 8, alignItems: "flex-start", borderRadius: 16, backgroundColor: themed("rgba(236,253,245,0.7)"), borderWidth: 1, borderColor: TW.emerald[100], padding: 16 },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 16, borderRadius: 16, borderWidth: 1, borderColor: palette.pink100, padding: 16, minHeight: 64 },
 });

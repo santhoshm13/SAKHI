@@ -16,6 +16,7 @@ import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { queryKeys } from "@/lib/queryKeys";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function ConsentGate() {
   const { t } = useT();
@@ -47,8 +48,8 @@ export default function ConsentGate() {
 
   return (
     <Modal visible={required} transparent animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: "rgba(42,21,47,0.4)", justifyContent: "center", padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
-        <View style={{ maxHeight: "100%", borderRadius: 28, backgroundColor: palette.cream, borderWidth: 1, borderColor: "rgba(255,255,255,0.6)", overflow: "hidden" }} accessibilityViewIsModal>
+      <View style={{ flex: 1, backgroundColor: themed("rgba(42,21,47,0.4)"), justifyContent: "center", padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
+        <View style={{ maxHeight: "100%", borderRadius: 28, backgroundColor: palette.cream, borderWidth: 1, borderColor: themed("rgba(255,255,255,0.6)"), overflow: "hidden" }} accessibilityViewIsModal>
           <ScrollView contentContainerStyle={{ padding: 24 }}>
             <View style={{ alignSelf: "center", width: 56, height: 56, borderRadius: 28, backgroundColor: palette.pink100, alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
               <ShieldCheck size={28} color={palette.pink600} weight="duotone" />
@@ -63,7 +64,7 @@ export default function ConsentGate() {
                 </View>
               ))}
             </View>
-            <View style={{ marginTop: 20, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.7)", borderWidth: 1, borderColor: ink[10], paddingHorizontal: 8 }}>
+            <View style={{ marginTop: 20, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.7)"), borderWidth: 1, borderColor: ink[10], paddingHorizontal: 8 }}>
               <CheckRow label={t("consent.checkbox")} checked={ai} onChange={setAi} />
             </View>
             <View style={{ marginTop: 24, gap: 8 }}>

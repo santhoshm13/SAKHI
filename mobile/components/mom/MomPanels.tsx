@@ -20,6 +20,7 @@ import { TW } from "@/lib/tw";
 import { fonts, palette } from "@/theme";
 
 import { BabyGrowthTimeline, PregnancyWeekProgress } from "./PregnancyCharts";
+import { themed } from "@/theme/scheme";
 
  
 
@@ -67,7 +68,7 @@ export function LatestVitalsCard({ logs, onOpenVitals, afterBirth = false }: { l
   const bs = Number(sugar?.blood_sugar);
   const bsLevel = !sugar ? "none" : bs >= 140 ? "high" : bs >= 95 ? "watch" : "ok";
   const tone = (l: string) =>
-    l === "high" ? { bg: TW.rose[50], border: TW.rose[200], fg: TW.rose[700] } : l === "watch" ? { bg: TW.amber[50], border: TW.amber[200], fg: TW.amber[700] } : l === "ok" ? { bg: TW.emerald[50], border: TW.emerald[200], fg: TW.emerald[700] } : { bg: "rgba(255,255,255,0.7)", border: TW.pink[100], fg: ink[60] };
+    l === "high" ? { bg: TW.rose[50], border: TW.rose[200], fg: TW.rose[700] } : l === "watch" ? { bg: TW.amber[50], border: TW.amber[200], fg: TW.amber[700] } : l === "ok" ? { bg: TW.emerald[50], border: TW.emerald[200], fg: TW.emerald[700] } : { bg: themed("rgba(255,255,255,0.7)"), border: TW.pink[100], fg: ink[60] };
   const items = [
     { label: "Blood pressure", value: bp ? `${sys}/${dia}` : "—", unit: "mmHg", level: bpLevel, log: bp, note: bpLevel === "high" ? "High: contact your doctor today" : bpLevel === "watch" ? "A little raised: recheck soon" : bpLevel === "ok" ? "In a healthy range" : "Not logged yet" },
     { label: "Blood sugar", value: sugar ? `${bs}` : "—", unit: "mg/dL", level: bsLevel, log: sugar, note: bsLevel === "high" ? "High: mention it to your doctor" : bsLevel === "watch" ? "Above fasting target" : bsLevel === "ok" ? "Within target" : "Not logged yet" },
@@ -173,7 +174,7 @@ function RiskTile({ title, ml, loading, reading, date, by, stale, notes, missing
   const { t } = useT();
   const ls = ml ? levelStyle(ml.risk_level) : null;
   return (
-    <View style={{ padding: 14, borderRadius: 18, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.8)" }}>
+    <View style={{ padding: 14, borderRadius: 18, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.8)") }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <AppText style={{ fontSize: 12, fontWeight: "600", color: ink[65] }}>{title}</AppText>
         {ml && ls ? (
@@ -202,7 +203,7 @@ function RiskTile({ title, ml, loading, reading, date, by, stale, notes, missing
       </View>
       {ml && stale ? (
         <View style={{ marginTop: 8, borderRadius: 12, backgroundColor: TW.amber[50], padding: 8 }}>
-          <AppText style={{ fontSize: 11, lineHeight: 16, color: "#78350F" }}>{stale}</AppText>
+          <AppText style={{ fontSize: 11, lineHeight: 16, color: themed("#78350F") }}>{stale}</AppText>
         </View>
       ) : null}
     </View>
@@ -217,7 +218,7 @@ export function RiskCard({ profile, logs, ml, weeks }: { profile: any; logs: any
   const [tab, setTab] = useState<"pe" | "gdm">("pe");
   const pe = ml.preeclampsia, gd = ml.gdm;
   const levels = [pe?.risk_level, gd?.risk_level];
-  const tint = levels.includes("High") ? { borderColor: TW.rose[200], backgroundColor: "rgba(255,241,242,0.5)" } : levels.includes("Moderate") ? { borderColor: TW.amber[200], backgroundColor: "rgba(255,251,235,0.5)" } : undefined;
+  const tint = levels.includes("High") ? { borderColor: TW.rose[200], backgroundColor: themed("rgba(255,241,242,0.5)") } : levels.includes("Moderate") ? { borderColor: TW.amber[200], backgroundColor: themed("rgba(255,251,235,0.5)") } : undefined;
   const explain = tab === "pe" ? bpExplain(profile, logs, pe) : sugarExplain(profile, logs, gd, weeks);
   const addReading = (by: "mcp_card" | "asha") => router.push({ pathname: "/lab-report", params: { mode: "pregnancy", measuredBy: by, add: "1" } });
 
@@ -266,7 +267,7 @@ export function RiskCard({ profile, logs, ml, weeks }: { profile: any; logs: any
           <PressableScale onPress={() => addReading("mcp_card")} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: palette.plum900 }}>
             <AppText style={{ fontSize: 13, fontWeight: "600", color: palette.cream }}>Add from MCP card</AppText>
           </PressableScale>
-          <PressableScale onPress={() => addReading("asha")} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: "rgba(42,21,47,0.15)" }}>
+          <PressableScale onPress={() => addReading("asha")} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: themed("#fff"), borderWidth: 1, borderColor: themed("rgba(42,21,47,0.15)") }}>
             <AppText style={{ fontSize: 13, fontWeight: "600", color: palette.plum900 }}>Reading from ASHA / ANM</AppText>
           </PressableScale>
         </View>
@@ -278,19 +279,19 @@ export function RiskCard({ profile, logs, ml, weeks }: { profile: any; logs: any
       <View style={{ marginTop: 14, paddingTop: 6, borderTopWidth: 1, borderTopColor: ink[10] }}>
         <PressableScale onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Info size={16} color="#9333EA" weight="bold" />
+            <Info size={16} color={themed("#9333EA")} weight="bold" />
             <AppText style={{ fontSize: 14, fontWeight: "600", color: palette.plum900 }}>Why this score?</AppText>
           </View>
           {open ? <CaretUp size={16} color={palette.plum900} weight="bold" /> : <CaretDown size={16} color={palette.plum900} weight="bold" />}
         </PressableScale>
         {open ? (
           <Animated.View entering={FadeIn.duration(200)} style={{ gap: 10, marginTop: 6 }}>
-            <View style={{ flexDirection: "row", gap: 6, padding: 4, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.05)", alignSelf: "flex-start" }}>
+            <View style={{ flexDirection: "row", gap: 6, padding: 4, borderRadius: 12, backgroundColor: themed("rgba(0,0,0,0.05)"), alignSelf: "flex-start" }}>
               {(["pe", "gdm"] as const).map((k) => {
                 const on = tab === k;
                 const m = k === "pe" ? pe : gd;
                 return (
-                  <PressableScale key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ minHeight: 36, paddingHorizontal: 10, borderRadius: 9, justifyContent: "center", backgroundColor: on ? "#fff" : "transparent" }}>
+                  <PressableScale key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ minHeight: 36, paddingHorizontal: 10, borderRadius: 9, justifyContent: "center", backgroundColor: on ? themed("#fff") : "transparent" }}>
                     <AppText style={{ fontSize: 12, fontWeight: "600", color: on ? palette.plum900 : ink[60] }}>
                       {k === "pe" ? "BP factors" : "Sugar factors"} ({m ? `${Math.round(m.probability * 100)}%` : "not scored"})
                     </AppText>
@@ -302,9 +303,9 @@ export function RiskCard({ profile, logs, ml, weeks }: { profile: any; logs: any
             {explain.factors.map((f, i) => {
               const I = f.type === "positive" ? CheckCircle : f.type === "negative" ? WarningCircle : Info;
               const ic = f.type === "positive" ? TW.emerald[500] : f.type === "negative" ? TW.amber[500] : TW.blue[500];
-              const badge = f.type === "positive" ? { bg: TW.emerald[100], fg: TW.emerald[700] } : f.type === "negative" ? { bg: TW.amber[100], fg: TW.amber[800] } : { bg: "#F3F4F6", fg: "#374151" };
+              const badge = f.type === "positive" ? { bg: TW.emerald[100], fg: TW.emerald[700] } : f.type === "negative" ? { bg: TW.amber[100], fg: TW.amber[800] } : { bg: themed("#F3F4F6"), fg: themed("#374151") };
               return (
-                <View key={i} style={{ flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.8)", borderWidth: 1, borderColor: "rgba(0,0,0,0.05)" }}>
+                <View key={i} style={{ flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, backgroundColor: themed("rgba(255,255,255,0.8)"), borderWidth: 1, borderColor: themed("rgba(0,0,0,0.05)") }}>
                   <I size={16} color={ic} weight="fill" style={{ marginTop: 1 }} />
                   <View style={{ flex: 1, gap: 3 }}>
                     <AppText style={{ fontSize: 12, fontWeight: "600", color: palette.plum900 }}>{f.title}</AppText>
@@ -330,7 +331,7 @@ export function DoctorSummaryLink() {
   return (
     <PressableScale onPress={() => router.push({ pathname: "/doctor-summary", params: { mode: "pregnancy" } })} scaleTo={0.98} accessibilityRole="link">
       <Panel style={{ alignItems: "center", paddingVertical: 28 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(255,255,255,0.6)", borderWidth: 1, borderColor: "rgba(255,255,255,0.5)", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: themed("rgba(255,255,255,0.6)"), borderWidth: 1, borderColor: themed("rgba(255,255,255,0.5)"), alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
           <FilePdf size={32} color={palette.plum900} weight="duotone" />
         </View>
         <AppText style={{ fontSize: 18, fontWeight: "500", color: palette.plum900 }}>Doctor Summary</AppText>

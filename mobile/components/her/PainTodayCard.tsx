@@ -14,18 +14,19 @@ import { useT } from "@/lib/i18n";
 import { PAIN_WHERE, painEvents, worstPain, type PainEvent } from "@/lib/shared/painLog";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const band = (n: number) => (n === 0 ? "None" : n <= 3 ? "Mild" : n <= 6 ? "Moderate" : "Severe");
-const LIME = { 100: "#ECFCCB", 200: "#D9F99D", 400: "#A3E635", 900: "#365314" };
+const LIME = { 100: themed("#ECFCCB"), 200: themed("#D9F99D"), 400: themed("#A3E635"), 900: themed("#365314") };
 const tone = (n: number) =>
   n === 0
     ? { bg: TW.emerald[100], fg: TW.emerald[800], border: TW.emerald[200] }
     : n <= 3
       ? { bg: LIME[100], fg: LIME[900], border: LIME[200] }
       : n <= 6
-        ? { bg: TW.amber[100], fg: "#78350F", border: TW.amber[200] }
+        ? { bg: TW.amber[100], fg: themed("#78350F"), border: TW.amber[200] }
         : { bg: TW.rose[100], fg: TW.rose[800], border: TW.rose[200] };
 const barTone = (n: number) => (n === 0 ? TW.emerald[400] : n <= 3 ? LIME[400] : n <= 6 ? TW.amber[400] : TW.rose[500]);
 
@@ -180,14 +181,14 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief }: { logs: a
 
       {worst >= 5 || rising ? (
         <View style={{ marginTop: 16, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: worst >= 8 ? TW.rose[50] : TW.amber[50], flexDirection: "row", gap: 8 }}>
-          <Heartbeat size={18} color={worst >= 8 ? TW.rose[800] : "#78350F"} style={{ marginTop: 2 }} />
-          <AppText style={{ flex: 1, fontSize: 14, lineHeight: 20, color: worst >= 8 ? TW.rose[800] : "#78350F" }}>
+          <Heartbeat size={18} color={worst >= 8 ? TW.rose[800] : themed("#78350F")} style={{ marginTop: 2 }} />
+          <AppText style={{ flex: 1, fontSize: 14, lineHeight: 20, color: worst >= 8 ? TW.rose[800] : themed("#78350F") }}>
             {rising ? "Your pain has gone up a lot since the last log. " : ""}
             {worst >= 8
               ? "Pain this strong is worth a doctor's check, especially if painkillers don't help or you have fever or very heavy bleeding."
               : "Warmth on your tummy, rest and water can help."}
             {onOpenRelief ? (
-              <AppText onPress={onOpenRelief} style={{ fontSize: 14, fontWeight: "600", textDecorationLine: "underline", color: worst >= 8 ? TW.rose[800] : "#78350F" }}>
+              <AppText onPress={onOpenRelief} style={{ fontSize: 14, fontWeight: "600", textDecorationLine: "underline", color: worst >= 8 ? TW.rose[800] : themed("#78350F") }}>
                 {" "}Open pain relief
               </AppText>
             ) : null}

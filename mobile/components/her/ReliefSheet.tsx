@@ -15,6 +15,7 @@ import { useCountdown } from "@/lib/useCountdown";
 import type { ReliefTip } from "@/lib/shared/reliefTips";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 interface ReliefData {
   tips: ReliefTip[];
@@ -110,7 +111,7 @@ export default function ReliefSheet({ open, initialSeverity, onClose }: { open: 
               }}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              style={{ flex: 1, borderRadius: 16, borderWidth: 1, paddingVertical: 10, alignItems: "center", backgroundColor: on ? TW.rose[50] : "rgba(255,255,255,0.7)", borderColor: on ? TW.rose[400] : ink[10] }}
+              style={{ flex: 1, borderRadius: 16, borderWidth: 1, paddingVertical: 10, alignItems: "center", backgroundColor: on ? TW.rose[50] : themed("rgba(255,255,255,0.7)"), borderColor: on ? TW.rose[400] : ink[10] }}
             >
               <AppText style={{ fontSize: 14, fontWeight: "600", color: on ? TW.rose[700] : ink[80] }}>{l.label}</AppText>
               <AppText style={{ fontSize: 11, color: on ? TW.rose[700] : ink[50] }}>{l.sub}</AppText>
@@ -146,7 +147,7 @@ export default function ReliefSheet({ open, initialSeverity, onClose }: { open: 
           ) : null}
           <View style={{ marginTop: 16, gap: 12 }}>
             {data.tips.map((tip, i) => (
-              <View key={tip.id} style={{ borderRadius: 16, backgroundColor: "rgba(255,255,255,0.8)", borderWidth: 1, borderColor: palette.pink100, padding: 16, flexDirection: "row", gap: 12 }}>
+              <View key={tip.id} style={{ borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.8)"), borderWidth: 1, borderColor: palette.pink100, padding: 16, flexDirection: "row", gap: 12 }}>
                 <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: TW.rose[100], alignItems: "center", justifyContent: "center" }}>
                   <AppText style={{ fontSize: 14, fontWeight: "600", color: TW.rose[600] }}>{i + 1}</AppText>
                 </View>
@@ -168,7 +169,7 @@ export default function ReliefSheet({ open, initialSeverity, onClose }: { open: 
                           <ThumbsUp size={14} color={TW.emerald[700]} />
                           <AppText style={{ fontSize: 12, fontWeight: "500", color: TW.emerald[700] }}>{t("relief.helped")}</AppText>
                         </PressableScale>
-                        <PressableScale onPress={() => rate(tip.id, false)} scaleTo={0.94} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.05)", paddingHorizontal: 12, minHeight: 36 }}>
+                        <PressableScale onPress={() => rate(tip.id, false)} scaleTo={0.94} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, backgroundColor: themed("rgba(0,0,0,0.05)"), paddingHorizontal: 12, minHeight: 36 }}>
                           <ThumbsDown size={14} color={ink[60]} />
                           <AppText style={{ fontSize: 12, fontWeight: "500", color: ink[60] }}>{t("relief.notReally")}</AppText>
                         </PressableScale>
@@ -183,13 +184,13 @@ export default function ReliefSheet({ open, initialSeverity, onClose }: { open: 
           </View>
           <PressableScale
             onPress={() => severity && void load(severity)}
-            style={{ marginTop: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 999, borderWidth: 1, borderColor: "rgba(42,21,47,0.15)", minHeight: 48 }}
+            style={{ marginTop: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 999, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.15)"), minHeight: 48 }}
           >
             <ArrowsClockwise size={16} color={palette.plum900} />
             <AppText style={{ fontSize: 14, fontWeight: "500", color: palette.plum900 }}>{t("relief.otherIdeas")}</AppText>
           </PressableScale>
 
-          <View style={{ marginTop: 20, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.6)", borderWidth: 1, borderColor: ink[10] }}>
+          <View style={{ marginTop: 20, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.6)"), borderWidth: 1, borderColor: ink[10] }}>
             <Pressable onPress={() => setHelpOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: helpOpen }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, minHeight: 48 }}>
               <AppText style={{ fontSize: 14, fontWeight: "600", color: palette.plum900 }}>{t("relief.whenToGetHelp")}</AppText>
               <CaretDown size={16} color={palette.plum900} style={{ transform: [{ rotate: helpOpen ? "180deg" : "0deg" }] }} />

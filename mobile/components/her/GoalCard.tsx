@@ -14,6 +14,7 @@ import { monthsTrying, PERI_SIGNS, periRedFlags, periSummary, ttcAdvice, type Go
 import { TW } from "@/lib/tw";
 import { dayKey } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 interface CycleInfo { phase: PhaseInfo; profile: any; logs: any[]; cycleHistory: any[]; irregular: boolean }
@@ -100,8 +101,8 @@ function TtcPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycle
 
       <View style={{ gap: 6 }}>
         <AppText style={{ fontSize: 14, fontWeight: "500", color: palette.plum900 }}>{t("goals.tryingSince")}</AppText>
-        <Pressable onPress={() => setPickMonth(true)} accessibilityRole="button" style={{ borderRadius: 12, borderWidth: 1, borderColor: "rgba(42,21,47,0.12)", backgroundColor: "rgba(251,246,243,0.6)", paddingHorizontal: 12, minHeight: 44, justifyContent: "center" }}>
-          <AppText style={{ fontSize: 16, color: doc.ttc_since ? palette.plum900 : "rgba(42,21,47,0.4)" }}>
+        <Pressable onPress={() => setPickMonth(true)} accessibilityRole="button" style={{ borderRadius: 12, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)"), backgroundColor: themed("rgba(251,246,243,0.6)"), paddingHorizontal: 12, minHeight: 44, justifyContent: "center" }}>
+          <AppText style={{ fontSize: 16, color: doc.ttc_since ? palette.plum900 : themed("rgba(42,21,47,0.4)") }}>
             {doc.ttc_since ? fmtDate(`${doc.ttc_since}-01`, { month: "long", year: "numeric" }) : "Choose month"}
           </AppText>
         </Pressable>

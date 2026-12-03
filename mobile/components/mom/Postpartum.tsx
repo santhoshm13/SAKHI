@@ -23,6 +23,7 @@ import { UNDO_DAYS, VACCINES, VISITS, ageDays, babyAge, babyToday, checkRecovery
 import { TW } from "@/lib/tw";
 import { dayKey } from "@/lib/useUserDoc";
 import { fonts, palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export interface PP {
   doc: PostpartumDoc;
@@ -131,7 +132,7 @@ export function BabyHeader({ pp }: { pp: PP }) {
 
 function Stat({ value, label, warn = false }: { value: number; label: string; warn?: boolean }) {
   return (
-    <View style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: warn ? TW.amber[300] : ink[7], backgroundColor: warn ? TW.amber[50] : "rgba(255,255,255,0.8)" }}>
+    <View style={{ flex: 1, alignItems: "center", paddingVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: warn ? TW.amber[300] : ink[7], backgroundColor: warn ? TW.amber[50] : themed("rgba(255,255,255,0.8)") }}>
       <AppText style={{ fontSize: 24, fontWeight: "600", color: palette.plum900 }}>{value}</AppText>
       <AppText style={{ fontSize: 11, color: ink[60], textAlign: "center" }}>{label}</AppText>
     </View>
@@ -261,8 +262,8 @@ export function RecoveryCard({ pp }: { pp: PP }) {
             </View>
             <View style={{ flexDirection: "row", gap: 3 }}>
               {Array.from({ length: 11 }, (_, n) => (
-                <PressableScale key={n} onPress={() => setForm((f) => ({ ...f, pain: n }))} scaleTo={0.9} accessibilityLabel={`Pain ${n} of 10`} accessibilityState={{ selected: form.pain === n }} style={{ flex: 1, height: 40, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: form.pain === n ? palette.plum900 : n <= form.pain ? palette.lavender100 : "#fff", borderWidth: 1, borderColor: ink[10] }}>
-                  <AppText style={{ fontSize: 12, fontWeight: "600", color: form.pain === n ? "#fff" : palette.plum900 }}>{n}</AppText>
+                <PressableScale key={n} onPress={() => setForm((f) => ({ ...f, pain: n }))} scaleTo={0.9} accessibilityLabel={`Pain ${n} of 10`} accessibilityState={{ selected: form.pain === n }} style={{ flex: 1, height: 40, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: form.pain === n ? palette.plum900 : n <= form.pain ? palette.lavender100 : themed("#fff"), borderWidth: 1, borderColor: ink[10] }}>
+                  <AppText style={{ fontSize: 12, fontWeight: "600", color: form.pain === n ? themed("#fff") : palette.plum900 }}>{n}</AppText>
                 </PressableScale>
               ))}
             </View>
@@ -308,9 +309,9 @@ function TickRow({ done, title, right, sub, onPress, warn }: { done: boolean; ti
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
       accessibilityLabel={title}
-      style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: warn ? TW.amber[300] : ink[7], backgroundColor: warn ? "rgba(255,251,235,0.6)" : "rgba(255,255,255,0.8)" }}
+      style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: warn ? TW.amber[300] : ink[7], backgroundColor: warn ? themed("rgba(255,251,235,0.6)") : themed("rgba(255,255,255,0.8)") }}
     >
-      <View style={{ marginTop: 2, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: done ? TW.emerald[500] : "rgba(42,21,47,0.25)", backgroundColor: done ? TW.emerald[500] : "#fff" }}>
+      <View style={{ marginTop: 2, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: done ? TW.emerald[500] : themed("rgba(42,21,47,0.25)"), backgroundColor: done ? TW.emerald[500] : themed("#fff") }}>
         {done ? <Check size={12} color="#fff" weight="bold" /> : null}
       </View>
       <View style={{ flex: 1 }}>

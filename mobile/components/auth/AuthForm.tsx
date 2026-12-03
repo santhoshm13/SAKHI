@@ -11,12 +11,15 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { TextField } from "@/components/TextField";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { prefetchDashboard } from "@/lib/queryClient";
+import { setAccessToken } from "@/lib/secure-store";
 import { signInWithGoogle } from "@/lib/google-auth";
 import { useT } from "@/lib/i18n";
 import { DEFAULT_LANGUAGE } from "@/lib/languages";
 import { palette, spacing, useAppTheme } from "@/theme";
 import type { MeResponse, RegisterResponse } from "@/types/api";
 import type { AuthMode, SignupStep } from "@/types/auth-ui";
+import { themed } from "@/theme/scheme";
 
 interface NativeLoginResponse {
   token: string;
@@ -56,21 +59,25 @@ export function AuthForm({ mode }: AuthFormProps) {
     router.replace(next === "signin" ? "/login" : "/signup");
   };
 
+  // One /api/me round trip after the token, then straight on: the dashboard starts loading
+  // while the route changes instead of after two more session checks.
   const finishSignIn = async (token: string) => {
-    await setSession(token, null);
-    await refreshSession();
-
+    await setAccessToken(token);
+    let me: MeResponse | null = null;
     try {
-      const me = await apiFetch<MeResponse>("/api/me");
-      if (!me.hasHerProfile && !me.hasMomProfile) {
-        router.replace("/onboarding");
-        return;
-      }
+      me = await apiFetch<MeResponse>("/api/me");
     } catch {
-      // If /api/me fails, the entry screen decides
+      // Fall back to the full session check below
     }
+    if (!me) {
+      await refreshSession();
+      router.replace("/");
+      return;
+    }
+    prefetchDashboard(me);
+    await setSession(token, me);
     // The entry screen opens the last-used mode (Her Mode or Mom Mode)
-    router.replace("/");
+    router.replace(me.hasHerProfile || me.hasMomProfile ? "/" : "/onboarding");
   };
 
   const signInWithPassword = async (loginEmail: string, loginPassword: string) => {
@@ -368,12 +375,12 @@ const styles = StyleSheet.create({
   orRule: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(42, 21, 47, 0.10)",
+    backgroundColor: themed("rgba(42, 21, 47, 0.10)"),
   },
   orText: {
     fontSize: 12,
     fontWeight: "500",
-    color: "rgba(42, 21, 47, 0.50)",
+    color: themed("rgba(42, 21, 47, 0.50)"),
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },

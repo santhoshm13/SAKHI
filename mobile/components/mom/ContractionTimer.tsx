@@ -18,6 +18,7 @@ import { call } from "@/lib/links";
 import { getJSON, setJSON } from "@/lib/storage";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 interface Contraction {
   start: number;
@@ -92,7 +93,7 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
   const check = useMemo(() => checkPattern(list, now), [list, now]);
   const title = { go: t("mom.timeForHospital"), close: t("mom.gettingCloser"), early: t("mom.earlyPattern"), none: t("mom.keepTiming") }[check.level];
   const detail = { go: t("mom.timeForHospitalDetail"), close: t("mom.gettingCloserDetail"), early: t("mom.earlyPatternDetail"), none: t("mom.keepTimingDetail") }[check.level];
-  const tone = check.level === "go" ? { bg: TW.rose[50], border: TW.rose[200], fg: "#881337" } : check.level === "close" ? { bg: TW.amber[50], border: TW.amber[200], fg: "#78350F" } : { bg: "rgba(255,255,255,0.7)", border: ink[10], fg: ink[80] };
+  const tone = check.level === "go" ? { bg: TW.rose[50], border: TW.rose[200], fg: themed("#881337") } : check.level === "close" ? { bg: TW.amber[50], border: TW.amber[200], fg: themed("#78350F") } : { bg: themed("rgba(255,255,255,0.7)"), border: ink[10], fg: ink[80] };
   const clock = (ms: number) => new Date(ms).toLocaleTimeString(meta.bcp47 || "en-IN", { hour: "numeric", minute: "2-digit" });
   const recent = list.slice(-6).reverse();
   const preterm = weeks !== undefined && weeks !== null && weeks < 37;
@@ -115,7 +116,7 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
             <AppText style={{ marginTop: 2, fontSize: 26, fontWeight: "600", color: "#fff", fontVariant: ["tabular-nums"] }} accessibilityLiveRegion="polite">
               {active ? mmss(now - active.start) : list.length ? mmss(now - list[list.length - 1].start) : "0:00"}
             </AppText>
-            <AppText style={{ fontSize: 11, color: "rgba(255,255,255,0.75)" }}>{active ? t("mom.lengthSoFar") : list.length ? t("mom.sinceLastBegan") : t("mom.tapToStart")}</AppText>
+            <AppText style={{ fontSize: 11, color: themed("rgba(255,255,255,0.75)") }}>{active ? t("mom.lengthSoFar") : list.length ? t("mom.sinceLastBegan") : t("mom.tapToStart")}</AppText>
           </PressableScale>
         </Animated.View>
       </View>
@@ -149,18 +150,18 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
         </View>
       ) : null}
 
-      <View style={{ padding: 12, borderRadius: 16, borderWidth: 1, borderColor: TW.rose[200], backgroundColor: "rgba(255,241,242,0.7)", gap: 4 }}>
+      <View style={{ padding: 12, borderRadius: 16, borderWidth: 1, borderColor: TW.rose[200], backgroundColor: themed("rgba(255,241,242,0.7)"), gap: 4 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Warning size={16} color="#881337" weight="fill" />
-          <AppText style={{ fontSize: 13, fontWeight: "600", color: "#881337" }}>{t("mom.emergencyHospitalWarningTitle")}</AppText>
+          <Warning size={16} color={themed("#881337")} weight="fill" />
+          <AppText style={{ fontSize: 13, fontWeight: "600", color: themed("#881337") }}>{t("mom.emergencyHospitalWarningTitle")}</AppText>
         </View>
         <Bullet color={TW.rose[500]}>{t("mom.waterBreaks")}</Bullet>
         <Bullet color={TW.rose[500]}>{t("mom.bleedingSeverePain")}</Bullet>
         <Bullet color={TW.rose[500]}>{t("mom.babyMovingLess")}</Bullet>
         {preterm ? <Bullet color={TW.rose[500]}>{t("mom.regularBefore37")}</Bullet> : null}
         <PressableScale onPress={() => call("112")} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, alignSelf: "flex-start" }}>
-          <Phone size={14} color="#881337" weight="fill" />
-          <AppText style={{ fontSize: 13, fontWeight: "600", color: "#881337", textDecorationLine: "underline" }}>{t("mom.call112")}</AppText>
+          <Phone size={14} color={themed("#881337")} weight="fill" />
+          <AppText style={{ fontSize: 13, fontWeight: "600", color: themed("#881337"), textDecorationLine: "underline" }}>{t("mom.call112")}</AppText>
         </PressableScale>
       </View>
 
@@ -179,7 +180,7 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flex: 1, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: ink[10], backgroundColor: "rgba(255,255,255,0.8)" }}>
+    <View style={{ flex: 1, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: ink[10], backgroundColor: themed("rgba(255,255,255,0.8)") }}>
       <AppText style={{ fontSize: 11, color: ink[55] }}>{label}</AppText>
       <AppText style={{ marginTop: 2, fontSize: 18, fontWeight: "600", color: palette.plum900 }}>{value}</AppText>
     </View>

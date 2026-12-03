@@ -9,9 +9,10 @@ import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as S
 import { AppText } from "@/components/AppText";
 import { selectHaptic } from "@/lib/haptics";
 import { fonts } from "@/theme";
+import { themed } from "@/theme/scheme";
 
-const AXIS = "rgba(45,27,54,0.5)";
-const GRID = "rgba(45,27,54,0.06)";
+const AXIS = themed("rgba(45,27,54,0.5)");
+const GRID = themed("rgba(45,27,54,0.06)");
 
 function useWidth() {
   const [w, setW] = useState(0);
@@ -152,13 +153,13 @@ export function LineChart({
               </SvgText>
             </G>
           ))}
-          {bandPath ? <Path d={bandPath} fill="rgba(16,185,129,0.14)" /> : null}
+          {bandPath ? <Path d={bandPath} fill={themed("rgba(16,185,129,0.14)")} /> : null}
           {refLines.map((r) => (
             <G key={`${r.y}-${r.color}`}>
               <Line x1={left} x2={w - right} y1={y(r.y)} y2={y(r.y)} stroke={r.color} strokeDasharray="4 4" strokeWidth={1} />
               {r.label ? (
                 <G>
-                  <Rect x={left + 4} y={y(r.y) - 15} width={r.label.length * 5.2 + 10} height={13} rx={6.5} fill="rgba(255,255,255,0.92)" stroke={r.color} strokeOpacity={0.35} />
+                  <Rect x={left + 4} y={y(r.y) - 15} width={r.label.length * 5.2 + 10} height={13} rx={6.5} fill={themed("rgba(255,255,255,0.92)")} stroke={r.color} strokeOpacity={0.35} />
                   <SvgText x={left + 9} y={y(r.y) - 5.5} fontSize={9} fill={r.color} fontFamily={fonts.medium}>
                     {r.label}
                   </SvgText>
@@ -182,19 +183,19 @@ export function LineChart({
           })}
           {active !== null && tip.length ? (
             <G>
-              <Line x1={tipX} x2={tipX} y1={top} y2={top + ih} stroke="rgba(42,21,47,0.25)" strokeDasharray="2 3" />
+              <Line x1={tipX} x2={tipX} y1={top} y2={top + ih} stroke={themed("rgba(42,21,47,0.25)")} strokeDasharray="2 3" />
               {tip.map((p, k) => (
-                <Circle key={k} cx={tipX} cy={y(p.v as number)} r={5} fill="#fff" stroke={p.color} strokeWidth={2.5} />
+                <Circle key={k} cx={tipX} cy={y(p.v as number)} r={5} fill={themed("#fff")} stroke={p.color} strokeWidth={2.5} />
               ))}
               <G x={Math.min(Math.max(tipX - tipW / 2, left), w - right - tipW)} y={top}>
-                <Rect width={tipW} height={16 + tip.length * 13} rx={8} fill="rgba(42,21,47,0.92)" />
-                <SvgText x={8} y={12} fontSize={9} fill="rgba(255,255,255,0.7)" fontFamily={fonts.medium}>
+                <Rect width={tipW} height={16 + tip.length * 13} rx={8} fill={themed("rgba(42,21,47,0.92)")} />
+                <SvgText x={8} y={12} fontSize={9} fill={themed("rgba(255,255,255,0.7)")} fontFamily={fonts.medium}>
                   {labels[active]}
                 </SvgText>
                 {tip.map((p, k) => (
                   <G key={k}>
                     <Circle cx={11} cy={22 + k * 13} r={3} fill={p.color} />
-                    <SvgText x={19} y={25.5 + k * 13} fontSize={10.5} fill="#fff" fontFamily={fonts.semibold}>
+                    <SvgText x={19} y={25.5 + k * 13} fontSize={10.5} fill={themed("#fff")} fontFamily={fonts.semibold}>
                       {`${Math.round((p.v as number) * 10) / 10}${unit}`}
                     </SvgText>
                   </G>
@@ -219,7 +220,7 @@ export function LineChart({
 export function BarChart({
   data,
   height = 180,
-  color = "#EC4899",
+  color = themed("#EC4899"),
   colorFor,
   max,
   unit = "",
@@ -272,20 +273,20 @@ export function BarChart({
 }
 
 /** Horizontal bars with labels (e.g. "most common symptoms"). */
-export function HBarList({ data, color = "#A855F7", unit = "" }: { data: { label: string; value: number }[]; color?: string; unit?: string }) {
+export function HBarList({ data, color = themed("#A855F7"), unit = "" }: { data: { label: string; value: number }[]; color?: string; unit?: string }) {
   const hi = Math.max(1, ...data.map((d) => d.value));
   return (
     <View style={{ gap: 10 }}>
       {data.map((d) => (
         <View key={d.label} style={{ gap: 4 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <AppText style={{ fontSize: 13, color: "rgba(42,21,47,0.8)" }}>{d.label}</AppText>
-            <AppText style={{ fontSize: 12, fontWeight: "600", color: "rgba(42,21,47,0.7)" }}>
+            <AppText style={{ fontSize: 13, color: themed("rgba(42,21,47,0.8)") }}>{d.label}</AppText>
+            <AppText style={{ fontSize: 12, fontWeight: "600", color: themed("rgba(42,21,47,0.7)") }}>
               {d.value}
               {unit}
             </AppText>
           </View>
-          <View style={{ height: 8, borderRadius: 4, backgroundColor: "rgba(42,21,47,0.06)", overflow: "hidden" }}>
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: themed("rgba(42,21,47,0.06)"), overflow: "hidden" }}>
             <View style={{ height: "100%", width: `${(d.value / hi) * 100}%`, borderRadius: 4, backgroundColor: color }} />
           </View>
         </View>
@@ -297,8 +298,8 @@ export function HBarList({ data, color = "#A855F7", unit = "" }: { data: { label
 /** Dashed empty-state box used when a chart has nothing to show yet. */
 export function ChartEmpty({ text, height = 112 }: { text: string; height?: number }) {
   return (
-    <View style={{ height, borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: "#FBCFE8", alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
-      <AppText style={{ fontSize: 14, textAlign: "center", color: "rgba(42,21,47,0.55)" }}>{text}</AppText>
+    <View style={{ height, borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: themed("#FBCFE8"), alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
+      <AppText style={{ fontSize: 14, textAlign: "center", color: themed("rgba(42,21,47,0.55)") }}>{text}</AppText>
     </View>
   );
 }
@@ -310,7 +311,7 @@ export function Legend({ items }: { items: { color: string; label: string; dashe
       {items.map((it) => (
         <View key={it.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: it.color, opacity: it.dashed ? 0.6 : 1 }} />
-          <AppText style={{ fontSize: 11, color: "rgba(42,21,47,0.6)" }}>{it.label}</AppText>
+          <AppText style={{ fontSize: 11, color: themed("rgba(42,21,47,0.6)") }}>{it.label}</AppText>
         </View>
       ))}
     </View>

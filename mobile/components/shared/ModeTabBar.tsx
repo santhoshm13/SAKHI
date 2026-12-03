@@ -14,13 +14,14 @@ import { AppText } from "@/components/AppText";
 import { PressableScale } from "@/components/ui";
 import { selectHaptic } from "@/lib/haptics";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export function ModeTabBar({ state, descriptors, emitter, navigateToTab, icons, accent = "pink" }: BottomTabBarProps & { icons: Record<string, Icon>; accent?: "pink" | "violet" }) {
   const insets = useSafeAreaInsets();
-  const activeColor = accent === "violet" ? "#6D28D9" : "#BE185D";
+  const activeColor = accent === "violet" ? themed("#6D28D9") : themed("#BE185D");
   const [width, setWidth] = useState(0);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: "row", backgroundColor: "rgba(255,255,255,0.94)", borderTopWidth: 1, borderTopColor: palette.pink100, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 6 }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: "row", backgroundColor: themed("rgba(255,255,255,0.94)"), borderTopWidth: 1, borderTopColor: palette.pink100, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 6 }}>
       {width ? <GlidePill index={state.index} tabWidth={width / state.routes.length} color={activeColor} /> : null}
       {state.routes.map((route, index) => {
         const focused = state.index === index;
@@ -45,7 +46,7 @@ export function ModeTabBar({ state, descriptors, emitter, navigateToTab, icons, 
             style={{ flex: 1, alignItems: "center", justifyContent: "center", minHeight: 52, gap: 2 }}
           >
             {I ? <TabIcon I={I} focused={focused} color={activeColor} /> : null}
-            <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 11, paddingHorizontal: 2, fontWeight: focused ? "600" : "500", color: focused ? activeColor : "rgba(42,21,47,0.55)" }}>{label}</AppText>
+            <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 11, paddingHorizontal: 2, fontWeight: focused ? "600" : "500", color: focused ? activeColor : themed("rgba(42,21,47,0.55)") }}>{label}</AppText>
           </PressableScale>
         );
       })}
@@ -67,7 +68,7 @@ function TabIcon({ I, focused, color }: { I: Icon; focused: boolean; color: stri
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: withSpring(focused ? -1 : 0, { damping: 14 }) }, { scale: withSpring(focused ? 1.08 : 1, { damping: 14, stiffness: 260 }) }] }));
   return (
     <Animated.View style={style}>
-      <I size={22} color={focused ? color : "rgba(42,21,47,0.5)"} weight={focused ? "fill" : "regular"} />
+      <I size={22} color={focused ? color : themed("rgba(42,21,47,0.5)")} weight={focused ? "fill" : "regular"} />
     </Animated.View>
   );
 }

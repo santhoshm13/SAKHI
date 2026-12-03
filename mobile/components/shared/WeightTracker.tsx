@@ -16,13 +16,14 @@ import { useT } from "@/lib/i18n";
 import { bmi, expectedGainAt, gainGuide, gainStatus, weekOnDay, weightSeries, weightStats } from "@/lib/shared/weight";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 interface WeightDoc { entries: { date: string; kg: number }[]; heightCm?: number; preKg?: number }
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n).toFixed(1)} kg`;
 
 function Chip({ label, value, tone = "plain" }: { label: string; value: string; tone?: "plain" | "good" | "watch" }) {
-  const c = tone === "good" ? { bg: TW.emerald[50], border: TW.emerald[200], fg: TW.emerald[800] } : tone === "watch" ? { bg: TW.amber[50], border: TW.amber[200], fg: TW.amber[800] } : { bg: "rgba(255,255,255,0.8)", border: ink[10], fg: ink[80] };
+  const c = tone === "good" ? { bg: TW.emerald[50], border: TW.emerald[200], fg: TW.emerald[800] } : tone === "watch" ? { bg: TW.amber[50], border: TW.amber[200], fg: TW.amber[800] } : { bg: themed("rgba(255,255,255,0.8)"), border: ink[10], fg: ink[80] };
   return (
     <View style={{ flexBasis: "47%", flexGrow: 1, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.bg, paddingHorizontal: 12, paddingVertical: 8 }}>
       <AppText style={{ fontSize: 10, letterSpacing: 0.4, color: c.fg, opacity: 0.7 }}>{label}</AppText>
@@ -131,13 +132,13 @@ export default function WeightTracker({ mode, logs, weeks }: { mode: "her" | "pr
       </View>
 
       {chart.length >= 2 ? (
-        <LineChart labels={chart.map((p) => fmtDate(p.date))} series={[{ key: "kg", color: "#EC4899", points: chart.map((p) => p.kg) }]} bands={guide ? bands : undefined} height={220} />
+        <LineChart labels={chart.map((p) => fmtDate(p.date))} series={[{ key: "kg", color: themed("#EC4899"), points: chart.map((p) => p.kg) }]} bands={guide ? bands : undefined} height={220} />
       ) : (
         <ChartEmpty text={mode === "her" ? t("weight.logWeightHintHer") : t("weight.logWeightHintPregnancy")} />
       )}
 
       {mode === "pregnancy" ? (
-        <View style={{ borderRadius: 16, backgroundColor: "rgba(253,242,248,0.6)", borderWidth: 1, borderColor: palette.pink100, padding: 12, gap: 8 }}>
+        <View style={{ borderRadius: 16, backgroundColor: themed("rgba(253,242,248,0.6)"), borderWidth: 1, borderColor: palette.pink100, padding: 12, gap: 8 }}>
           {status && gained !== null && range ? (
             <AppText style={{ fontSize: 12, lineHeight: 17, color: ink[75] }}>
               {status === "within"
@@ -195,7 +196,7 @@ export default function WeightTracker({ mode, logs, weeks }: { mode: "her" | "pr
             .slice(-5)
             .reverse()
             .map((e) => (
-              <View key={e.date} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, borderColor: ink[10], backgroundColor: "rgba(255,255,255,0.8)", paddingLeft: 10, paddingRight: 2, paddingVertical: 2 }}>
+              <View key={e.date} style={{ flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, borderColor: ink[10], backgroundColor: themed("rgba(255,255,255,0.8)"), paddingLeft: 10, paddingRight: 2, paddingVertical: 2 }}>
                 <AppText style={{ fontSize: 11, color: ink[70] }}>
                   {fmtDate(e.date)} · {e.kg} kg
                 </AppText>

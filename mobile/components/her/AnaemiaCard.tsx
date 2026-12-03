@@ -15,6 +15,7 @@ import { EMPTY_TABLETS, type TabletsDoc } from "@/lib/shared/tablets";
 import { TW } from "@/lib/tw";
 import { useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 
@@ -65,7 +66,7 @@ export default function AnaemiaCard({ logs }: { logs: any[] }) {
           {w.reasons.map((r) => (
             <View key={r} style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ marginTop: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: palette.blush400 }} />
-              <AppText style={{ flex: 1, fontSize: 14, lineHeight: 20, color: "rgba(42,21,47,0.68)" }}>{r}</AppText>
+              <AppText style={{ flex: 1, fontSize: 14, lineHeight: 20, color: themed("rgba(42,21,47,0.68)") }}>{r}</AppText>
             </View>
           ))}
         </View>
@@ -78,7 +79,7 @@ export default function AnaemiaCard({ logs }: { logs: any[] }) {
           <AppText style={{ fontSize: 12, fontWeight: "600", color: ink[65], marginBottom: 8 }}>{t("relief.ironRichFood")}</AppText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {IRON_FOODS.map((f) => (
-              <View key={f} style={{ borderRadius: 999, backgroundColor: "rgba(255,255,255,0.8)", borderWidth: 1, borderColor: ink[7], paddingHorizontal: 10, paddingVertical: 4 }}>
+              <View key={f} style={{ borderRadius: 999, backgroundColor: themed("rgba(255,255,255,0.8)"), borderWidth: 1, borderColor: ink[7], paddingHorizontal: 10, paddingVertical: 4 }}>
                 <AppText style={{ fontSize: 12, color: palette.plum900 }}>{f}</AppText>
               </View>
             ))}

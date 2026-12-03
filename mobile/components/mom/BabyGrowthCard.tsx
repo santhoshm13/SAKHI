@@ -17,10 +17,11 @@ import { dayKey } from "@/lib/useUserDoc";
 import { fonts, palette } from "@/theme";
 
 import type { PP } from "./Postpartum";
+import { themed } from "@/theme/scheme";
 
 const BAND_STYLE: Record<Band, { bg: string; fg: string }> = {
   green: { bg: TW.emerald[50], fg: TW.emerald[800] },
-  yellow: { bg: TW.amber[50], fg: "#78350F" },
+  yellow: { bg: TW.amber[50], fg: themed("#78350F") },
   red: { bg: TW.rose[50], fg: TW.rose[800] },
   high: { bg: palette.lavender50, fg: palette.plum900 },
 };
@@ -66,7 +67,7 @@ export default function BabyGrowthCard({ pp, dueDate }: { pp: PP; dueDate?: stri
 
       <View style={{ marginTop: 14 }}>
         {!doc.sex ? (
-          <View style={{ padding: 14, borderRadius: 16, backgroundColor: "rgba(245,240,255,0.7)", gap: 10 }}>
+          <View style={{ padding: 14, borderRadius: 16, backgroundColor: themed("rgba(245,240,255,0.7)"), gap: 10 }}>
             <AppText style={{ fontSize: 14, color: palette.plum900 }}>Girls and boys have different growth lines. Is your baby a…</AppText>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {(["girl", "boy"] as Sex[]).map((s) => (
@@ -156,23 +157,23 @@ function GrowthChart({ sex, from, entries, today }: { sex: Sex; from: string; en
       <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ height: H }} accessibilityLabel={last ? `Growth chart: latest weight ${last.weight} kg at ${last.m.toFixed(1)} months` : "Growth chart with no weights yet"}>
         {W > 0 ? (
           <Svg width={W} height={H}>
-            <Polygon points={area(() => yMin, (m) => linesAt(sex, m).sd3neg)} fill="rgba(254,205,211,0.7)" />
-            <Polygon points={area((m) => linesAt(sex, m).sd3neg, (m) => linesAt(sex, m).sd2neg)} fill="rgba(253,230,138,0.7)" />
+            <Polygon points={area(() => yMin, (m) => linesAt(sex, m).sd3neg)} fill={themed("rgba(254,205,211,0.7)")} />
+            <Polygon points={area((m) => linesAt(sex, m).sd3neg, (m) => linesAt(sex, m).sd2neg)} fill={themed("rgba(253,230,138,0.7)")} />
             <Polygon points={area((m) => linesAt(sex, m).sd2neg, (m) => linesAt(sex, m).sd2)} fill={TW.emerald[100]} />
-            <Polyline points={lineOf("median")} fill="none" stroke="rgba(5,150,105,0.6)" strokeWidth={1.5} strokeDasharray="5 4" />
+            <Polyline points={lineOf("median")} fill="none" stroke={themed("rgba(5,150,105,0.6)")} strokeWidth={1.5} strokeDasharray="5 4" />
             {yTicks.map((v) => (
               <G key={v}>
-                <Line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgba(42,21,47,0.07)" />
+                <Line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={themed("rgba(42,21,47,0.07)")} />
                 <SvgText x={L - 5} y={y(v) + 4} fontSize={10} fill={ink[50]} textAnchor="end" fontFamily={fonts.regular}>{v}</SvgText>
               </G>
             ))}
             {xTicks.map((m) => (
               <SvgText key={m} x={x(m)} y={H - 8} fontSize={10} fill={ink[50]} textAnchor="middle" fontFamily={fonts.regular}>{m === 0 ? "Birth" : `${m}m`}</SvgText>
             ))}
-            <Line x1={x(Math.min(nowM, xMax))} x2={x(Math.min(nowM, xMax))} y1={T} y2={H - B} stroke="rgba(42,21,47,0.25)" strokeDasharray="2 3" />
+            <Line x1={x(Math.min(nowM, xMax))} x2={x(Math.min(nowM, xMax))} y1={T} y2={H - B} stroke={themed("rgba(42,21,47,0.25)")} strokeDasharray="2 3" />
             {pts.length > 1 ? <Polyline points={pts.map((p) => `${x(p.m)},${y(p.weight)}`).join(" ")} fill="none" stroke={palette.plum900} strokeWidth={2.5} strokeLinejoin="round" /> : null}
             {pts.map((p) => (
-              <Circle key={p.date} cx={x(p.m)} cy={y(p.weight)} r={5} fill="#fff" stroke={palette.plum900} strokeWidth={2.5} />
+              <Circle key={p.date} cx={x(p.m)} cy={y(p.weight)} r={5} fill={themed("#fff")} stroke={palette.plum900} strokeWidth={2.5} />
             ))}
           </Svg>
         ) : null}

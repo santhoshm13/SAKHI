@@ -10,7 +10,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { CaretLeft, ChatsCircle, LockSimple, NotePencil, PaperPlaneRight, ShieldCheck, SpeakerHigh, SpeakerSlash, Trash, WifiSlash, type Icon } from "phosphor-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
-import Animated, { FadeInUp, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/AppText";
@@ -27,6 +27,8 @@ import { TW } from "@/lib/tw";
 import { getVoiceEnabled, setVoiceEnabled, speak, stopSpeaking } from "@/lib/voice";
 import { palette } from "@/theme";
 import type { AskSakhiResponse, ChatHistoryResponse } from "@/types/api";
+import { riseIn } from "@/theme/motion";
+import { themed } from "@/theme/scheme";
 
  
 type Mode = "her" | "pregnancy";
@@ -276,7 +278,7 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1, backgroundColor: palette.cream }} keyboardVerticalOffset={0}>
-      <View style={{ paddingTop: insets.top + 4, paddingHorizontal: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 4, borderBottomWidth: 1, borderBottomColor: "rgba(251,207,232,0.6)", backgroundColor: "rgba(255,255,255,0.7)" }}>
+      <View style={{ paddingTop: insets.top + 4, paddingHorizontal: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 4, borderBottomWidth: 1, borderBottomColor: themed("rgba(251,207,232,0.6)"), backgroundColor: themed("rgba(255,255,255,0.7)") }}>
         <PressableScale onPress={() => router.back()} accessibilityLabel={t("common.back")} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" }}>
           <CaretLeft size={22} color={palette.plum900} />
         </PressableScale>
@@ -306,8 +308,8 @@ export default function ChatScreen() {
       </View>
 
       {notice && NOTICE[notice] ? (
-        <View style={{ marginHorizontal: 12, marginTop: 8, borderRadius: 12, backgroundColor: "rgba(255,251,235,0.95)", borderWidth: 1, borderColor: "rgba(253,230,138,0.7)", paddingHorizontal: 12, paddingVertical: 8 }}>
-          <AppText style={{ fontSize: 12, lineHeight: 17, color: "#78350F" }}>{NOTICE[notice]}</AppText>
+        <View style={{ marginHorizontal: 12, marginTop: 8, borderRadius: 12, backgroundColor: themed("rgba(255,251,235,0.95)"), borderWidth: 1, borderColor: themed("rgba(253,230,138,0.7)"), paddingHorizontal: 12, paddingVertical: 8 }}>
+          <AppText style={{ fontSize: 12, lineHeight: 17, color: themed("#78350F") }}>{NOTICE[notice]}</AppText>
         </View>
       ) : null}
 
@@ -341,9 +343,9 @@ export default function ChatScreen() {
           const tag = m.role === "assistant" && m.engine ? ENGINE_TAG[m.engine] : undefined;
           const mine = m.role === "user";
           return (
-            <Animated.View entering={FadeInUp.duration(220)} style={{ gap: 8 }}>
+            <Animated.View entering={riseIn()} style={{ gap: 8 }}>
               {showDay ? (
-                <View style={{ alignSelf: "center", paddingHorizontal: 12, paddingVertical: 3, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.7)", borderWidth: 1, borderColor: TW.pink[100] }}>
+                <View style={{ alignSelf: "center", paddingHorizontal: 12, paddingVertical: 3, borderRadius: 12, backgroundColor: themed("rgba(255,255,255,0.7)"), borderWidth: 1, borderColor: TW.pink[100] }}>
                   <AppText style={{ fontSize: 11, color: ink[50] }}>{day}</AppText>
                 </View>
               ) : null}
@@ -357,8 +359,8 @@ export default function ChatScreen() {
                   borderTopRightRadius: mine ? 4 : 18,
                   borderTopLeftRadius: mine ? 18 : 4,
                   borderWidth: 1,
-                  borderColor: m.engine === "safety" ? TW.rose[200] : "rgba(255,255,255,0.5)",
-                  backgroundColor: mine ? "rgba(252,231,243,0.95)" : m.engine === "safety" ? TW.rose[50] : "rgba(255,255,255,0.92)",
+                  borderColor: m.engine === "safety" ? TW.rose[200] : themed("rgba(255,255,255,0.5)"),
+                  backgroundColor: mine ? themed("rgba(252,231,243,0.95)") : m.engine === "safety" ? TW.rose[50] : themed("rgba(255,255,255,0.92)"),
                 }}
               >
                 {mine ? <AppText style={{ fontSize: 15, lineHeight: 21, color: TW.pink[900] }}>{m.text}</AppText> : <ChatMarkdown text={m.text} />}
@@ -379,14 +381,14 @@ export default function ChatScreen() {
       {!loading && quick.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingBottom: 8 }}>
           {quick.map((q) => (
-            <PressableScale key={q.label} onPress={() => (q.send ? void send(q.text) : setInput(q.text))} scaleTo={0.95} style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.85)", borderWidth: 1, borderColor: TW.pink[200] }}>
+            <PressableScale key={q.label} onPress={() => (q.send ? void send(q.text) : setInput(q.text))} scaleTo={0.95} style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: "center", backgroundColor: themed("rgba(255,255,255,0.85)"), borderWidth: 1, borderColor: TW.pink[200] }}>
               <AppText style={{ fontSize: 13, fontWeight: "500", color: TW.pink[700] }}>{q.label}</AppText>
             </PressableScale>
           ))}
         </ScrollView>
       ) : null}
 
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: "rgba(251,207,232,0.5)", backgroundColor: "rgba(255,255,255,0.85)" }}>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: themed("rgba(251,207,232,0.5)"), backgroundColor: themed("rgba(255,255,255,0.85)") }}>
         <TextInput
           value={input}
           onChangeText={setInput}
@@ -394,7 +396,7 @@ export default function ChatScreen() {
           placeholderTextColor={ink[40]}
           multiline
           maxLength={2000}
-          style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15, color: palette.plum900, backgroundColor: "rgba(251,246,243,0.9)", borderWidth: 1, borderColor: ink[10] }}
+          style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15, color: palette.plum900, backgroundColor: themed("rgba(251,246,243,0.9)"), borderWidth: 1, borderColor: ink[10] }}
           accessibilityLabel={t("chat.placeholderMobile", "Message Sakhi…")}
         />
         <PressableScale onPress={() => void send(input)} disabled={!input.trim() || loading} accessibilityLabel={t("chat.send")} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: input.trim() && !loading ? palette.plum900 : ink[10] }}>
@@ -409,7 +411,7 @@ export default function ChatScreen() {
         {past.length ? (
           <View style={{ marginTop: 12, gap: 6 }}>
             {past.map((c) => (
-              <View key={c.id} style={{ flexDirection: "row", alignItems: "center", borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: ink[7] }}>
+              <View key={c.id} style={{ flexDirection: "row", alignItems: "center", borderRadius: 14, backgroundColor: themed("#FFFFFF"), borderWidth: 1, borderColor: ink[7] }}>
                 <PressableScale onPress={() => reopen(c)} accessibilityRole="button" accessibilityLabel={c.title} style={{ flex: 1, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, justifyContent: "center" }}>
                   <AppText numberOfLines={1} style={{ fontSize: 15, fontWeight: "500", color: palette.plum900 }}>
                     {c.title}
@@ -436,7 +438,7 @@ export default function ChatScreen() {
 function SakhiFace({ speaking, accent }: { speaking: boolean; accent: string }) {
   const s = useSharedValue(1);
   useEffect(() => {
-    s.set(speaking ? withRepeat(withTiming(1.12, { duration: 450 }), -1, true) : withTiming(1));
+    s.set(speaking ? withRepeat(withTiming(1.05, { duration: 900 }), -1, true) : withTiming(1, { duration: 250 }));
   }, [speaking, s]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
   return (
@@ -454,7 +456,7 @@ const FACE = { x: 540, y: 70, w: 410 };
 function SakhiAvatar({ size }: { size: number }) {
   const k = size / FACE.w;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: "#F7F1EC", borderWidth: 1, borderColor: TW.pink[100] }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: themed("#F7F1EC"), borderWidth: 1, borderColor: TW.pink[100] }}>
       <Image
         source={SAKHI_DOLL}
         style={{ position: "absolute", width: 1473 * k, height: 720 * k, left: -FACE.x * k, top: -FACE.y * k }}
@@ -471,7 +473,7 @@ function SkeletonBubble({ w, mine }: { w: `${number}%`; mine?: boolean }) {
     o.set(withRepeat(withTiming(1, { duration: 700 }), -1, true));
   }, [o]);
   const style = useAnimatedStyle(() => ({ opacity: o.get() }));
-  return <Animated.View style={[{ alignSelf: mine ? "flex-end" : "flex-start", width: w, height: 44, borderRadius: 18, backgroundColor: mine ? "rgba(252,231,243,0.8)" : "rgba(255,255,255,0.8)" }, style]} />;
+  return <Animated.View style={[{ alignSelf: mine ? "flex-end" : "flex-start", width: w, height: 44, borderRadius: 18, backgroundColor: mine ? themed("rgba(252,231,243,0.8)") : themed("rgba(255,255,255,0.8)") }, style]} />;
 }
 
 function TypingDots() {
@@ -481,7 +483,7 @@ function TypingDots() {
   }, [o]);
   const style = useAnimatedStyle(() => ({ opacity: o.get() }));
   return (
-    <Animated.View style={[{ alignSelf: "flex-start", flexDirection: "row", gap: 5, padding: 14, borderRadius: 18, borderTopLeftRadius: 4, backgroundColor: "rgba(255,255,255,0.92)", marginTop: 4 }, style]} accessibilityLabel="Sakhi is typing">
+    <Animated.View style={[{ alignSelf: "flex-start", flexDirection: "row", gap: 5, padding: 14, borderRadius: 18, borderTopLeftRadius: 4, backgroundColor: themed("rgba(255,255,255,0.92)"), marginTop: 4 }, style]} accessibilityLabel="Sakhi is typing">
       {[0, 1, 2].map((i) => (
         <View key={i} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.pink400 }} />
       ))}

@@ -21,6 +21,7 @@ import { clearAllLocalReminders } from "@/lib/localReminders";
 import { useMode, type AppMode } from "@/lib/mode";
 import { clearSakhiStorage } from "@/lib/storage";
 import { fonts, palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function ModeHeader({
   mode,
@@ -46,7 +47,7 @@ export default function ModeHeader({
   return (
     <View style={{ paddingTop: 6 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 1, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.7)", borderWidth: 1, borderColor: ink[7] }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 1, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 999, backgroundColor: themed("rgba(255,255,255,0.7)"), borderWidth: 1, borderColor: ink[7] }}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: mode === "her" ? palette.lavender500 : palette.blush500 }} />
           <AppText numberOfLines={1} style={{ fontSize: 12, fontWeight: "600", color: palette.plum900, flexShrink: 1 }}>
             {modeLabel}
@@ -92,7 +93,7 @@ function RoundBtn({ children, label, onPress, solid }: { children: React.ReactNo
       scaleTo={0.92}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: solid ? palette.plum900 : "rgba(255,255,255,0.7)", borderWidth: solid ? 0 : 1, borderColor: ink[10] }}
+      style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: solid ? palette.plum900 : themed("rgba(255,255,255,0.7)"), borderWidth: solid ? 0 : 1, borderColor: ink[10] }}
     >
       {children}
     </PressableScale>
@@ -101,9 +102,9 @@ function RoundBtn({ children, label, onPress, solid }: { children: React.ReactNo
 
 function MenuRow({ icon: I, label, onPress, danger }: { icon: typeof Bell; label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityRole="menuitem" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.7)" }}>
-      <I size={20} color={danger ? "#E11D48" : palette.plum900} />
-      <AppText style={{ fontSize: 15, fontWeight: "500", color: danger ? "#E11D48" : palette.plum900 }}>{label}</AppText>
+    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityRole="menuitem" style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 14, backgroundColor: themed("rgba(255,255,255,0.7)") }}>
+      <I size={20} color={danger ? themed("#E11D48") : palette.plum900} />
+      <AppText style={{ fontSize: 15, fontWeight: "500", color: danger ? themed("#E11D48") : palette.plum900 }}>{label}</AppText>
     </PressableScale>
   );
 }
@@ -197,7 +198,7 @@ function LanguageSheet({ open, onClose }: { open: boolean; onClose: () => void }
               scaleTo={0.98}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: on ? palette.plum900 : ink[10], backgroundColor: on ? palette.lavender50 : "rgba(255,255,255,0.7)" }}
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: on ? palette.plum900 : ink[10], backgroundColor: on ? palette.lavender50 : themed("rgba(255,255,255,0.7)") }}
             >
               <View>
                 <AppText style={{ fontSize: 16, fontWeight: "500", color: palette.plum900 }}>{l.nativeName}</AppText>

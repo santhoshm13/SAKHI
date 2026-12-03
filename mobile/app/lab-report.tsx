@@ -48,12 +48,13 @@ import type {
   LabReportsResponse,
   LabResultRecord,
 } from "@/types/api";
+import { themed } from "@/theme/scheme";
 
 const STATUS_COLORS: Record<LabStatus, { bg: string; text: string; label: string }> = {
-  ok: { bg: "#DCFCE7", text: "#166534", label: "Healthy" },
-  mild: { bg: "#FEF3C7", text: "#92400E", label: "Keep an eye" },
-  attention: { bg: "#FEE2E2", text: "#991B1B", label: "See doctor" },
-  urgent: { bg: "#DC2626", text: "#FFFFFF", label: "Urgent" },
+  ok: { bg: themed("#DCFCE7"), text: themed("#166534"), label: "Healthy" },
+  mild: { bg: themed("#FEF3C7"), text: themed("#92400E"), label: "Keep an eye" },
+  attention: { bg: themed("#FEE2E2"), text: themed("#991B1B"), label: "See doctor" },
+  urgent: { bg: themed("#DC2626"), text: themed("#FFFFFF"), label: "Urgent" },
 };
 
 export default function LabReportScreen() {
@@ -511,7 +512,7 @@ export default function LabReportScreen() {
                       <View style={styles.rowTop}>
                         <AppText variant="bodyStrong">{t?.label || row.key}</AppText>
                         <Pressable onPress={() => removeRow(row.key)} style={{ padding: 4 }}>
-                          <Trash size={16} color="#B91C1C" />
+                          <Trash size={16} color={themed("#B91C1C")} />
                         </Pressable>
                       </View>
 
@@ -668,7 +669,7 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: themed("rgba(0,0,0,0.45)"),
     justifyContent: "flex-end",
   },
   modalSheet: {

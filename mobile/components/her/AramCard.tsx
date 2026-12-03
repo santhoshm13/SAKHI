@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/links";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const ARAM = {
   shop: "https://share.google/wfcPOQmzq7PoVwEtY",
@@ -25,7 +26,7 @@ export default function AramCard() {
   return (
     <View style={{ marginTop: 12, borderRadius: 18, padding: 16, backgroundColor: TW.rose[50], borderWidth: 1, borderColor: TW.rose[100], gap: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: themed("#FFFFFF"), alignItems: "center", justifyContent: "center" }}>
           <Leaf size={22} color={TW.emerald[600]} weight="duotone" />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
@@ -35,7 +36,7 @@ export default function AramCard() {
               <Star size={13} color={TW.amber[500]} weight="fill" />
               <AppText style={{ fontSize: 12, color: ink[60] }}>{t("aram.rating", "4.9 on Google · 293 reviews")}</AppText>
             </View>
-            <StatusBadge text={t("aram.partner", "Sakhi partner")} bg="#FFFFFF" fg={TW.rose[700]} />
+            <StatusBadge text={t("aram.partner", "Sakhi partner")} bg={themed("#FFFFFF")} fg={TW.rose[700]} />
           </View>
         </View>
       </View>
@@ -71,7 +72,7 @@ const btn = (primary: boolean) =>
     justifyContent: "center",
     gap: 6,
     paddingHorizontal: 12,
-    backgroundColor: primary ? palette.plum900 : "#FFFFFF",
+    backgroundColor: primary ? palette.plum900 : themed("#FFFFFF"),
     borderWidth: primary ? 0 : 1,
     borderColor: ink[10],
   }) as const;

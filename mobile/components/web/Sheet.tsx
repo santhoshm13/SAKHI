@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { palette } from "@/theme";
 
 import { ink } from "./Panel";
+import { themed } from "@/theme/scheme";
 
 /**
  * Bottom sheet (the web's modal / dialog on phones): the page dims, the sheet
@@ -107,10 +108,10 @@ export function Sheet({
 }
 
 const s = StyleSheet.create({
-  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(42,21,47,0.42)" },
+  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: themed("rgba(42,21,47,0.42)") },
   sheet: { marginTop: "auto", maxHeight: "92%", backgroundColor: palette.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, shadowColor: "#2A152F", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
-  grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "rgba(42,21,47,0.18)", marginTop: 10 },
+  grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: themed("rgba(42,21,47,0.18)"), marginTop: 10 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
   title: { fontSize: 20, lineHeight: 26, fontWeight: "600", letterSpacing: -0.3, color: palette.plum900 },
-  close: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(42,21,47,0.06)" },
+  close: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: themed("rgba(42,21,47,0.06)") },
 });

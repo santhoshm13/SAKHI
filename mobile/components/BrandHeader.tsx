@@ -6,6 +6,7 @@ import { AppText } from "@/components/AppText";
 import { useT } from "@/lib/i18n";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "@/lib/languages";
 import { palette, radii, spacing } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 /** Logo, wordmark and the current app language, on the plum auth stage. */
 export function BrandHeader() {
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: "rgba(251, 246, 243, 0.22)",
+    borderColor: themed("rgba(251, 246, 243, 0.22)"),
   },
   langText: {
     fontSize: 12,

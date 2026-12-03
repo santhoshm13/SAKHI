@@ -8,9 +8,9 @@
  */
 import { LinearGradient } from "expo-linear-gradient";
 import { useScrollToTop, useSegments } from "expo-router";
-import { Children, isValidElement, useEffect, useRef, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View, type ScrollViewInstance } from "react-native";
-import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/AppText";
@@ -19,12 +19,16 @@ import { Skeleton } from "@/components/ui";
 import { Panel } from "@/components/web/Panel";
 import { selectHaptic } from "@/lib/haptics";
 import { palette } from "@/theme";
+import { riseIn } from "@/theme/motion";
+import { themed } from "@/theme/scheme";
 
 const WASH = { her: [palette.lavender100, palette.cream], mom: [palette.blush100, palette.cream] } as const;
 
 export function ModeScroll({ header, children, refreshing, onRefresh, loading }: { header: ReactNode; children: ReactNode; refreshing?: boolean; onRefresh?: () => void; loading?: boolean }) {
   const insets = useSafeAreaInsets();
   const mode = useSegments()[0] === "mom" ? "mom" : "her";
+  // Like iOS: a tab that already has data just appears. Cards only rise in when they replace the skeleton.
+  const [cascade] = useState(() => Boolean(loading));
   // Tapping the active tab again scrolls back to the top
   const ref = useRef<ScrollViewInstance>(null);
   useScrollToTop(ref as any);
@@ -76,7 +80,7 @@ export function ModeScroll({ header, children, refreshing, onRefresh, loading }:
         ) : (
           // Cards rise in one after another; capped so long tabs don't wait (Reanimated honours Reduce Motion)
           Children.toArray(children).map((child, i) => (
-            <Animated.View key={isValidElement(child) ? child.key : i} entering={FadeInDown.duration(360).delay(Math.min(i, 6) * 55).springify().damping(18)}>
+            <Animated.View key={isValidElement(child) ? child.key : i} entering={cascade ? riseIn(Math.min(i, 5) * 40) : undefined}>
               {child}
             </Animated.View>
           ))
@@ -89,7 +93,7 @@ export function ModeScroll({ header, children, refreshing, onRefresh, loading }:
 
 const styles = StyleSheet.create({
   wash: { position: "absolute", top: 0, left: 0, right: 0, height: 360 },
-  band: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: "rgba(251,246,243,0.97)", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(42,21,47,0.08)" },
+  band: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: themed("rgba(251,246,243,0.97)"), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: themed("rgba(42,21,47,0.08)") },
 });
 
 /** Port of the web's ChartCard: a panel with a plain title. */

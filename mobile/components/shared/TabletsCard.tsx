@@ -43,6 +43,7 @@ import {
 import { TW } from "@/lib/tw";
 import { dayKey, useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 function pregnancyDefaults(weeks: number, since: string): Tablet[] {
   if (weeks < 13) return [{ id: "folic", name: "Folic acid (400 mcg)", note: "Protects baby's brain and spine.", slots: ["morning"], food: "after", since }];
@@ -76,7 +77,7 @@ const CHIP: Record<DoseStatus, { bg: string; fg: string }> = {
   late: { bg: TW.amber[100], fg: TW.amber[800] },
   missed: { bg: TW.rose[100], fg: TW.rose[700] },
   overdue: { bg: TW.rose[50], fg: TW.rose[700] },
-  due: { bg: ink[5], fg: "rgba(42,21,47,0.68)" },
+  due: { bg: ink[5], fg: themed("rgba(42,21,47,0.68)") },
   not_started: { bg: "transparent", fg: "transparent" },
 };
 
@@ -199,8 +200,8 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
                           borderWidth: 1,
                           padding: 12,
                           minHeight: 60,
-                          borderColor: taken ? TW.emerald[200] : st.status === "overdue" ? TW.rose[200] : "rgba(42,21,47,0.08)",
-                          backgroundColor: taken ? TW.emerald[50] : st.status === "overdue" ? "rgba(255,241,242,0.6)" : "rgba(255,255,255,0.8)",
+                          borderColor: taken ? TW.emerald[200] : st.status === "overdue" ? TW.rose[200] : themed("rgba(42,21,47,0.08)"),
+                          backgroundColor: taken ? TW.emerald[50] : st.status === "overdue" ? themed("rgba(255,241,242,0.6)") : themed("rgba(255,255,255,0.8)"),
                         }}
                       >
                         <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: taken ? TW.emerald[500] : palette.lavender100 }}>
@@ -208,10 +209,10 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
                         </View>
                         <View style={{ flex: 1, gap: 2 }}>
                           <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-                            <AppText style={{ fontSize: 14, fontWeight: "600", color: taken ? "#064E3B" : palette.plum900 }}>{p.tablet.name}</AppText>
+                            <AppText style={{ fontSize: 14, fontWeight: "600", color: taken ? themed("#064E3B") : palette.plum900 }}>{p.tablet.name}</AppText>
                             {food ? (
                               <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: beforeFood ? TW.sky[100] : TW.orange[100] }}>
-                                <AppText style={{ fontSize: 10, fontWeight: "600", color: beforeFood ? "#075985" : "#9A3412" }}>{food}</AppText>
+                                <AppText style={{ fontSize: 10, fontWeight: "600", color: beforeFood ? themed("#075985") : themed("#9A3412") }}>{food}</AppText>
                               </View>
                             ) : null}
                           </View>
@@ -243,12 +244,12 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
       {list.length > 0 ? (
         <View style={{ marginTop: 16 }}>
           <Pressable onPress={() => setShowList((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showList }} style={{ minHeight: 36, justifyContent: "center" }}>
-            <AppText style={{ fontSize: 12, fontWeight: "500", color: "rgba(42,21,47,0.68)" }}>Your tablets ({list.length}) · manage</AppText>
+            <AppText style={{ fontSize: 12, fontWeight: "500", color: themed("rgba(42,21,47,0.68)") }}>Your tablets ({list.length}) · manage</AppText>
           </Pressable>
           {showList ? (
             <View style={{ marginTop: 8, gap: 6 }}>
               {list.map((tb) => (
-                <View key={tb.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.6)", paddingHorizontal: 12, paddingVertical: 8 }}>
+                <View key={tb.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 12, backgroundColor: themed("rgba(255,255,255,0.6)"), paddingHorizontal: 12, paddingVertical: 8 }}>
                   <AppText style={{ flex: 1, fontSize: 14, color: palette.plum900 }}>
                     <AppText style={{ fontSize: 14, fontWeight: "500" }}>{tb.name}</AppText>
                     <AppText style={atom.small}> · {patternOf(tb.slots) ?? tb.slots.map((sl) => SLOT_LABEL[sl]).join(", ")} · {FOOD_LABEL[tb.food]}</AppText>
@@ -264,7 +265,7 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
       ) : null}
 
       {adding ? (
-        <View style={{ marginTop: 12, gap: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.7)", padding: 14 }}>
+        <View style={{ marginTop: 12, gap: 12, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.7)"), padding: 14 }}>
           <View style={atom.wrap}>
             {SUGGEST.filter((sg) => !list.some((x) => x.name === sg.name)).map((sg) => (
               <PressableScale key={sg.name} onPress={() => add(sg)} scaleTo={0.95} style={{ borderRadius: 999, borderWidth: 1, borderColor: palette.lavender200, backgroundColor: palette.lavender50, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" }}>
@@ -314,7 +315,7 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
             <AppText style={{ fontSize: 14, fontWeight: "500", color: palette.lavender600 }}>{t("tablets.addTablet")}</AppText>
           </Pressable>
           <Pressable onPress={() => setShowMeals((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showMeals }} style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36 }}>
-            <PencilSimple size={14} color="rgba(42,21,47,0.68)" />
+            <PencilSimple size={14} color={themed("rgba(42,21,47,0.68)")} />
             <AppText style={[atom.small, { flex: 1 }]}>
               {t("tablets.mealTimes")}: breakfast {fmtHm(meals.breakfast)}, lunch {fmtHm(meals.lunch)}, dinner {fmtHm(meals.dinner)}
             </AppText>
@@ -323,7 +324,7 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
       )}
 
       {showMeals && !adding ? (
-        <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.7)", padding: 12, gap: 8 }}>
+        <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: themed("rgba(255,255,255,0.7)"), padding: 12, gap: 8 }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {(
               [
@@ -359,7 +360,7 @@ export default function TabletsCard({ mode, weeks = 0 }: { mode: "her" | "pregna
                 const shown = r.doses.filter((d) => d.status !== "not_started");
                 if (!shown.length) return null;
                 return (
-                  <View key={r.day} style={{ paddingVertical: 10, gap: 6, borderBottomWidth: 1, borderBottomColor: "rgba(42,21,47,0.06)" }}>
+                  <View key={r.day} style={{ paddingVertical: 10, gap: 6, borderBottomWidth: 1, borderBottomColor: themed("rgba(42,21,47,0.06)") }}>
                     <AppText style={{ fontSize: 12, fontWeight: "600", color: ink[70] }}>{dayLabel(r.day, today)}</AppText>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                       {shown.map((d) => (

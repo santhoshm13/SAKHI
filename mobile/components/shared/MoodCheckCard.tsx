@@ -15,8 +15,9 @@ import { ANSWERS, bandOf, EMPTY_MOOD, MOOD_QUESTIONS, moodDue, moodMessage, scor
 import { TW } from "@/lib/tw";
 import { dayKey, useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
-const BAR: Record<string, string> = { ok: TW.emerald[400], mild: TW.amber[300], moderate: "#FB923C", severe: TW.rose[500] };
+const BAR: Record<string, string> = { ok: TW.emerald[400], mild: TW.amber[300], moderate: themed("#FB923C"), severe: TW.rose[500] };
 const shortDate = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 export default function MoodCheckCard({ pregnant }: { pregnant: boolean }) {
@@ -70,7 +71,7 @@ export default function MoodCheckCard({ pregnant }: { pregnant: boolean }) {
                       }}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
-                      style={{ flexBasis: "47%", flexGrow: 1, borderRadius: 12, borderWidth: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, backgroundColor: on ? palette.plum900 : "#fff", borderColor: on ? palette.plum900 : "rgba(42,21,47,0.12)" }}
+                      style={{ flexBasis: "47%", flexGrow: 1, borderRadius: 12, borderWidth: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, backgroundColor: on ? palette.plum900 : themed("#fff"), borderColor: on ? palette.plum900 : themed("rgba(42,21,47,0.12)") }}
                     >
                       <AppText style={{ fontSize: 12, fontWeight: "500", textAlign: "center", color: on ? palette.cream : palette.plum900 }}>{label}</AppText>
                     </PressableScale>
@@ -102,7 +103,7 @@ export default function MoodCheckCard({ pregnant }: { pregnant: boolean }) {
                 {history.map((c) => (
                   <View key={c.date} style={{ flex: 1, alignItems: "center", gap: 4 }} accessible accessibilityLabel={`${shortDate(c.date)}: score ${c.total} of 12`}>
                     <View style={{ width: "100%", maxWidth: 32, borderTopLeftRadius: 6, borderTopRightRadius: 6, height: Math.max(8, (c.total / 12) * 48), backgroundColor: BAR[bandOf(c.total)] }} />
-                    <AppText style={{ fontSize: 10, color: "rgba(42,21,47,0.45)" }}>{shortDate(c.date)}</AppText>
+                    <AppText style={{ fontSize: 10, color: themed("rgba(42,21,47,0.45)") }}>{shortDate(c.date)}</AppText>
                   </View>
                 ))}
               </View>

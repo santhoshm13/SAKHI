@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/AppText";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import { palette, radii, spacing } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export interface LanguageGridProps {
   value: string;
@@ -45,7 +46,7 @@ export function LanguageGrid({ value, onChange }: LanguageGridProps) {
             <AppText
               variant="caption"
               style={{
-                color: selected ? "rgba(251, 246, 243, 0.85)" : "rgba(42, 21, 47, 0.60)",
+                color: selected ? themed("rgba(251, 246, 243, 0.85)") : themed("rgba(42, 21, 47, 0.60)"),
                 fontSize: 12,
               }}
             >
@@ -85,9 +86,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   itemUnselected: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
     shadowColor: "rgba(42, 21, 47, 0.05)",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,

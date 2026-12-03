@@ -6,6 +6,7 @@ import { Platform, Pressable, View } from "react-native";
 import { AppText } from "@/components/AppText";
 import { fmtHm } from "@/lib/shared/tablets";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const toDate = (hm: string) => {
   const [h, m] = hm.split(":").map(Number);
@@ -20,14 +21,14 @@ export function TimeField({ label, value, onChange, compact }: { label?: string;
   const [open, setOpen] = useState(false);
   return (
     <View style={{ gap: 4 }}>
-      {label ? <AppText style={{ fontSize: 12, fontWeight: "500", color: "rgba(42,21,47,0.7)" }}>{label}</AppText> : null}
+      {label ? <AppText style={{ fontSize: 12, fontWeight: "500", color: themed("rgba(42,21,47,0.7)") }}>{label}</AppText> : null}
       <Pressable
         onPress={() => setOpen((o) => !o)}
         accessibilityRole="button"
         accessibilityLabel={label ? `${label}, ${fmtHm(value)}` : fmtHm(value)}
-        style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: "rgba(42,21,47,0.10)", backgroundColor: "#fff", paddingHorizontal: compact ? 8 : 12, minHeight: 44 }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.10)"), backgroundColor: themed("#fff"), paddingHorizontal: compact ? 8 : 12, minHeight: 44 }}
       >
-        <Clock size={16} color="rgba(42,21,47,0.55)" />
+        <Clock size={16} color={themed("rgba(42,21,47,0.55)")} />
         <AppText style={{ fontSize: 14, color: palette.plum900 }}>{fmtHm(value)}</AppText>
       </Pressable>
       {open ? (

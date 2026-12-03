@@ -2,7 +2,9 @@
  * SAKHI palette ported from frontend/app/globals.css.
  * The web app avoids pure black and pure white, so the mobile theme does too.
  */
-export const palette = {
+import { themedTable, toDark } from "./scheme";
+
+const base = {
   cream: "#FBF6F3",
   creamDeep: "#F6ECE9",
   mist: "#F4EEF9",
@@ -58,6 +60,9 @@ export const palette = {
   indigo500: "#6366F1",
 } as const;
 
+/** Brand colours for the current appearance (see scheme.ts). */
+export const palette: Record<keyof typeof base, string> = themedTable(base);
+
 export type AppTheme = {
   mode: "light" | "dark";
   background: string;
@@ -89,58 +94,59 @@ export type AppTheme = {
 
 export const lightTheme: AppTheme = {
   mode: "light",
-  background: palette.cream,
-  backgroundAlt: palette.creamDeep,
+  background: base.cream,
+  backgroundAlt: base.creamDeep,
   surface: "#FEFCFB", // opaque: translucent fills + Android elevation draw a grey frame
   surfaceRaised: "#FFFFFF",
   surfaceMuted: "rgba(42, 21, 47, 0.05)",
   border: "rgba(251, 207, 232, 0.9)",
-  borderStrong: palette.pink300,
-  text: palette.plum900,
+  borderStrong: base.pink300,
+  text: base.plum900,
   textSoft: "rgba(42, 21, 47, 0.68)",
   textFaint: "rgba(42, 21, 47, 0.45)",
-  primary: palette.plum900,
-  primaryPressed: palette.plum800,
+  primary: base.plum900,
+  primaryPressed: base.plum800,
   primaryContrast: "#FFFFFF",
-  accent: palette.pink600,
-  accentSoft: palette.pink50,
-  stage: palette.plum900,
-  stageText: palette.cream,
+  accent: base.pink600,
+  accentSoft: base.pink50,
+  stage: base.plum900,
+  stageText: base.cream,
   stageTextSoft: "rgba(251, 246, 243, 0.76)",
-  successBg: palette.emerald50,
+  successBg: base.emerald50,
   successBorder: "#A7F3D0",
-  successText: palette.emerald700,
-  errorBg: palette.red50,
+  successText: base.emerald700,
+  errorBg: base.red50,
   errorBorder: "#FECACA",
-  errorText: palette.red700,
+  errorText: base.red700,
   shadow: "rgba(244, 114, 182, 0.16)",
 };
 
 export const darkTheme: AppTheme = {
   mode: "dark",
-  background: "#1D0F22",
-  backgroundAlt: "#26152C",
-  surface: palette.plum800,
-  surfaceRaised: palette.plum700,
+  // Same canvas and card tones the remapped palette produces, so screens match
+  background: toDark(base.cream),
+  backgroundAlt: toDark(base.creamDeep),
+  surface: toDark("#FEFCFB"),
+  surfaceRaised: toDark("#FFFFFF"),
   surfaceMuted: "#321C39",
   border: "rgba(217, 194, 238, 0.18)",
   borderStrong: "rgba(217, 194, 238, 0.34)",
-  text: palette.cream,
-  textSoft: palette.lavender200,
+  text: base.cream,
+  textSoft: base.lavender200,
   textFaint: "rgba(217, 194, 238, 0.62)",
-  primary: palette.lavender300,
-  primaryPressed: palette.lavender400,
-  primaryContrast: palette.plum900,
-  accent: palette.blush300,
+  primary: base.lavender300,
+  primaryPressed: base.lavender400,
+  primaryContrast: base.plum900,
+  accent: base.blush300,
   accentSoft: "rgba(238, 159, 177, 0.16)",
   stage: "#160B1A",
-  stageText: palette.cream,
+  stageText: base.cream,
   stageTextSoft: "rgba(251, 246, 243, 0.72)",
   successBg: "#173524",
   successBorder: "#3F7A55",
   successText: "#D8F5E1",
   errorBg: "#3B1D2A",
-  errorBorder: palette.blush400,
-  errorText: palette.blush100,
+  errorBorder: base.blush400,
+  errorText: base.blush100,
   shadow: "rgba(0, 0, 0, 0.4)",
 };

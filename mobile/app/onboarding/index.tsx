@@ -24,6 +24,7 @@ import { useMode } from "@/lib/mode";
 import { queryKeys } from "@/lib/queryKeys";
 import { palette, radii, spacing, useAppTheme } from "@/theme";
 import type { OnboardingHerPayload, UpdateProfileRequest } from "@/types/api";
+import { themed } from "@/theme/scheme";
 
 const HER_CONDITIONS = ["None", "PCOS", "PCOD", "Endometriosis", "Thyroid"];
 const HER_GOALS = [
@@ -510,7 +511,7 @@ export default function OnboardingScreen() {
                         <AppText
                           variant="caption"
                           style={{
-                            color: selected ? "#FFFFFF" : theme.text,
+                            color: selected ? themed("#FFFFFF") : theme.text,
                             fontWeight: selected ? "600" : "400",
                           }}
                         >
@@ -644,7 +645,7 @@ export default function OnboardingScreen() {
                         <AppText
                           variant="caption"
                           style={{
-                            color: selected ? "#FFFFFF" : theme.text,
+                            color: selected ? themed("#FFFFFF") : theme.text,
                             fontWeight: selected ? "600" : "400",
                           }}
                         >
@@ -854,7 +855,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: "rgba(0,0,0,0.08)",
+    backgroundColor: themed("rgba(0,0,0,0.08)"),
     marginVertical: spacing.xs,
   },
   dueInfoBox: {

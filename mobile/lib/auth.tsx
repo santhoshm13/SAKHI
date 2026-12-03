@@ -11,6 +11,8 @@ import React, {
 import { apiFetch, setUnauthorizedHandler } from "./api";
 import { signOutOfGoogle } from "./google-auth";
 import { registerForPush, unregisterPush } from "./push";
+import { clearAllLocalReminders } from "./localReminders";
+import { clearQueryCache } from "./queryClient";
 import { clearAccessToken, getAccessToken, setAccessToken } from "./secure-store";
 import type { MeResponse } from "@/types/api";
 import type { AuthContextValue, AuthState } from "@/types/auth";
@@ -35,12 +37,13 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     await setAccessToken(token);
     if (!mounted.current) return;
     setState({ status: "authenticated", user, hasToken: true });
+    void registerForPush();
   }, []);
 
   const signOut = useCallback(async () => {
     // The push-token DELETE needs the bearer token, so let it finish (max 3 s) before clearing it
     await Promise.race([unregisterPush().catch(() => null), new Promise((r) => setTimeout(r, 3000))]);
-    await Promise.allSettled([signOutOfGoogle(), clearAccessToken()]);
+    await Promise.allSettled([signOutOfGoogle(), clearAccessToken(), clearQueryCache(), clearAllLocalReminders()]);
     if (!mounted.current) return;
     setState({ status: "unauthenticated", user: null, hasToken: false });
   }, []);

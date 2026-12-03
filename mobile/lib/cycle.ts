@@ -1,3 +1,4 @@
+import { themed } from "@/theme/scheme";
 /**
  * Cycle phase calculations and tips for Her Mode & Dashboard.
  * Ported from frontend/lib/cyclePhase.ts and frontend/lib/phaseTips.ts.
@@ -12,30 +13,30 @@ export const PHASE_META: Record<
   menstrual: {
     label: "Menstrual phase",
     short: "Menstrual",
-    color: "#E11D48",
-    bg: "#FFF1F2",
-    border: "#FECDD3",
+    color: themed("#E11D48"),
+    bg: themed("#FFF1F2"),
+    border: themed("#FECDD3"),
   },
   follicular: {
     label: "Follicular phase",
     short: "Follicular",
-    color: "#059669",
-    bg: "#ECFDF5",
-    border: "#A7F3D0",
+    color: themed("#059669"),
+    bg: themed("#ECFDF5"),
+    border: themed("#A7F3D0"),
   },
   ovulatory: {
     label: "Ovulatory phase",
     short: "Ovulatory",
-    color: "#D97706",
-    bg: "#FFFBEB",
-    border: "#FDE68A",
+    color: themed("#D97706"),
+    bg: themed("#FFFBEB"),
+    border: themed("#FDE68A"),
   },
   luteal: {
     label: "Luteal phase",
     short: "Luteal",
-    color: "#7C3AED",
-    bg: "#F5F3FF",
-    border: "#DDD6FE",
+    color: themed("#7C3AED"),
+    bg: themed("#F5F3FF"),
+    border: themed("#DDD6FE"),
   },
 };
 

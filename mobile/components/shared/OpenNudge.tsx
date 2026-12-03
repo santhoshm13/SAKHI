@@ -28,6 +28,8 @@ export default function OpenNudge() {
       void setDateReminders(
         "open_nudge",
         nudgeTimes().map((at) => ({ at, title: "Sakhi", body: t("nudge.checkIn", "Your daily check-in is waiting 💜 It takes 30 seconds.") })),
+        // Background planner: only if she already allowed notifications, never a launch-time prompt
+        { ask: false },
       );
     plan();
     const sub = AppState.addEventListener("change", (s) => s === "active" && plan());

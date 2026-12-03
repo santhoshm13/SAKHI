@@ -9,6 +9,7 @@ import { selectHaptic } from "@/lib/haptics";
 import { fonts, palette } from "@/theme";
 
 import { ink } from "./Panel";
+import { themed } from "@/theme/scheme";
 
 /** Web `chip(on)`: plum when on, white with a whisper border when off. */
 export function ToggleChip({ label, on, onPress, icon: IconCmp }: { label: string; on: boolean; onPress: () => void; icon?: Icon }) {
@@ -46,7 +47,7 @@ export function OptionCard({ title, hint, on, onPress }: { title: string; hint?:
       style={[s.option, on ? { backgroundColor: palette.plum900, borderColor: palette.plum900 } : null]}
     >
       <AppText style={{ fontSize: 14, fontWeight: "600", color: on ? palette.cream : palette.plum900 }}>{title}</AppText>
-      {hint ? <AppText style={{ fontSize: 12, color: on ? "rgba(251,246,243,0.75)" : "rgba(42,21,47,0.68)" }}>{hint}</AppText> : null}
+      {hint ? <AppText style={{ fontSize: 12, color: on ? themed("rgba(251,246,243,0.75)") : themed("rgba(42,21,47,0.68)") }}>{hint}</AppText> : null}
     </PressableScale>
   );
 }
@@ -112,8 +113,8 @@ export function PillButton({
   full?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const bg = variant === "primary" ? palette.plum900 : variant === "rose" ? "#F43F5E" : variant === "secondary" ? "#FFFFFF" : "transparent";
-  const fg = variant === "primary" || variant === "rose" ? "#FFFFFF" : palette.plum900;
+  const bg = variant === "primary" ? palette.plum900 : variant === "rose" ? themed("#F43F5E") : variant === "secondary" ? themed("#FFFFFF") : "transparent";
+  const fg = variant === "primary" || variant === "rose" ? themed("#FFFFFF") : palette.plum900;
   return (
     <PressableScale
       onPress={onPress}
@@ -123,7 +124,7 @@ export function PillButton({
       style={[
         s.pill,
         { backgroundColor: bg },
-        variant === "secondary" ? { borderWidth: 1, borderColor: "rgba(42,21,47,0.12)" } : null,
+        variant === "secondary" ? { borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)") } : null,
         full ? { alignSelf: "stretch" } : null,
         style,
       ]}
@@ -168,8 +169,8 @@ export function Bullet({ children, color = palette.blush400 }: { children: React
 }
 
 export const atom = StyleSheet.create({
-  soft: { fontSize: 14, lineHeight: 20, color: "rgba(42,21,47,0.68)" },
-  small: { fontSize: 12, lineHeight: 17, color: "rgba(42,21,47,0.68)" },
+  soft: { fontSize: 14, lineHeight: 20, color: themed("rgba(42,21,47,0.68)") },
+  small: { fontSize: 12, lineHeight: 17, color: themed("rgba(42,21,47,0.68)") },
   faint: { fontSize: 11, lineHeight: 15, color: ink[45] },
   strong: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: palette.plum900 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
@@ -178,12 +179,12 @@ export const atom = StyleSheet.create({
 const s = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, minHeight: 40 },
   chipOn: { backgroundColor: palette.plum900, borderColor: palette.plum900 },
-  chipOff: { backgroundColor: "#FFFFFF", borderColor: "rgba(42,21,47,0.12)" },
-  option: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(42,21,47,0.10)", backgroundColor: "rgba(255,255,255,0.8)", paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
-  checkRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.75)", paddingHorizontal: 12, minHeight: 48 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(42,21,47,0.3)", alignItems: "center", justifyContent: "center" },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: "rgba(42,21,47,0.12)", backgroundColor: "#fff", paddingLeft: 10, paddingRight: 4, minHeight: 44, alignSelf: "flex-start" },
+  chipOff: { backgroundColor: themed("#FFFFFF"), borderColor: themed("rgba(42,21,47,0.12)") },
+  option: { borderRadius: 16, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.10)"), backgroundColor: themed("rgba(255,255,255,0.8)"), paddingHorizontal: 16, paddingVertical: 12, gap: 2 },
+  checkRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.75)"), paddingHorizontal: 12, minHeight: 48 },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: themed("rgba(42,21,47,0.3)"), alignItems: "center", justifyContent: "center" },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)"), backgroundColor: themed("#fff"), paddingLeft: 10, paddingRight: 4, minHeight: 44, alignSelf: "flex-start" },
   stepBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   pill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 999, paddingHorizontal: 18, minHeight: 44, alignSelf: "flex-start" },
-  input: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(42,21,47,0.12)", backgroundColor: "rgba(251,246,243,0.6)", paddingHorizontal: 12, minHeight: 44, fontSize: 16, color: palette.plum900, fontFamily: fonts.regular },
+  input: { borderRadius: 12, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)"), backgroundColor: themed("rgba(251,246,243,0.6)"), paddingHorizontal: 12, minHeight: 44, fontSize: 16, color: palette.plum900, fontFamily: fonts.regular },
 });

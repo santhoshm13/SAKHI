@@ -15,6 +15,7 @@ import { dayKey } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
 
 import type { PP } from "./Postpartum";
+import { themed } from "@/theme/scheme";
 
 const fmt = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const ageText = (m: number) => (m < 1 ? "the first month" : m < 2 ? "about 6 weeks" : `about ${Math.round(m)} months`);
@@ -45,9 +46,9 @@ export default function MilestonesCard({ pp, dueDate }: { pp: PP; dueDate?: stri
       accessibilityRole="checkbox"
       accessibilityState={{ checked: Boolean(m.done) }}
       accessibilityLabel={m.text}
-      style={{ flexDirection: "row", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.8)" }}
+      style={{ flexDirection: "row", gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.8)") }}
     >
-      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: m.done ? TW.emerald[500] : "rgba(42,21,47,0.25)", backgroundColor: m.done ? TW.emerald[500] : "#fff" }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: m.done ? TW.emerald[500] : themed("rgba(42,21,47,0.25)"), backgroundColor: m.done ? TW.emerald[500] : themed("#fff") }}>
         {m.done ? <Check size={13} color="#fff" weight="bold" /> : null}
       </View>
       <View style={{ flex: 1 }}>
@@ -69,8 +70,8 @@ export default function MilestonesCard({ pp, dueDate }: { pp: PP; dueDate?: stri
       />
       {late.length ? (
         <View style={{ marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: TW.amber[50], gap: 8 }} accessibilityRole="alert">
-          <AppText style={{ fontSize: 14, fontWeight: "600", color: "#78350F" }}>{t("pregnancy.worthAskingDoctor")}</AppText>
-          <AppText style={{ fontSize: 14, lineHeight: 20, color: "#78350F" }}>Most babies do these by now. It may be nothing, but checking early helps: ask your doctor, or the RBSK team about the free District Early Intervention Centre.</AppText>
+          <AppText style={{ fontSize: 14, fontWeight: "600", color: themed("#78350F") }}>{t("pregnancy.worthAskingDoctor")}</AppText>
+          <AppText style={{ fontSize: 14, lineHeight: 20, color: themed("#78350F") }}>Most babies do these by now. It may be nothing, but checking early helps: ask your doctor, or the RBSK team about the free District Early Intervention Centre.</AppText>
           {late.map((m) => (
             <Row key={m.id} m={m} />
           ))}

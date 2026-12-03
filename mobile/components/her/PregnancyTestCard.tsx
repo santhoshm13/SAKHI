@@ -23,6 +23,7 @@ import { dueFromLmp, gestation, todayIso } from "@/lib/shared/pregnancyWeeks";
 import { TW } from "@/lib/tw";
 import { useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function PregnancyTestCard({ lastStart, daysLate, name }: { lastStart: number; daysLate: number; name: string }) {
   const router = useRouter();
@@ -116,7 +117,7 @@ export default function PregnancyTestCard({ lastStart, daysLate, name }: { lastS
       ) : null}
 
       {answer === "positive" ? (
-        <View style={{ marginTop: 16, gap: 16, borderRadius: 16, backgroundColor: "rgba(236,253,245,0.7)", padding: 16 }}>
+        <View style={{ marginTop: 16, gap: 16, borderRadius: 16, backgroundColor: themed("rgba(236,253,245,0.7)"), padding: 16 }}>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Baby size={24} color={TW.emerald[600]} weight="duotone" />
             <View style={{ flex: 1, gap: 4 }}>

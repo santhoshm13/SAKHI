@@ -9,6 +9,7 @@ import { ink, Panel, PanelTitle } from "@/components/web/Panel";
 import { useT } from "@/lib/i18n";
 import { call, mapsSearch, openUrl } from "@/lib/links";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function NearbyHelpCard({ mode }: { mode: "her" | "pregnancy" }) {
   const { t } = useT();
@@ -35,7 +36,7 @@ export default function NearbyHelpCard({ mode }: { mode: "her" | "pregnancy" }) 
             onPress={() => void openUrl(mapsSearch(p.q))}
             accessibilityRole="link"
             scaleTo={0.95}
-            style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: "rgba(42,21,47,0.12)", backgroundColor: "#fff", paddingHorizontal: 14, minHeight: 44 }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)"), backgroundColor: themed("#fff"), paddingHorizontal: 14, minHeight: 44 }}
           >
             <MapPin size={16} color={palette.blush500} />
             <AppText style={{ fontSize: 14, fontWeight: "500", color: palette.plum900 }}>{p.label}</AppText>
@@ -50,7 +51,7 @@ export default function NearbyHelpCard({ mode }: { mode: "her" | "pregnancy" }) 
             accessibilityRole="link"
             accessibilityLabel={`Call ${l.n}, ${l.label}`}
             scaleTo={0.98}
-            style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.8)", paddingHorizontal: 12, minHeight: 52 }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.8)"), paddingHorizontal: 12, minHeight: 52 }}
           >
             <Phone size={16} color={ink[60]} weight="fill" />
             <AppText style={{ fontSize: 16, fontWeight: "600", color: palette.plum900 }}>{l.n}</AppText>

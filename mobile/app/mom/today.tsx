@@ -15,6 +15,7 @@ import { useT } from "@/lib/i18n";
 import { useMom } from "@/lib/momData";
 import { MomTop } from "@/lib/momUi";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function MomToday() {
   const m = useMom();
@@ -39,7 +40,7 @@ export default function MomToday() {
       <LatestVitalsCard logs={m.logs} afterBirth={born} onOpenVitals={() => router.navigate("/mom/vitals")} />
       {!m.checkInDue ? (
         <PressableScale onPress={() => router.push({ pathname: "/chat", params: { mode: "pregnancy", name: m.displayName, afterBirth: born ? "1" : "0", baby: pp.doc.baby_name || "" } })} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={t("chat.askSakhi", "Ask Sakhi")}>
-          <Panel style={{ flexDirection: "row", alignItems: "center", gap: 14, borderColor: "rgba(221,214,254,0.9)" }}>
+          <Panel style={{ flexDirection: "row", alignItems: "center", gap: 14, borderColor: themed("rgba(221,214,254,0.9)") }}>
             <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: palette.lavender100, alignItems: "center", justifyContent: "center" }}>
               <Sparkle size={26} color={palette.lavender600} weight="duotone" />
             </View>

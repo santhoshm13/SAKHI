@@ -12,6 +12,7 @@ import {
 
 import { AppText } from "@/components/AppText";
 import { palette, radii, spacing } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   label: string;
@@ -40,8 +41,8 @@ export function TextField({
         style={[
           styles.inputWrap,
           {
-            backgroundColor: "#FFFFFF",
-            borderColor: focused ? palette.plum900 : "rgba(42, 21, 47, 0.12)",
+            backgroundColor: themed("#FFFFFF"),
+            borderColor: focused ? palette.plum900 : themed("rgba(42, 21, 47, 0.12)"),
             borderWidth: focused ? 1.5 : 1,
             opacity: editable ? 1 : 0.6,
           },
@@ -59,7 +60,7 @@ export function TextField({
             setFocused(false);
             inputProps.onBlur?.(event);
           }}
-          placeholderTextColor="rgba(42, 21, 47, 0.38)"
+          placeholderTextColor={themed("rgba(42, 21, 47, 0.38)")}
           secureTextEntry={secure && !revealed}
           style={[
             styles.input,
@@ -81,7 +82,7 @@ export function TextField({
             {revealed ? (
               <EyeSlash size={20} color={palette.plum900} />
             ) : (
-              <Eye size={20} color="rgba(42, 21, 47, 0.55)" />
+              <Eye size={20} color={themed("rgba(42, 21, 47, 0.55)")} />
             )}
           </Pressable>
         ) : null}
@@ -140,6 +141,6 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 12,
     lineHeight: 16,
-    color: "rgba(42, 21, 47, 0.60)",
+    color: themed("rgba(42, 21, 47, 0.60)"),
   },
 });

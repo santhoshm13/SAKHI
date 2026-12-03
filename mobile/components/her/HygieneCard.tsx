@@ -36,6 +36,7 @@ import {
 import { TW } from "@/lib/tw";
 import { useUserDoc } from "@/lib/useUserDoc";
 import { fonts, palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const CHANGE_CHIP: Record<ChangeState, { text: string; bg: string; fg: string }> = {
   fresh: { text: "All good", bg: TW.emerald[100], fg: TW.emerald[800] },
@@ -45,8 +46,8 @@ const CHANGE_CHIP: Record<ChangeState, { text: string; bg: string; fg: string }>
   unknown: { text: "", bg: "transparent", fg: "transparent" },
 };
 const SUPPLY: Record<SupplyLevel, { bg: string; fg: string }> = {
-  ok: { bg: TW.emerald[50], fg: "#064E3B" },
-  low: { bg: TW.amber[50], fg: "#78350F" },
+  ok: { bg: TW.emerald[50], fg: themed("#064E3B") },
+  low: { bg: TW.amber[50], fg: themed("#78350F") },
   out: { bg: TW.rose[50], fg: TW.rose[800] },
   untracked: { bg: palette.lavender50, fg: palette.plum900 },
   reusable: { bg: palette.lavender50, fg: palette.plum900 },
@@ -170,7 +171,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
               </InfoBox>
             ) : null}
             {scoresSoak && cycle.periodStart ? (
-              <View style={{ marginTop: 12, borderRadius: 12, padding: 10, backgroundColor: pbac.heavy ? TW.rose[50] : "#fff", borderWidth: pbac.heavy ? 0 : 1, borderColor: ink[7] }}>
+              <View style={{ marginTop: 12, borderRadius: 12, padding: 10, backgroundColor: pbac.heavy ? TW.rose[50] : themed("#fff"), borderWidth: pbac.heavy ? 0 : 1, borderColor: ink[7] }}>
                 <AppText style={{ fontSize: 12, fontWeight: "600", color: palette.plum900 }}>
                   Blood-loss score{pbac.items ? `: ${pbac.score} / ${PBAC_HEAVY}` : ""}
                 </AppText>
@@ -186,7 +187,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
                     />
                   </View>
                 ) : null}
-                <AppText style={{ marginTop: 6, fontSize: 12, lineHeight: 17, color: pbac.heavy ? TW.rose[800] : "rgba(42,21,47,0.68)" }}>{pbac.message}</AppText>
+                <AppText style={{ marginTop: 6, fontSize: 12, lineHeight: 17, color: pbac.heavy ? TW.rose[800] : themed("rgba(42,21,47,0.68)") }}>{pbac.message}</AppText>
                 {pbac.validFor === "rough" && pbac.items > 0 ? <AppText style={[atom.faint, { marginTop: 4 }]}>{t("hygiene.clothRough")}</AppText> : null}
               </View>
             ) : null}
@@ -219,7 +220,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
               placeholder="?"
               placeholderTextColor={ink[40]}
               onChangeText={(v) => setStock(v === "" ? null : Number(v.replace(/\D/g, "")))}
-              style={{ width: 64, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "rgba(42,21,47,0.15)", backgroundColor: "#fff", textAlign: "center", fontSize: 16, color: palette.plum900, fontFamily: fonts.regular }}
+              style={{ width: 64, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.15)"), backgroundColor: themed("#fff"), textAlign: "center", fontSize: 16, color: palette.plum900, fontFamily: fonts.regular }}
             />
             <PillButton label="+" variant="secondary" onPress={() => setStock((doc.stock ?? 0) + 1)} style={{ minWidth: 44, paddingHorizontal: 0 }} />
           </View>
@@ -230,7 +231,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
       <InfoBox style={{ marginTop: 12, padding: 16, flexDirection: "row", gap: 12 }}>
         <Lightbulb size={20} color={palette.plum900} weight="duotone" />
         <View style={{ flex: 1 }}>
-          <AppText style={{ fontSize: 14, lineHeight: 20, color: "rgba(42,21,47,0.68)", textDecorationLine: "line-through" }}>{myth.myth}</AppText>
+          <AppText style={{ fontSize: 14, lineHeight: 20, color: themed("rgba(42,21,47,0.68)"), textDecorationLine: "line-through" }}>{myth.myth}</AppText>
           <AppText style={{ fontSize: 14, lineHeight: 20, color: palette.plum900 }}>
             <AppText style={{ fontSize: 14, fontWeight: "500" }}>{t("hygiene.fact")}</AppText> {myth.fact}
           </AppText>
@@ -238,7 +239,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
       </InfoBox>
 
       {/* Expandable sections */}
-      <View style={{ marginTop: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.6)" }}>
+      <View style={{ marginTop: 12, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.6)") }}>
         {guide ? (
           <Section icon={Trash} title={t("hygiene.careFor", { item: productLabel(doc.product!).toLowerCase() })} open={open === "care"} onToggle={() => toggle("care")}>
             <View style={{ gap: 6 }}>
@@ -282,7 +283,7 @@ export default function HygieneCard({ cycle }: { cycle: HygieneCycle }) {
         <Section icon={Warning} title={t("hygiene.whenToSeeDoctor")} open={open === "signs"} onToggle={() => toggle("signs")} divider>
           <View style={{ gap: 6 }}>
             {WARNING_SIGNS.map((sg) => (
-              <AppText key={sg.text} style={{ fontSize: 14, lineHeight: 20, color: sg.urgent ? TW.rose[700] : "rgba(42,21,47,0.68)", fontWeight: sg.urgent ? "500" : "400" }}>
+              <AppText key={sg.text} style={{ fontSize: 14, lineHeight: 20, color: sg.urgent ? TW.rose[700] : themed("rgba(42,21,47,0.68)"), fontWeight: sg.urgent ? "500" : "400" }}>
                 • {sg.text}
               </AppText>
             ))}
@@ -310,5 +311,5 @@ function Section({ icon: I, title, open, onToggle, children, divider }: { icon: 
   );
 }
 
-const box = { borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.75)", padding: 16 } as const;
+const box = { borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.75)"), padding: 16 } as const;
 const link = { fontSize: 12, fontWeight: "600", color: palette.plum900, textDecorationLine: "underline" } as const;

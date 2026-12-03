@@ -39,6 +39,7 @@ import type {
   TriageResult,
   TriageSymptomInput,
 } from "@/types/api";
+import { themed } from "@/theme/scheme";
 
 const FLOW_OPTIONS = [
   { key: "spotting", label: "Spotting" },
@@ -166,16 +167,16 @@ export default function TriageScreen() {
     switch (urgency) {
       case "EMERGENCY":
         return {
-          bg: "#FEE2E2",
-          border: "#FCA5A5",
-          text: "#991B1B",
+          bg: themed("#FEE2E2"),
+          border: themed("#FCA5A5"),
+          text: themed("#991B1B"),
           label: "Emergency Care Recommended",
         };
       case "SEE_DOCTOR":
         return {
-          bg: "#FEF3C7",
-          border: "#F59E0B",
-          text: "#78350F",
+          bg: themed("#FEF3C7"),
+          border: themed("#F59E0B"),
+          text: themed("#78350F"),
           label: "Consult Doctor Soon",
         };
       case "MONITOR":
@@ -187,9 +188,9 @@ export default function TriageScreen() {
         };
       default:
         return {
-          bg: "#DCFCE7",
-          border: "#86EFAC",
-          text: "#14532D",
+          bg: themed("#DCFCE7"),
+          border: themed("#86EFAC"),
+          text: themed("#14532D"),
           label: "Within Typical Range",
         };
     }
@@ -525,7 +526,7 @@ export default function TriageScreen() {
 
                 {/* Red Flag Symptoms */}
                 <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                  <AppText variant="section" style={{ color: "#9F1239" }}>
+                  <AppText variant="section" style={{ color: themed("#9F1239") }}>
                     Urgent Signs (Check if any apply)
                   </AppText>
                   <AppText variant="caption" tone="soft" style={styles.cardSub}>
@@ -565,15 +566,15 @@ export default function TriageScreen() {
                         onPress={item.toggle}
                         style={[
                           styles.toggleItem,
-                          item.value && { backgroundColor: "#FFF1F2" },
+                          item.value && { backgroundColor: themed("#FFF1F2") },
                         ]}
                       >
                         <View
                           style={[
                             styles.checkbox,
                             {
-                              borderColor: item.value ? "#B91C1C" : theme.border,
-                              backgroundColor: item.value ? "#B91C1C" : "transparent",
+                              borderColor: item.value ? themed("#B91C1C") : theme.border,
+                              backgroundColor: item.value ? themed("#B91C1C") : "transparent",
                             },
                           ]}
                         >
@@ -733,12 +734,12 @@ export default function TriageScreen() {
                           onPress={() => rateTip(tip.id, true)}
                           style={[
                             styles.rateBtn,
-                            ratedTips[tip.id] === true && { backgroundColor: "#DCFCE7" },
+                            ratedTips[tip.id] === true && { backgroundColor: themed("#DCFCE7") },
                           ]}
                         >
                           <ThumbsUp
                             size={16}
-                            color={ratedTips[tip.id] === true ? "#14532D" : theme.textSoft}
+                            color={ratedTips[tip.id] === true ? themed("#14532D") : theme.textSoft}
                             weight={ratedTips[tip.id] === true ? "fill" : "regular"}
                           />
                         </Pressable>
@@ -746,12 +747,12 @@ export default function TriageScreen() {
                           onPress={() => rateTip(tip.id, false)}
                           style={[
                             styles.rateBtn,
-                            ratedTips[tip.id] === false && { backgroundColor: "#FEE2E2" },
+                            ratedTips[tip.id] === false && { backgroundColor: themed("#FEE2E2") },
                           ]}
                         >
                           <ThumbsDown
                             size={16}
-                            color={ratedTips[tip.id] === false ? "#991B1B" : theme.textSoft}
+                            color={ratedTips[tip.id] === false ? themed("#991B1B") : theme.textSoft}
                             weight={ratedTips[tip.id] === false ? "fill" : "regular"}
                           />
                         </Pressable>
@@ -764,15 +765,15 @@ export default function TriageScreen() {
 
             {/* Red flags warning card */}
             {reliefData?.redFlags ? (
-              <View style={[styles.card, { backgroundColor: "#FFF1F2", borderColor: "#FECDD3", marginTop: spacing.md }]}>
-                <AppText variant="section" style={{ color: "#991B1B" }}>
+              <View style={[styles.card, { backgroundColor: themed("#FFF1F2"), borderColor: themed("#FECDD3"), marginTop: spacing.md }]}>
+                <AppText variant="section" style={{ color: themed("#991B1B") }}>
                   When to Seek Immediate Care
                 </AppText>
                 <View style={{ marginTop: spacing.xs, gap: spacing.xs }}>
                   {reliefData.redFlags.map((flag, i) => (
                     <View key={i} style={styles.bulletRow}>
-                      <WarningCircle size={14} color="#9F1239" weight="fill" />
-                      <AppText variant="caption" style={{ color: "#991B1B", flex: 1 }}>
+                      <WarningCircle size={14} color={themed("#9F1239")} weight="fill" />
+                      <AppText variant="caption" style={{ color: themed("#991B1B"), flex: 1 }}>
                         {flag}
                       </AppText>
                     </View>
@@ -940,7 +941,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(0,0,0,0.1)",
+    borderTopColor: themed("rgba(0,0,0,0.1)"),
   },
   bulletRow: {
     flexDirection: "row",
@@ -965,7 +966,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(0,0,0,0.06)",
+    borderTopColor: themed("rgba(0,0,0,0.06)"),
   },
   reliefContainer: {
     gap: spacing.md,

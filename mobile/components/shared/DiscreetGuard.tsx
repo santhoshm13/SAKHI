@@ -19,6 +19,7 @@ import { errorHaptic, successHaptic } from "@/lib/haptics";
 import { clearAllLocalReminders } from "@/lib/localReminders";
 import { clearSakhiStorage } from "@/lib/storage";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const AWAY_MS = 60_000;
 const MAX_TRIES = 5;
@@ -26,7 +27,7 @@ const nowMs = () => Date.now();
 
 function Key({ d, onPress }: { d: string; onPress: (d: string) => void }) {
   return (
-    <PressableScale onPress={() => onPress(d)} scaleTo={0.9} accessibilityLabel={d} style={{ width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", backgroundColor: "#fff", shadowColor: "#2A152F", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
+    <PressableScale onPress={() => onPress(d)} scaleTo={0.9} accessibilityLabel={d} style={{ width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", backgroundColor: themed("#fff"), shadowColor: "#2A152F", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
       <AppText style={{ fontSize: 26, fontWeight: "500", color: palette.plum900 }}>{d}</AppText>
     </PressableScale>
   );
@@ -131,7 +132,7 @@ export default function DiscreetGuard() {
             <View key={i} style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: i < pin.length ? palette.plum900 : ink[40], backgroundColor: i < pin.length ? palette.plum900 : "transparent" }} />
           ))}
         </View>
-        <AppText style={{ marginTop: 12, height: 20, fontSize: 14, color: "#E11D48" }} accessibilityLiveRegion="polite">{error || ""}</AppText>
+        <AppText style={{ marginTop: 12, height: 20, fontSize: 14, color: themed("#E11D48") }} accessibilityLiveRegion="polite">{error || ""}</AppText>
         <View style={{ marginTop: 12, gap: 14 }}>
           {[["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]].map((row) => (
             <View key={row[0]} style={{ flexDirection: "row", gap: 14 }}>

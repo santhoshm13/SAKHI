@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { openUrl } from "@/lib/links";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 type Answer = "yes" | "no" | null;
 interface Answers {
@@ -105,7 +106,7 @@ export default function SchemesCard() {
           const fit = s.fits(a);
           const isOpen = open === s.id;
           return (
-            <View key={s.id} style={{ borderRadius: 16, borderWidth: 1, borderColor: fit === false ? ink[5] : "rgba(42,21,47,0.08)", backgroundColor: fit === false ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.8)", opacity: fit === false ? 0.7 : 1 }}>
+            <View key={s.id} style={{ borderRadius: 16, borderWidth: 1, borderColor: fit === false ? ink[5] : themed("rgba(42,21,47,0.08)"), backgroundColor: fit === false ? themed("rgba(255,255,255,0.4)") : themed("rgba(255,255,255,0.8)"), opacity: fit === false ? 0.7 : 1 }}>
               <PressableScale onPress={() => setOpen(isOpen ? null : s.id)} scaleTo={0.99} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} style={{ flexDirection: "row", gap: 10, padding: 14 }}>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>

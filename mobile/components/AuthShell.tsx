@@ -7,6 +7,7 @@ import { AppText } from "@/components/AppText";
 import { BrandHeader } from "@/components/BrandHeader";
 import { useT } from "@/lib/i18n";
 import { radii, spacing, useAppTheme } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export interface AuthShellProps {
   /** Greeting shown large on the plum stage */
@@ -101,14 +102,14 @@ const styles = StyleSheet.create({
     height: 280,
     top: -130,
     right: -90,
-    backgroundColor: "rgba(169, 130, 214, 0.20)",
+    backgroundColor: themed("rgba(169, 130, 214, 0.20)"),
   },
   bloomBottom: {
     width: 300,
     height: 300,
     bottom: -170,
     left: -120,
-    backgroundColor: "rgba(226, 117, 141, 0.16)",
+    backgroundColor: themed("rgba(226, 117, 141, 0.16)"),
   },
   greeting: {
     gap: spacing.xs,

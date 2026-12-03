@@ -16,6 +16,7 @@ import { useHer } from "@/lib/herData";
 import { HerTop } from "@/lib/herUi";
 import { useT } from "@/lib/i18n";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 export default function HerToday() {
   const h = useHer();
@@ -39,7 +40,7 @@ export default function HerToday() {
           accessibilityRole="button"
           accessibilityLabel={t("chat.askSakhi", "Ask Sakhi")}
         >
-          <Panel style={{ flexDirection: "row", alignItems: "center", gap: 14, borderColor: "rgba(251,207,232,0.9)" }}>
+          <Panel style={{ flexDirection: "row", alignItems: "center", gap: 14, borderColor: themed("rgba(251,207,232,0.9)") }}>
             <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: palette.pink100, alignItems: "center", justifyContent: "center" }}>
               <Sparkle size={26} color={palette.pink500} weight="duotone" />
             </View>

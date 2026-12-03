@@ -11,18 +11,19 @@ import { dayNum, dayToIso, type PhaseInfo } from "@/lib/shared/cyclePhase";
 import { planFertility, type DayKind } from "@/lib/shared/fertility";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 
 type Kind = Exclude<DayKind, null>;
 const STYLE: Record<Kind, { cell: ViewStyle; text: string }> = {
-  period: { cell: { backgroundColor: TW.rose[400] }, text: "#fff" },
+  period: { cell: { backgroundColor: TW.rose[400] }, text: themed("#fff") },
   "predicted-period": { cell: { borderWidth: 1, borderStyle: "dashed", borderColor: TW.rose[300], backgroundColor: TW.rose[50] }, text: TW.rose[700] },
-  peak: { cell: { backgroundColor: TW.emerald[500] }, text: "#fff" },
+  peak: { cell: { backgroundColor: TW.emerald[500] }, text: themed("#fff") },
   fertile: { cell: { backgroundColor: TW.emerald[100] }, text: TW.emerald[800] },
   "predicted-peak": { cell: { borderWidth: 1, borderStyle: "dashed", borderColor: TW.emerald[500], backgroundColor: TW.emerald[100] }, text: TW.emerald[800] },
   "predicted-fertile": { cell: { borderWidth: 1, borderStyle: "dashed", borderColor: TW.emerald[300], backgroundColor: TW.emerald[50] }, text: TW.emerald[700] },
-  "past-fertile": { cell: { backgroundColor: TW.emerald[50] }, text: "rgba(4,120,87,0.7)" },
+  "past-fertile": { cell: { backgroundColor: TW.emerald[50] }, text: themed("rgba(4,120,87,0.7)") },
 };
 
 const WEEKDAYS_MAP: Record<string, string[]> = {
@@ -168,7 +169,7 @@ function Legend({ swatch, label }: { swatch: ViewStyle; label: string }) {
 }
 
 const s = StyleSheet.create({
-  soft: { fontSize: 12, lineHeight: 17, color: "rgba(42,21,47,0.68)" },
+  soft: { fontSize: 12, lineHeight: 17, color: themed("rgba(42,21,47,0.68)") },
   monthRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   navBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   week: { flexDirection: "row" },

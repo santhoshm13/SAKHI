@@ -10,6 +10,7 @@ import {
 
 import { AppText } from "@/components/AppText";
 import { palette, radii, spacing } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "onStage";
 
@@ -36,13 +37,13 @@ export function PrimaryButton({
     variant === "primary"
       ? palette.plum900
       : variant === "secondary"
-        ? "#FFFFFF"
+        ? themed("#FFFFFF")
         : variant === "onStage"
           ? palette.cream
           : "transparent";
   const borderColor =
     variant === "secondary"
-      ? "rgba(42, 21, 47, 0.12)"
+      ? themed("rgba(42, 21, 47, 0.12)")
       : variant === "primary"
         ? palette.plum900
         : "transparent";

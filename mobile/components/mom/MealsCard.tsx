@@ -12,6 +12,7 @@ import { EMPTY_MEALS, FOODS, FOOD_BY_ID, GROUP_LABEL, NUTRIENT_LABEL, TARGETS, W
 import { TW } from "@/lib/tw";
 import { dayKey, useUserDoc } from "@/lib/useUserDoc";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
 const ORDER: Nutrient[] = ["protein", "iron", "calcium", "folate", "kcal"];
 const ALL_GROUPS = Object.keys(GROUP_LABEL) as FoodGroup[];
@@ -27,7 +28,7 @@ const QUICK = ["roti", "rice", "dal", "greens", "sabzi", "milk", "curd", "egg", 
 
 function Round({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.9} style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.9)", borderWidth: 1, borderColor: ink[10] }}>
+    <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.9} style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: themed("rgba(255,255,255,0.9)"), borderWidth: 1, borderColor: ink[10] }}>
       {children}
     </PressableScale>
   );
@@ -69,7 +70,7 @@ export default function MealsCard({ stage }: { stage: Stage }) {
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }} accessibilityLabel={tr("pregnancy.addServing")}>
         {quick.map((f) => (
-          <PressableScale key={f.id} onPress={() => change(f.id, 1)} scaleTo={0.95} accessibilityLabel={`Add ${f.name}, ${f.serving}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "rgba(42,21,47,0.12)", backgroundColor: "#fff" }}>
+          <PressableScale key={f.id} onPress={() => change(f.id, 1)} scaleTo={0.95} accessibilityLabel={`Add ${f.name}, ${f.serving}`} style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: themed("rgba(42,21,47,0.12)"), backgroundColor: themed("#fff") }}>
             <Plus size={13} color={ink[50]} />
             <AppText style={{ fontSize: 14, color: palette.plum900 }}>{f.name}</AppText>
           </PressableScale>
@@ -80,7 +81,7 @@ export default function MealsCard({ stage }: { stage: Stage }) {
       </View>
 
       {day?.items.length ? (
-        <View style={{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: "rgba(255,255,255,0.8)" }}>
+        <View style={{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderColor: ink[7], backgroundColor: themed("rgba(255,255,255,0.8)") }}>
           {day.items.map((it, i) => {
             const f = FOOD_BY_ID[it.id];
             if (!f) return null;
@@ -98,12 +99,12 @@ export default function MealsCard({ stage }: { stage: Stage }) {
           })}
         </View>
       ) : (
-        <View style={{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(42,21,47,0.15)", padding: 14 }}>
+        <View style={{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: themed("rgba(42,21,47,0.15)"), padding: 14 }}>
           <AppText style={{ fontSize: 14, color: ink[60] }}>{tr("pregnancy.nothingLoggedToday")}</AppText>
         </View>
       )}
 
-      <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, backgroundColor: "rgba(245,240,255,0.7)", paddingHorizontal: 14, paddingVertical: 6 }}>
+      <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 16, backgroundColor: themed("rgba(245,240,255,0.7)"), paddingHorizontal: 14, paddingVertical: 6 }}>
         <Drop size={16} color={TW.sky[500]} weight="fill" />
         <AppText style={{ flex: 1, fontSize: 14, color: palette.plum900 }}>
           Water <AppText style={{ fontSize: 14, color: ink[60] }}>· aim {waterGoal} glasses</AppText>
@@ -149,7 +150,7 @@ export default function MealsCard({ stage }: { stage: Stage }) {
 
       {tip && day?.items.length ? (
         <View style={{ marginTop: 14, borderRadius: 16, backgroundColor: TW.amber[50], padding: 14 }}>
-          <AppText style={{ fontSize: 14, lineHeight: 20, color: "#78350F" }}>
+          <AppText style={{ fontSize: 14, lineHeight: 20, color: themed("#78350F") }}>
             Low on {NUTRIENT_LABEL[tip.nutrient].name.toLowerCase()} today. Try {tip.foods.map((f) => f.name.toLowerCase()).join(", ")}.
           </AppText>
         </View>

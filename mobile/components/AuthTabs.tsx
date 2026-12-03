@@ -4,6 +4,7 @@ import { AppText } from "@/components/AppText";
 import { useT } from "@/lib/i18n";
 import { palette, radii } from "@/theme";
 import type { AuthMode } from "@/types/auth-ui";
+import { themed } from "@/theme/scheme";
 
 export interface AuthTabsProps {
   value: AuthMode;
@@ -39,7 +40,7 @@ export function AuthTabs({ value, onChange }: AuthTabsProps) {
               variant="label"
               style={[
                 styles.tabText,
-                { color: selected ? palette.plum900 : "rgba(42, 21, 47, 0.65)" },
+                { color: selected ? palette.plum900 : themed("rgba(42, 21, 47, 0.65)") },
               ]}
             >
               {item.label}
@@ -56,9 +57,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     padding: 4,
     flexDirection: "row",
-    backgroundColor: "rgba(246, 236, 233, 0.85)",
+    backgroundColor: themed("rgba(246, 236, 233, 0.85)"),
     borderWidth: 1,
-    borderColor: "rgba(42, 21, 47, 0.08)",
+    borderColor: themed("rgba(42, 21, 47, 0.08)"),
   },
   tab: {
     flex: 1,
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabSelected: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: themed("#FFFFFF"),
     shadowColor: "rgba(42, 21, 47, 0.14)",
     shadowOffset: { width: 0, height: 1.5 },
     shadowOpacity: 0.12,

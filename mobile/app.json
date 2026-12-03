@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/app-icon.png",
     "scheme": "sakhi",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.sakhi.health",
@@ -40,7 +40,7 @@
           "image": "./assets/images/splash-logo.png",
           "imageWidth": 180,
           "dark": {
-            "backgroundColor": "#1D0F22",
+            "backgroundColor": "#231526",
             "image": "./assets/images/splash-logo.png"
           }
         }

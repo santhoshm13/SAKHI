@@ -17,7 +17,7 @@ Notifications.setNotificationHandler({
 let registeredToken: string | null = null;
 
 /**
- * Ask for notification permission and register this phone's Expo push token
+ * Register this phone's Expo push token
  * with the backend (POST /api/push-token). Safe to call on every sign-in; it
  * quietly does nothing on simulators, Expo Go without a project id, or when the
  * user says no.
@@ -33,12 +33,9 @@ export async function registerForPush(): Promise<void> {
       });
     }
 
-    const current = await Notifications.getPermissionsAsync();
-    let granted = current.granted;
-    if (!granted && current.canAskAgain) {
-      granted = (await Notifications.requestPermissionsAsync()).granted;
-    }
-    if (!granted) return;
+    // No prompt here: permission is asked in context, when she turns on a reminder.
+    // Signing in only registers a phone that has already said yes.
+    if (!(await Notifications.getPermissionsAsync()).granted) return;
 
     const projectId =
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;

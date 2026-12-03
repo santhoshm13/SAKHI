@@ -12,6 +12,7 @@ import { ink } from "@/components/web/Panel";
 import { useT } from "@/lib/i18n";
 import { TW } from "@/lib/tw";
 import { fonts, palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 const day = (d: any) => new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -44,7 +45,7 @@ export function PregnancyWeekProgress({ weeks }: { weeks: number }) {
           {Math.round(pct)}% {t("notifications.completed")}
         </AppText>
       </View>
-      <View style={{ height: 16, borderRadius: 8, backgroundColor: TW.pink[50], borderWidth: 1, borderColor: "rgba(251,207,232,0.7)", overflow: "hidden" }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 40, now: weeks }}>
+      <View style={{ height: 16, borderRadius: 8, backgroundColor: TW.pink[50], borderWidth: 1, borderColor: themed("rgba(251,207,232,0.7)"), overflow: "hidden" }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 40, now: weeks }}>
         <Animated.View style={[{ height: "100%", borderRadius: 8, backgroundColor: palette.pink500 }, fill]} />
       </View>
     </View>
@@ -81,8 +82,8 @@ export function BabyGrowthTimeline({ weeks }: { weeks: number }) {
               alignItems: "center",
               justifyContent: "center",
               borderWidth: 2,
-              borderColor: current ? TW.pink[400] : past ? "rgba(251,207,232,0.6)" : ink[5],
-              backgroundColor: current ? TW.pink[50] : past ? "rgba(255,255,255,0.7)" : ink[5],
+              borderColor: current ? TW.pink[400] : past ? themed("rgba(251,207,232,0.6)") : ink[5],
+              backgroundColor: current ? TW.pink[50] : past ? themed("rgba(255,255,255,0.7)") : ink[5],
               opacity: past || current ? 1 : 0.45,
             }}
           >
@@ -109,15 +110,15 @@ export function BloodPressureChart({ data }: { data: any[] }) {
       <LineChart
         labels={rows.map((r) => day(r.log_date))}
         series={[
-          { key: "sys", color: "#EF4444", points: rows.map((r) => Number(r.blood_pressure_systolic)) },
-          { key: "dia", color: "#3B82F6", points: rows.map((r) => Number(r.blood_pressure_diastolic)) },
+          { key: "sys", color: themed("#EF4444"), points: rows.map((r) => Number(r.blood_pressure_systolic)) },
+          { key: "dia", color: themed("#3B82F6"), points: rows.map((r) => Number(r.blood_pressure_diastolic)) },
         ]}
         yMin={50}
         yMax={160}
-        refLines={[{ y: 140, color: "#EF4444", label: "High (140)" }]}
+        refLines={[{ y: 140, color: themed("#EF4444"), label: "High (140)" }]}
         height={220}
       />
-      <Legend items={[{ color: "#EF4444", label: "Systolic" }, { color: "#3B82F6", label: "Diastolic" }, { color: "#EF4444", label: "High threshold", dashed: true }]} />
+      <Legend items={[{ color: themed("#EF4444"), label: "Systolic" }, { color: themed("#3B82F6"), label: "Diastolic" }, { color: themed("#EF4444"), label: "High threshold", dashed: true }]} />
     </View>
   );
 }
@@ -130,14 +131,14 @@ export function BloodSugarChart({ data }: { data: any[] }) {
     <View>
       <LineChart
         labels={rows.map((r) => day(r.log_date))}
-        series={[{ key: "sugar", color: "#F59E0B", points: rows.map((r) => Number(r.blood_sugar)), fill: true }]}
+        series={[{ key: "sugar", color: themed("#F59E0B"), points: rows.map((r) => Number(r.blood_sugar)), fill: true }]}
         yMin={60}
         yMax={150}
         unit=""
-        refLines={[{ y: 95, color: "#10B981", label: "Fasting target (95)" }]}
+        refLines={[{ y: 95, color: themed("#10B981"), label: "Fasting target (95)" }]}
         height={220}
       />
-      <Legend items={[{ color: "#F59E0B", label: "Blood sugar (mg/dL)" }, { color: "#10B981", label: "Fasting target", dashed: true }]} />
+      <Legend items={[{ color: themed("#F59E0B"), label: "Blood sugar (mg/dL)" }, { color: themed("#10B981"), label: "Fasting target", dashed: true }]} />
     </View>
   );
 }
@@ -163,16 +164,16 @@ export function BabyMovementChart({ data }: { data: any[] }) {
   const slot = w / rows.length;
   const bw = Math.min(30, slot * 0.6);
   const parts: { key: "morning" | "afternoon" | "night"; color: string }[] = [
-    { key: "morning", color: "#FDE047" },
-    { key: "afternoon", color: "#FB923C" },
-    { key: "night", color: "#6366F1" },
+    { key: "morning", color: themed("#FDE047") },
+    { key: "afternoon", color: themed("#FB923C") },
+    { key: "night", color: themed("#6366F1") },
   ];
   return (
     <View>
       <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)} style={{ height }}>
         {w > 0 ? (
           <Svg width={w} height={height}>
-            <Line x1={0} x2={w} y1={top + ih} y2={top + ih} stroke="rgba(244,114,182,0.15)" />
+            <Line x1={0} x2={w} y1={top + ih} y2={top + ih} stroke={themed("rgba(244,114,182,0.15)")} />
             {rows.map((r, i) => {
               const cx = slot * i + slot / 2;
               let y = top + ih;
@@ -196,7 +197,7 @@ export function BabyMovementChart({ data }: { data: any[] }) {
           </Svg>
         ) : null}
       </View>
-      <Legend items={[{ color: "#FDE047", label: "Morning" }, { color: "#FB923C", label: "Afternoon / Kicks" }, { color: "#6366F1", label: "Night" }]} />
+      <Legend items={[{ color: themed("#FDE047"), label: "Morning" }, { color: themed("#FB923C"), label: "Afternoon / Kicks" }, { color: themed("#6366F1"), label: "Night" }]} />
     </View>
   );
 }
@@ -223,12 +224,12 @@ export function AppointmentTimeline({ appointments, onToggle }: { appointments: 
             padding: 14,
             borderRadius: 18,
             borderWidth: 1,
-            borderColor: apt.completed ? "rgba(167,243,208,0.6)" : "rgba(252,231,243,0.9)",
-            backgroundColor: apt.completed ? "rgba(236,253,245,0.5)" : "rgba(255,255,255,0.8)",
+            borderColor: apt.completed ? themed("rgba(167,243,208,0.6)") : themed("rgba(252,231,243,0.9)"),
+            backgroundColor: apt.completed ? themed("rgba(236,253,245,0.5)") : themed("rgba(255,255,255,0.8)"),
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
-            <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: apt.completed ? TW.emerald[500] : "#fff", borderWidth: apt.completed ? 0 : 2, borderColor: TW.pink[300] }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: apt.completed ? TW.emerald[500] : themed("#fff"), borderWidth: apt.completed ? 0 : 2, borderColor: TW.pink[300] }}>
               {apt.completed ? <Check size={14} color="#fff" weight="bold" /> : null}
             </View>
             <View style={{ flex: 1 }}>
@@ -253,7 +254,7 @@ export function MoodTrackerChart({ data }: { data: any[] }) {
   if (!rows.length) return <Empty icon="🌸" />;
   return (
     <View>
-      <LineChart labels={rows.map((r) => day(r.log_date))} series={[{ key: "mood", color: "#818CF8", points: rows.map((r) => MOOD_SCORE[r.mood] ?? 3) }]} yMin={0} yMax={4} height={200} />
+      <LineChart labels={rows.map((r) => day(r.log_date))} series={[{ key: "mood", color: themed("#818CF8"), points: rows.map((r) => MOOD_SCORE[r.mood] ?? 3) }]} yMin={0} yMax={4} height={200} />
       <AppText style={{ marginTop: 6, fontSize: 11, color: ink[60] }}>4 Happy · 3 Calm · 2 Fatigued · 1 Anxious / Nauseous · 0 Irritable</AppText>
     </View>
   );
@@ -266,11 +267,11 @@ export function PregnancySleepGraph({ data }: { data: any[] }) {
   return (
     <LineChart
       labels={rows.map((r) => day(r.log_date))}
-      series={[{ key: "sleep", color: "#8B5CF6", points: rows.map((r) => Number(r.sleep_hours) || 0), fill: true }]}
+      series={[{ key: "sleep", color: themed("#8B5CF6"), points: rows.map((r) => Number(r.sleep_hours) || 0), fill: true }]}
       yMin={0}
       yMax={12}
       unit="h"
-      refLines={[{ y: 8, color: "#10B981" }]}
+      refLines={[{ y: 8, color: themed("#10B981") }]}
       height={200}
     />
   );

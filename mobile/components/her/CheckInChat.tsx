@@ -6,7 +6,9 @@
 import { CheckCircle, Minus, Plus, Sparkle } from "phosphor-react-native";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+
+import { popIn, riseIn } from "@/theme/motion";
 
 import { AppText } from "@/components/AppText";
 import { PressableScale } from "@/components/ui";
@@ -16,6 +18,7 @@ import type { Phase, PhaseInfo } from "@/lib/shared/cyclePhase";
 import { successHaptic } from "@/lib/haptics";
 import { TW } from "@/lib/tw";
 import { palette } from "@/theme";
+import { themed } from "@/theme/scheme";
 
  
 type Step = "flow" | "pain" | "mood" | "sleep" | "symptoms";
@@ -114,7 +117,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
   const flowMsg = flow ? (NO_BLEED.has(flow) ? (flow === "Stopped" ? t("checkin.flowStoppedMsg") : t("checkin.flowNoBleedMsg")) : `${t("checkin.flowPrefix")} ${flowLabel(flow)}`) : "";
 
   return (
-    <Panel style={{ borderColor: "rgba(251,207,232,0.8)" }}>
+    <Panel style={{ borderColor: themed("rgba(251,207,232,0.8)") }}>
       <PanelTitle title={t("checkin.title", "How are you today?")} icon={Sparkle} iconColor={palette.pink500} />
       <View style={{ marginTop: 14, gap: 4 }}>
         <Bot>{`${t("checkin.greeting", { name })} ${flowQ.text}`}</Bot>
@@ -127,7 +130,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         ) : flow ? <Me>{flowMsg}</Me> : null}
 
         {stepIdx >= 1 ? (
-          <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+          <Animated.View entering={riseIn()} style={{ gap: 4 }}>
             <Bot hint={!bleeding ? painHint : null}>{bleeding ? t("checkin.painBleedingQ") : t("checkin.painNonBleedingQ")}</Bot>
             {step === "pain" && !done ? (
               bleeding ? (
@@ -138,8 +141,8 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
                       const sel = pain === n;
                       return (
                         <PressableScale key={n} onPress={() => setPain(n)} scaleTo={0.9} accessibilityLabel={`${n} out of 10`} accessibilityState={{ selected: sel }}
-                          style={{ flex: 1, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: sel ? palette.pink500 : on ? palette.pink200 : "rgba(255,255,255,0.7)", borderWidth: 1, borderColor: sel ? palette.pink500 : ink[10] }}>
-                          <AppText style={{ fontSize: 12, fontWeight: "600", color: sel ? "#fff" : palette.plum900 }}>{n}</AppText>
+                          style={{ flex: 1, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: sel ? palette.pink500 : on ? palette.pink200 : themed("rgba(255,255,255,0.7)"), borderWidth: 1, borderColor: sel ? palette.pink500 : ink[10] }}>
+                          <AppText style={{ fontSize: 12, fontWeight: "600", color: sel ? themed("#fff") : palette.plum900 }}>{n}</AppText>
                         </PressableScale>
                       );
                     })}
@@ -162,7 +165,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         ) : null}
 
         {stepIdx >= 2 ? (
-          <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+          <Animated.View entering={riseIn()} style={{ gap: 4 }}>
             <Bot>{t("checkin.moodQ")}</Bot>
             {step === "mood" && !done ? (
               <Chips>
@@ -175,11 +178,11 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         ) : null}
 
         {stepIdx >= 3 ? (
-          <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 4 }}>
+          <Animated.View entering={riseIn()} style={{ gap: 4 }}>
             <Bot>{t("checkin.sleepQ")}</Bot>
             {step === "sleep" && !done ? (
               <View style={{ gap: 10 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 6, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.7)", borderWidth: 1, borderColor: ink[10] }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 6, borderRadius: 14, backgroundColor: themed("rgba(255,255,255,0.7)"), borderWidth: 1, borderColor: ink[10] }}>
                   <RoundStep label="Less sleep" onPress={() => setSleep((h) => Math.max(3, h - 0.5))}><Minus size={16} color={palette.plum900} weight="bold" /></RoundStep>
                   <AppText style={{ fontSize: 18, fontWeight: "600", color: palette.plum900 }} accessibilityLiveRegion="polite">{t("checkin.sleepHrs", { hours: sleep })}</AppText>
                   <RoundStep label="More sleep" onPress={() => setSleep((h) => Math.min(12, h + 0.5))}><Plus size={16} color={palette.plum900} weight="bold" /></RoundStep>
@@ -191,7 +194,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         ) : null}
 
         {stepIdx >= 4 && !done ? (
-          <Animated.View entering={FadeInDown.duration(260)} style={{ gap: 6 }}>
+          <Animated.View entering={riseIn()} style={{ gap: 6 }}>
             <Bot>{t("checkin.symptomsQ")}</Bot>
             <Chips>
               {[...symptomList, "None"].map((s) => (
@@ -211,7 +214,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         ) : null}
 
         {done ? (
-          <Animated.View entering={ZoomIn.duration(240)} style={{ flexDirection: "row", gap: 8, alignItems: "center", alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: TW.emerald[50], borderWidth: 1, borderColor: TW.emerald[200] }}>
+          <Animated.View entering={popIn()} style={{ flexDirection: "row", gap: 8, alignItems: "center", alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: TW.emerald[50], borderWidth: 1, borderColor: TW.emerald[200] }}>
             <Sparkle size={16} color={TW.emerald[500]} weight="fill" />
             <AppText style={{ flexShrink: 1, fontSize: 14, color: TW.emerald[900] }}>{bleeding && !info.bleedingDay ? t("checkin.loggedNewCycle") : t("checkin.loggedThanks")}</AppText>
           </Animated.View>
@@ -223,7 +226,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
 
 function Bot({ children, hint }: { children: string; hint?: string | null }) {
   return (
-    <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: "rgba(255,255,255,0.85)", borderWidth: 1, borderColor: ink[7], marginBottom: 4 }}>
+    <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: themed("rgba(255,255,255,0.85)"), borderWidth: 1, borderColor: ink[7], marginBottom: 4 }}>
       <AppText style={{ fontSize: 14, lineHeight: 20, color: palette.plum900 }}>{children}</AppText>
       {hint ? <AppText style={{ marginTop: 4, fontSize: 12, color: ink[55] }}>{hint}</AppText> : null}
     </View>
@@ -240,11 +243,11 @@ function Chips({ children }: { children: React.ReactNode }) {
   return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end", marginBottom: 6 }}>{children}</View>;
 }
 function ChipBtn({ label, on, onPress, pink }: { label: string; on: boolean; onPress: () => void; pink?: boolean }) {
-  const bg = on ? (pink ? palette.pink500 : palette.plum900) : "rgba(255,255,255,0.75)";
+  const bg = on ? (pink ? palette.pink500 : palette.plum900) : themed("rgba(255,255,255,0.75)");
   return (
     <PressableScale onPress={onPress} scaleTo={0.95} accessibilityRole="button" accessibilityState={{ selected: on }}
       style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: bg, borderWidth: 1, borderColor: on ? bg : ink[10] }}>
-      <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? "#fff" : palette.plum900 }}>{label}</AppText>
+      <AppText style={{ fontSize: 13, fontWeight: "500", color: on ? themed("#fff") : palette.plum900 }}>{label}</AppText>
     </PressableScale>
   );
 }
@@ -257,7 +260,7 @@ function NextBtn({ label, onPress }: { label: string; onPress: () => void }) {
 }
 function RoundStep({ children, label, onPress }: { children: React.ReactNode; label: string; onPress: () => void }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.9} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: ink[10] }}>
+    <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.9} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: themed("#fff"), borderWidth: 1, borderColor: ink[10] }}>
       {children}
     </PressableScale>
   );
