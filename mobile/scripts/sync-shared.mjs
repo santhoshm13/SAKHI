@@ -1,7 +1,7 @@
 // Copies the web app's pure-TypeScript logic into mobile/lib/shared so both
 // apps compute cycles, fertility, tips, tablets, risk scores etc. identically.
 // Edit the originals in frontend/lib, then run: npm run sync-shared
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +21,15 @@ const ASSETS = ["ml/risk_models.json"];
 const header = (f) => `// GENERATED from frontend/lib/${f} by scripts/sync-shared.mjs. Do not edit here.\n`;
 const IMPORT_RE = /from (['"])@\/lib\/([A-Za-z/]+)\1/g;
 
+// Keep the line endings the existing copy already has (Windows checkouts are CRLF),
+// so a sync with no real change leaves git status clean.
+const write = (out, text) => {
+  mkdirSync(dirname(out), { recursive: true });
+  const crlf = existsSync(out) && readFileSync(out, "utf8").includes("\r\n");
+  const lf = text.replace(/\r\n/g, "\n");
+  writeFileSync(out, crlf ? lf.replace(/\n/g, "\r\n") : lf);
+};
+
 mkdirSync(dest, { recursive: true });
 
 for (const name of FILES) {
@@ -30,15 +39,11 @@ for (const name of FILES) {
   const depth = name.split("/").length - 1;
   const up = depth === 0 ? "./" : "../".repeat(depth);
   code = code.replace(IMPORT_RE, (_m, q, p) => `from ${q}${up}${p}${q}`);
-  const out = join(dest, file);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, header(file) + code);
+  write(join(dest, file), header(file) + code);
 }
 
 for (const a of ASSETS) {
-  const out = join(dest, a);
-  mkdirSync(dirname(out), { recursive: true });
-  copyFileSync(join(src, a), out);
+  write(join(dest, a), readFileSync(join(src, a), "utf8"));
 }
 
 // Translations (8 languages) used for labels and copy
@@ -46,8 +51,6 @@ const tSrc = join(src, "translations");
 const tDest = join(dest, "translations");
 const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 for (const f of walk(tSrc)) {
-  const out = join(tDest, relative(tSrc, f));
-  mkdirSync(dirname(out), { recursive: true });
-  copyFileSync(f, out);
+  write(join(tDest, relative(tSrc, f)), readFileSync(f, "utf8"));
 }
 console.log(`Synced ${FILES.length} logic files, ${ASSETS.length} assets and translations into lib/shared`);
