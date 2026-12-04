@@ -78,6 +78,16 @@ export function Footer() {
             {t("landing.disclaimer")}
           </p>
         </div>
+
+        <address className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs not-italic text-ink-soft">
+          <span className="font-semibold text-plum-900">Team Sakhi</span>
+          <a href="mailto:balajisabk32@gmail.com" className="hover:text-plum-900 hover:underline">
+            balajisabk32@gmail.com
+          </a>
+          <a href="tel:+919488710032" className="hover:text-plum-900 hover:underline">
+            +91 94887 10032
+          </a>
+        </address>
       </div>
     </footer>
   );
