@@ -84,7 +84,15 @@ export function Footer() {
           <a href="mailto:balajisabk32@gmail.com" className="hover:text-plum-900 hover:underline">
             balajisabk32@gmail.com
           </a>
-          <a href="tel:+919488710032" className="hover:text-plum-900 hover:underline">
+          <a
+            href="https://wa.me/919488710032"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              if (!window.confirm("Open WhatsApp to message Team Sakhi?")) e.preventDefault();
+            }}
+            className="hover:text-plum-900 hover:underline"
+          >
             +91 94887 10032
           </a>
         </address>
