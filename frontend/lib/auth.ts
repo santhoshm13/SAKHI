@@ -56,8 +56,11 @@ export const authOptions: NextAuthOptions = {
         // (runs the migration once per server process, not on every sign-in)
         await getPool();
 
-        // Check if user exists in the database
-        const { rows } = await query("SELECT * FROM users WHERE LOWER(email) = LOWER($1)", [user.email]);
+        // Check if user exists in the database (exclude password_hash)
+        const { rows } = await query(
+          "SELECT id, email, name, full_name, image, auth_provider FROM users WHERE LOWER(email) = LOWER($1)",
+          [user.email]
+        );
         
         if (rows.length === 0) {
           // Create new user in PostgreSQL
@@ -117,5 +120,6 @@ export const authOptions: NextAuthOptions = {
   // Never fall back to a known secret in production: anyone could forge session
   // tokens with it. Without NEXTAUTH_SECRET, NextAuth refuses to run in production.
   secret:
-    process.env.NEXTAUTH_SECRET || "sakhi_secret_nextauth_998811",
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV === "production" ? undefined : "sakhi_secret_nextauth_998811"),
 };

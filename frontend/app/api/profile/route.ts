@@ -22,7 +22,7 @@ export async function GET() {
     return NextResponse.json(rows[0]);
   } catch (err: any) {
     console.error("Error fetching profile:", err.message);
-    return NextResponse.json({ error: "Database error", details: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
@@ -36,6 +36,15 @@ export async function POST(req: Request) {
   try {
     const { age, bmi, fullName, name, phoneNumber } = await req.json();
 
+    const parsedAge = age !== undefined && age !== null && age !== "" ? Number(age) : null;
+    if (parsedAge !== null && (!Number.isFinite(parsedAge) || parsedAge < 5 || parsedAge > 120)) {
+      return NextResponse.json({ error: "Invalid age value" }, { status: 400 });
+    }
+    const parsedBmi = bmi !== undefined && bmi !== null && bmi !== "" ? Number(bmi) : null;
+    if (parsedBmi !== null && (!Number.isFinite(parsedBmi) || parsedBmi < 10 || parsedBmi > 80)) {
+      return NextResponse.json({ error: "Invalid BMI value" }, { status: 400 });
+    }
+
     // Update user profile in PostgreSQL
     const { rows } = await query(
       `UPDATE users 
@@ -48,11 +57,11 @@ export async function POST(req: Request) {
        WHERE LOWER(email) = LOWER($6) 
        RETURNING id, uuid, email, name, full_name, phone_number, image, age, bmi, updated_at`,
       [
-        age !== undefined ? Number(age) : null,
-        bmi !== undefined ? Number(bmi) : null,
-        name || fullName || null,
-        fullName || name || null,
-        phoneNumber || null,
+        parsedAge,
+        parsedBmi,
+        typeof (name || fullName) === "string" ? String(name || fullName).trim().slice(0, 100) || null : null,
+        typeof (fullName || name) === "string" ? String(fullName || name).trim().slice(0, 100) || null : null,
+        typeof phoneNumber === "string" ? phoneNumber.trim().slice(0, 50) || null : null,
         session.user.email,
       ]
     );
@@ -64,6 +73,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, user: rows[0] });
   } catch (err: any) {
     console.error("Error updating profile:", err.message);
-    return NextResponse.json({ error: "Database error", details: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }

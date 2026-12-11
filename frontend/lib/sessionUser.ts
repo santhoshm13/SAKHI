@@ -11,12 +11,21 @@ export interface SessionUser {
 /** Lifetime of tokens issued to the native app. */
 export const NATIVE_TOKEN_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-const secret = () => authOptions.secret as string;
+const secret = () => {
+  const envSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || '';
+  if (process.env.NODE_ENV === 'production') {
+    if (!envSecret) throw new Error('NEXTAUTH_SECRET is required in production');
+    return envSecret;
+  }
+  return envSecret || (authOptions.secret as string) || '';
+};
 
 /** Sign a NextAuth-compatible JWT for the native app (same secret as web sessions). */
 export async function issueNativeToken(user: { id: string; email: string; name: string | null; image?: string | null }) {
+  const s = secret();
+  if (!s) throw new Error('Signing secret unavailable');
   const token = await encode({
-    secret: secret(),
+    secret: s,
     maxAge: NATIVE_TOKEN_MAX_AGE,
     token: { id: user.id, email: user.email, name: user.name, picture: user.image ?? null, native: true },
   });
@@ -28,7 +37,9 @@ async function bearerUser(): Promise<SessionUser | null> {
   const m = /^Bearer\s+(.+)$/i.exec(auth);
   if (!m) return null;
   try {
-    const payload = await decode({ token: m[1], secret: secret() });
+    const s = secret();
+    if (!s) return null;
+    const payload = await decode({ token: m[1], secret: s });
     if (!payload?.email) return null;
     return { email: String(payload.email), name: payload.name ? String(payload.name) : null };
   } catch {

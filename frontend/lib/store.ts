@@ -68,6 +68,17 @@ export const ALL_KINDS: DocKind[] = [
 /** Kinds too large for a 4 KB cookie; without Postgres/file storage the browser keeps them. */
 // Never stored in (or read from) cookies; sense_accounts grants access, so a planted cookie must never count
 const NO_COOKIE: ReadonlySet<DocKind> = new Set(['chat_her', 'chat_mom', 'sense_accounts', 'asha_accounts', 'asha_actions', 'asha_link']);
+// System-scoped documents must never be accessed by normal user/guest owners
+const RESERVED_SYSTEM_KINDS: ReadonlySet<DocKind> = new Set(['sense_accounts', 'asha_accounts', 'asha_actions']);
+
+function assertAuthorizedDocAccess(who: Owner, kind: DocKind) {
+  if (RESERVED_SYSTEM_KINDS.has(kind) && !who.key.startsWith('system:')) {
+    throw new Error(`Forbidden document access for kind: ${kind}`);
+  }
+  if (!who.isGuest && !who.key.startsWith('system:') && !who.email) {
+    throw new Error('Authenticated owner is missing verified email identity');
+  }
+}
 
 const YEAR = 60 * 60 * 24 * 365;
 const GUEST_COOKIE = 'sakhi_guest_id';
@@ -227,6 +238,18 @@ async function ensureTable() {
         ALTER TABLE user_documents ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
         CREATE INDEX IF NOT EXISTS idx_user_documents_user_id ON user_documents(user_id);
         CREATE INDEX IF NOT EXISTS idx_user_documents_owner_key ON user_documents(owner_key);
+        ALTER TABLE user_documents ENABLE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+            REVOKE ALL ON TABLE user_documents FROM PUBLIC, anon;
+          ELSE
+            REVOKE ALL ON TABLE user_documents FROM PUBLIC;
+          END IF;
+          IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+            REVOKE ALL ON TABLE user_documents FROM authenticated;
+          END IF;
+        END $$;
       `)
       .then(() => undefined)
       .catch((err) => {
@@ -300,6 +323,7 @@ async function queryWithRetry(pool: any, text: string, params: any[]) {
 
 export async function readDoc<T>(kind: DocKind, fallback: T, owner?: Owner): Promise<T> {
   const who = owner || (await getOwner());
+  assertAuthorizedDocAccess(who, kind);
   const store = await cookies();
   const legacy = NO_COOKIE.has(kind) ? undefined : store.get(cookieName(kind, who))?.value;
 
@@ -452,6 +476,7 @@ async function syncRelationalTables(userId: number, kind: DocKind, value: any, p
 
 export async function writeDoc<T>(kind: DocKind, value: T, owner?: Owner): Promise<void> {
   const who = owner || (await getOwner());
+  assertAuthorizedDocAccess(who, kind);
   // Never overwrite data we couldn't read: the value was built from an empty fallback
   const failedAt = failedReads.get(readKey(who, kind));
   if (failedAt && Date.now() - failedAt < FAILED_READ_MS) {
@@ -581,6 +606,9 @@ export async function claimGuestDocuments(guestOwner: Owner, userOwner: Owner): 
 /** Delete every document (and legacy cookie) for this owner. */
 export async function deleteAllDocs(owner?: Owner) {
   const who = owner || (await getOwner());
+  if (!who.key.startsWith('user:') && !who.key.startsWith('guest:')) {
+    throw new Error('Refusing bulk deletion for non-user owner');
+  }
   const store = await cookies();
   for (const kind of ALL_KINDS) store.delete(cookieName(kind, who));
   try {

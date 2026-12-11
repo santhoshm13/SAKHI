@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const userRes = await query("SELECT id FROM users WHERE email = $1", [session.user.email]);
+    const userRes = await query("SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1", [session.user.email]);
     if (userRes.rows.length === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
@@ -97,6 +97,6 @@ export async function POST(req: Request) {
     });
   } catch (err: any) {
     console.error("Error executing triage route:", err.message);
-    return NextResponse.json({ error: "Database error", details: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }

@@ -40,7 +40,8 @@ async function wipeAllData() {
   if (pool && session?.user?.email) {
     const client = await pool.connect();
     try {
-      const userRes = await client.query('SELECT id FROM users WHERE email = $1', [session.user.email]);
+      await client.query('BEGIN');
+      const userRes = await client.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1', [session.user.email]);
       if (userRes.rows.length > 0) {
         const userId = userRes.rows[0].id;
         await client.query('DELETE FROM daily_health_logs WHERE user_id = $1', [userId]);
@@ -50,8 +51,12 @@ async function wipeAllData() {
         await client.query('DELETE FROM wellness_logs WHERE user_id = $1', [userId]);
         await client.query('DELETE FROM appointments WHERE user_id = $1', [userId]);
         await client.query('DELETE FROM medications WHERE user_id = $1', [userId]);
+        await client.query('DELETE FROM push_tokens WHERE user_id = $1', [userId]);
+        await client.query('DELETE FROM password_resets WHERE user_id = $1', [userId]);
       }
+      await client.query('COMMIT');
     } catch (e) {
+      try { await client.query('ROLLBACK'); } catch {}
       console.error('Failed to clean postgres database:', e);
     } finally {
       client.release();

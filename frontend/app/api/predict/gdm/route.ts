@@ -10,6 +10,6 @@ export async function POST(req: Request) {
   } catch (error: any) {
     const status = error?.status === 400 ? 400 : 500;
     console.error('gdm prediction error:', error?.message);
-    return NextResponse.json({ error: 'Prediction failed', details: error?.message }, { status });
+    return NextResponse.json({ error: status === 400 ? error?.message || 'Invalid input' : 'Prediction failed' }, { status });
   }
 }

@@ -88,10 +88,15 @@ export function isConnectionError(err: any): boolean {
   return CONNECTION_CODES.has(err?.code) || /timeout|terminated|not found|getaddrinfo|connect|tenant|password authentication/.test(msg);
 }
 
+export function sanitizeDbError(err: any): string {
+  const raw = err?.message || String(err || 'Database unavailable');
+  return raw.replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, '[redacted-db-url]');
+}
+
 export function markDbUnavailable(err: any) {
   downUntil = Date.now() + DOWN_MS;
   globalForPg.pgDownUntil = downUntil;
-  connectionError = err?.message || String(err);
+  connectionError = sanitizeDbError(err);
   globalForPg.pgConnError = connectionError;
 }
 
@@ -114,8 +119,9 @@ export async function getDbStatus() {
     client.release();
     return { connected: true, mode: 'PostgreSQL', error: null };
   } catch (err: any) {
-    console.error("PostgreSQL connection check failed:", err.message);
-    return { connected: false, mode: 'Mock/Demo (Fallback)', error: err.message };
+    const safeMsg = sanitizeDbError(err);
+    console.error("PostgreSQL connection check failed:", safeMsg);
+    return { connected: false, mode: 'Mock/Demo (Fallback)', error: safeMsg };
   }
 }
 
@@ -374,11 +380,43 @@ export async function initDatabase() {
       );
     `);
 
-    // Enable Row Level Security (RLS) for Supabase security compliance
+    // Enable Row Level Security (RLS) and revoke public/client API grants on all 11 SAKHI tables
     await client.query(`
-      ALTER TABLE IF EXISTS public.users ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE IF EXISTS public.user_health_profiles ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE IF EXISTS public.daily_health_logs ENABLE ROW LEVEL SECURITY;
+      DO $$
+      DECLARE
+        tbl TEXT;
+        sakhi_tables TEXT[] := ARRAY[
+          'users', 'user_documents', 'user_health_profiles', 'daily_health_logs',
+          'appointments', 'medications', 'cycle_logs', 'triage_logs',
+          'wellness_logs', 'password_resets', 'push_tokens'
+        ];
+      BEGIN
+        FOREACH tbl IN ARRAY sakhi_tables LOOP
+          IF to_regclass(format('public.%I', tbl)) IS NOT NULL THEN
+            EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+              EXECUTE format('REVOKE ALL ON TABLE public.%I FROM PUBLIC, anon', tbl);
+            ELSE
+              EXECUTE format('REVOKE ALL ON TABLE public.%I FROM PUBLIC', tbl);
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+              EXECUTE format('REVOKE ALL ON TABLE public.%I FROM authenticated', tbl);
+            END IF;
+            IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+              IF NOT EXISTS (
+                SELECT 1 FROM pg_policies
+                WHERE schemaname = 'public' AND tablename = tbl AND policyname = 'sakhi_deny_client_' || tbl
+              ) THEN
+                EXECUTE format(
+                  'CREATE POLICY %I ON public.%I AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false)',
+                  'sakhi_deny_client_' || tbl,
+                  tbl
+                );
+              END IF;
+            END IF;
+          END IF;
+        END LOOP;
+      END $$;
     `);
 
     await client.query('COMMIT');

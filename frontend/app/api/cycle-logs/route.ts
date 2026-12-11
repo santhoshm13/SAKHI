@@ -11,7 +11,7 @@ export async function GET() {
 
   try {
     // Get user id first
-    const userRes = await query("SELECT id FROM users WHERE email = $1", [session.user.email]);
+    const userRes = await query("SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1", [session.user.email]);
     if (userRes.rows.length === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
@@ -26,7 +26,7 @@ export async function GET() {
     return NextResponse.json(rows);
   } catch (err: any) {
     console.error("Error fetching cycle logs:", err.message);
-    return NextResponse.json({ error: "Database error", details: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }
 
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const userRes = await query("SELECT id FROM users WHERE email = $1", [session.user.email]);
+    const userRes = await query("SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1", [session.user.email]);
     if (userRes.rows.length === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
@@ -123,14 +123,14 @@ export async function POST(req: Request) {
       const diffTime = Math.abs(nextStart.getTime() - currentStart.getTime());
       const updatedNextCycleLength = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       await query(
-        "UPDATE cycle_logs SET cycle_length = $1 WHERE id = $2",
-        [updatedNextCycleLength, nextCycle.rows[0].id]
+        "UPDATE cycle_logs SET cycle_length = $1 WHERE id = $2 AND user_id = $3",
+        [updatedNextCycleLength, nextCycle.rows[0].id, userId]
       );
     }
 
     return NextResponse.json({ success: true, log: rows[0] });
   } catch (err: any) {
     console.error("Error creating cycle log:", err.message);
-    return NextResponse.json({ error: "Database error", details: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
 }

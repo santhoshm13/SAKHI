@@ -14,7 +14,10 @@ export async function GET() {
     let cycleLogs: any[] = [];
     let triageLogs: any[] = [];
     if (owner.email) {
-      const user = await query('SELECT id, email, name, age, bmi, created_at FROM users WHERE email = $1', [owner.email]);
+      const user = await query(
+        'SELECT id, email, name, full_name, age, bmi, created_at FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1',
+        [owner.email]
+      );
       account = user.rows[0] || { email: owner.email, name: owner.name };
       if (account?.id) {
         cycleLogs = (await query('SELECT * FROM cycle_logs WHERE user_id = $1 ORDER BY start_date DESC', [account.id])).rows;
