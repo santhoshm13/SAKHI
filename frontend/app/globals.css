@@ -94,6 +94,21 @@ body {
   overflow-x: clip;
 }
 
+/* Odia script typography & anti-clipping adjustments */
+html[lang="or"],
+html[lang="or"] body {
+  font-family: "Noto Sans Oriya", var(--font-sans);
+  line-height: 1.65;
+}
+
+html[lang="or"] button,
+html[lang="or"] a,
+html[lang="or"] nav,
+html[lang="or"] [role="button"] {
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   html {

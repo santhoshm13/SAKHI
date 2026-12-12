@@ -56,7 +56,7 @@ export function checkPattern(list: Contraction[], now = Date.now()): LabourCheck
 const getLocale = (lang: string) => {
   const map: Record<string, string> = {
     en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN",
-    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN"
+    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", or: "or-IN"
   };
   return map[lang] || "en-IN";
 };

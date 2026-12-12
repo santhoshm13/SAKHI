@@ -1,5 +1,5 @@
 /**
- * Strictly Supported 8 Indian Languages Matrix for SAKHI:
+ * Strictly Supported 9 Indian Languages Matrix for SAKHI:
  * 1. English
  * 2. Tamil (தமிழ்)
  * 3. Hindi (हिन्दी)
@@ -8,10 +8,11 @@
  * 6. Kannada (ಕನ್ನಡ)
  * 7. Bengali (বাংলা)
  * 8. Marathi (मराठी)
+ * 9. Odia (ଓଡ଼ିଆ)
  */
 
 export interface LanguageInfo {
-  code: string;              // ISO-639-1 ('en', 'ta', 'hi', 'te', 'ml', 'kn', 'bn', 'mr')
+  code: string;              // ISO-639-1 ('en', 'ta', 'hi', 'te', 'ml', 'kn', 'bn', 'mr', 'or')
   bcp47: string;             // Standard BCP-47 locale tag ('en-IN', 'ta-IN', etc.)
   name: string;              // English name
   nativeName: string;        // Native script name
@@ -102,10 +103,20 @@ export const INDIAN_LANGUAGES: LanguageInfo[] = [
     voiceTier: 'live',
     tierDescription: 'मराठी',
   },
+  {
+    code: 'or',
+    bcp47: 'or-IN',
+    name: 'Odia',
+    nativeName: 'ଓଡ଼ିଆ',
+    script: 'Oriya',
+    direction: 'ltr',
+    voiceTier: 'live',
+    tierDescription: 'ଓଡ଼ିଆ',
+  },
 ];
 
 export const LANGUAGE_CODES = INDIAN_LANGUAGES.map(l => l.code);
-export type SupportedLangCode = 'en' | 'ta' | 'hi' | 'te' | 'ml' | 'kn' | 'bn' | 'mr';
+export type SupportedLangCode = 'en' | 'ta' | 'hi' | 'te' | 'ml' | 'kn' | 'bn' | 'mr' | 'or';
 
 const LANG_MAP = new Map<string, LanguageInfo>();
 INDIAN_LANGUAGES.forEach(lang => {
@@ -120,17 +131,19 @@ export function getLanguage(codeOrBcp47?: string | null): LanguageInfo {
 }
 
 export function isRTL(codeOrBcp47?: string | null): boolean {
-  return false; // All 8 supported languages are LTR
+  return false; // All 9 supported languages are LTR
 }
 
 /**
- * Unicode-based script detector for the 8 supported Indian languages.
+ * Unicode-based script detector for the 9 supported Indian languages.
  */
 export function detectLanguageFromScript(text: string): SupportedLangCode | null {
   if (!text || typeof text !== 'string') return null;
 
   // Tamil
   if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+  // Odia
+  if (/[\u0B00-\u0B7F]/.test(text)) return 'or';
   // Telugu
   if (/[\u0C00-\u0C7F]/.test(text)) return 'te';
   // Kannada

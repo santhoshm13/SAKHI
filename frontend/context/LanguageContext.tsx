@@ -107,7 +107,7 @@ const VOICE_KEY = "sakhi_voice_lang";
 const normalizeCode = (raw?: string | null): SupportedLanguage => {
   if (!raw) return "en";
   const clean = raw.trim().toLowerCase().split("-")[0];
-  const valid: SupportedLanguage[] = ["en", "ta", "hi", "te", "ml", "kn", "bn", "mr"];
+  const valid: SupportedLanguage[] = ["en", "ta", "hi", "te", "ml", "kn", "bn", "mr", "or"];
   return (valid.includes(clean as any) ? clean : "en") as SupportedLanguage;
 };
 

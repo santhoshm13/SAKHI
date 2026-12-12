@@ -26,6 +26,7 @@ const WEEKDAYS_MAP: Record<string, string[]> = {
   kn: ["ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ", "ಭಾ"],
   bn: ["সো", "ম", "বু", "বৃ", "শু", "শ", "র"],
   mr: ["सो", "मं", "बु", "गु", "शु", "श", "र"],
+  or: ["ସୋ", "ମ", "ବୁ", "ଗୁ", "ଶୁ", "ଶ", "ର"],
 };
 
 /** Month calendar of her real periods, fertile windows and the forecast. */
