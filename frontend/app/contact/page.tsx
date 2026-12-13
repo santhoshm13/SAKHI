@@ -50,13 +50,16 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const mailSubject = encodeURIComponent(subject.trim() || "Sakhi — Gentle note");
-    const bodyText = `${name.trim() ? `From: ${name.trim()}\n\n` : ""}${message.trim()}`;
-    const mailBody = encodeURIComponent(bodyText);
-    window.location.href = `mailto:${TEAM_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+    const cleanSubject = subject.trim();
+    const cleanMessage = message.trim();
+    if (!TEAM_EMAIL || !cleanSubject || !cleanMessage) return;
+
+    const bodyText = `${name.trim() ? `From: ${name.trim()}\n\n` : ""}${cleanMessage}`;
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TEAM_EMAIL)}&su=${encodeURIComponent(cleanSubject)}&body=${encodeURIComponent(bodyText)}`;
+    window.open(gmailComposeUrl, "_blank", "noopener,noreferrer");
   };
 
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(TEAM_EMAIL)}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TEAM_EMAIL)}`;
 
   return (
     <div className="min-h-[100dvh] bg-cream text-plum-900">
@@ -175,6 +178,7 @@ export default function ContactPage() {
                 <input
                   id="contact-subject"
                   type="text"
+                  required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="w-full rounded-xl border border-plum-900/15 bg-white px-3.5 py-2.5 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-lavender-400"
