@@ -131,7 +131,7 @@ export default function DoctorSummaryPage() {
 
   return (
     <div className="min-h-screen bg-cream print:bg-white py-6 px-4 print:p-0">
-      <style>{`@media print { @page { size: A4; margin: 14mm; } .no-print { display: none !important; } }`}</style>
+      <style>{`@media print { @page { size: A4; margin: 0; } .no-print { display: none !important; } }`}</style>
 
       <div className="no-print max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center gap-3 justify-between">
         <a href={back} className="inline-flex items-center gap-1.5 text-sm text-plum-900/70 hover:text-plum-900">
@@ -159,7 +159,7 @@ export default function DoctorSummaryPage() {
         </div>
       </div>
 
-      <article className="max-w-[210mm] mx-auto bg-white rounded-2xl print:rounded-none shadow-sm print:shadow-none border border-plum-900/10 print:border-0 p-6 sm:p-8 print:p-0 text-plum-900">
+      <article className="max-w-[210mm] mx-auto bg-white rounded-2xl print:rounded-none shadow-sm print:shadow-none border border-plum-900/10 print:border-0 p-6 sm:p-8 print:p-[14mm] text-plum-900">
         <header className="flex items-start justify-between gap-4 mb-5">
           <div>
             <div className="flex items-center gap-2 text-pink-600">
