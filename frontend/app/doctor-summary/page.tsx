@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Printer, ArrowLeft, FirstAidKit, WarningCircle, ChatCircleText } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { FilePdf, ArrowLeft, FirstAidKit, WarningCircle, ChatCircleText } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
+import PdfPreviewModal from "@/components/PdfPreviewModal";
+import { generateReportPdf } from "@/lib/pdfReport";
 import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 import { formatLocalizedDate } from "@/lib/formatDate";
 
@@ -84,6 +86,41 @@ export default function DoctorSummaryPage() {
   const [days, setDays] = useState(90);
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const articleRef = useRef<HTMLElement>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [pdfUrl]);
+
+  const handleClosePreview = () => {
+    setPdfOpen(false);
+    if (pdfUrl) {
+      URL.revokeObjectURL(pdfUrl);
+      setPdfUrl(null);
+    }
+  };
+
+  const handleOpenPdfPreview = async () => {
+    if (!articleRef.current || pdfGenerating) return;
+    setPdfGenerating(true);
+    setPdfError(null);
+    try {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      const { url } = await generateReportPdf(articleRef.current);
+      setPdfUrl(url);
+      setPdfOpen(true);
+    } catch (err: any) {
+      setPdfError(err?.message || "Could not generate PDF. Please try again.");
+    } finally {
+      setPdfGenerating(false);
+    }
+  };
   const dynamicList = [
     ...(data?.flags || []),
     ...(data?.questions || []),
@@ -153,16 +190,23 @@ export default function DoctorSummaryPage() {
             <option value={180}>{t("common.last6Months")}</option>
           </select>
           <button
-            onClick={() => window.print()}
-            disabled={!data}
+            type="button"
+            onClick={handleOpenPdfPreview}
+            disabled={!data || pdfGenerating}
             className="inline-flex items-center gap-2 rounded-full bg-plum-900 text-white text-sm font-medium px-4 py-2 disabled:opacity-40 cursor-pointer hover:bg-plum-800 transition-colors"
           >
-            <Printer className="w-4 h-4" /> {t("common.printPdf")}
+            <FilePdf className="w-4 h-4" /> {pdfGenerating ? t("common.loading") : t("common.printPdf")}
           </button>
         </div>
       </div>
 
-      <article className="max-w-[210mm] mx-auto bg-white rounded-2xl print:rounded-none shadow-sm print:shadow-none border border-plum-900/10 print:border-0 p-6 sm:p-8 print:p-[14mm] text-plum-900">
+      {pdfError && (
+        <div className="max-w-[210mm] mx-auto mb-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-sm text-rose-800">
+          {pdfError}
+        </div>
+      )}
+
+      <article ref={articleRef} className="max-w-[210mm] mx-auto bg-white rounded-2xl print:rounded-none shadow-sm print:shadow-none border border-plum-900/10 print:border-0 p-6 sm:p-8 print:p-[14mm] text-plum-900">
         <header className="print-report-header flex items-start justify-between gap-4 mb-6 rounded-xl bg-[#3d2547] text-white p-5">
           <div className="flex items-start gap-3.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -413,6 +457,14 @@ export default function DoctorSummaryPage() {
           </>
         )}
       </article>
+
+      <PdfPreviewModal
+        open={pdfOpen}
+        pdfUrl={pdfUrl}
+        title={mode === "pregnancy" ? (data?.postnatal ? t("doctor.postnatalTitle") : t("doctor.antenatalTitle")) : t("doctor.menstrualTitle")}
+        filename={mode === "pregnancy" ? "SAKHI_Maternal_Health_Report.pdf" : "SAKHI_Health_Report.pdf"}
+        onClose={handleClosePreview}
+      />
     </div>
   );
 }
