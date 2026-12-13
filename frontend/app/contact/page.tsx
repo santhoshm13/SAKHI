@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, EnvelopeSimple, PaperPlaneTilt, Check, Copy } from "@phosphor-icons/react";
+import { ArrowLeft, EnvelopeSimple, PaperPlaneTilt, Check, Copy, Phone, WhatsappLogo } from "@phosphor-icons/react";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 
 const TEAM_EMAIL = "balajisabk32@gmail.com";
+const TEAM_PHONE = "+91 94887 10032";
+const TEAM_WA = "https://wa.me/919488710032";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -23,6 +25,10 @@ export default function ContactPage() {
     "Open in Gmail",
     "Copy email",
     "Copied",
+    "Phone & WhatsApp",
+    "Call or message Team Sakhi directly.",
+    "Call",
+    "Message on WhatsApp",
     "Send a gentle note",
     "Your name (optional)",
     "Topic",
@@ -116,6 +122,30 @@ export default function ContactPage() {
                 {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? tx("Copied") : tx("Copy email")}</span>
               </button>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-plum-900/10">
+              <h3 className="text-sm font-semibold text-plum-900">{tx("Phone & WhatsApp")}</h3>
+              <p className="mt-1 text-xs text-plum-900/65">{tx("Call or message Team Sakhi directly.")}</p>
+              <p className="mt-2 text-sm font-semibold text-[#4a2a52] tabular-nums">{TEAM_PHONE}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href="tel:+919488710032"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-plum-900/15 bg-white hover:bg-lavender-50 text-plum-900 text-xs font-semibold px-3.5 py-2 transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>{tx("Call")}</span>
+                </a>
+                <a
+                  href={TEAM_WA}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 transition-colors"
+                >
+                  <WhatsappLogo weight="fill" className="w-3.5 h-3.5" />
+                  <span>{tx("Message on WhatsApp")}</span>
+                </a>
+              </div>
             </div>
           </section>
 
