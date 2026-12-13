@@ -248,10 +248,10 @@ body {
     color: #111827 !important;
   }
   
-  /* Hide non-essential UI elements when printing - Doctor summary contains ONLY graphs and details */
-  header, 
+  /* Hide non-essential UI elements when printing - keep report's own header/footer */
+  header:not(.print-report-header), 
   nav,
-  footer,
+  footer:not(.print-report-footer),
   .no-print,
   [data-no-print="true"],
   button {
