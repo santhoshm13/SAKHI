@@ -154,9 +154,14 @@ export function Navigation() {
     { label: t("landing.navPrograms"), href: "#programs" },
     { label: t("landing.talkToSakhi"), href: "#talk" },
     { label: t("landing.privacy"), href: "#privacy" },
+    { label: t("landing.contact", "Contact"), href: "/contact" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("/")) {
+      setMobileMenuOpen(false);
+      return;
+    }
     e.preventDefault();
     setMobileMenuOpen(false);
     if (href === "#hero" || href === "#main") {
