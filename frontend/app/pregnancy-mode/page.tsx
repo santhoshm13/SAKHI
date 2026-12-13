@@ -14,6 +14,8 @@ import { panelCard } from "@/components/her/HerPanels";
 import { sizeFor } from "@/lib/chat/offline/knowledge";
 import DashboardTabs, { useHashTab, type TabDef } from "@/components/DashboardTabs";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 type MomTab = "today" | "vitals" | "plan" | "care";
 const MOM_TAB_IDS = ["today", "vitals", "plan", "care"] as const;
@@ -325,20 +327,21 @@ const iconWrapClass = "w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-plum-900/5 flex
 
 /** Today tab: the most recent reading of each vital, colour-coded against common pregnancy thresholds. */
 function LatestVitalsCard({ logs, onOpenVitals, afterBirth = false }: { logs: any[]; onOpenVitals: () => void; afterBirth?: boolean }) {
+  const { language } = useLanguage();
   const sorted = [...(logs || [])].sort((a, b) => String(b.log_date).localeCompare(String(a.log_date)));
   const latest = (key: string) => sorted.find(l => l[key] !== undefined && l[key] !== null && Number(l[key]) > 0);
   const bp = latest("blood_pressure_systolic");
   const sugar = latest("blood_sugar");
   const kicks = latest("baby_movement");
   const weight = latest("weight");
-  const when = (l: any) => (l ? new Date(String(l.log_date).slice(0, 10) + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+  const when = (l: any) => (l ? formatLocalizedDate(String(l.log_date).slice(0, 10) + "T00:00:00", language, { month: "short", day: "numeric" }) : "");
   const tone = (level: "ok" | "watch" | "high" | "none") =>
     level === "high" ? "bg-rose-50 border-rose-200 text-rose-700" : level === "watch" ? "bg-amber-50 border-amber-200 text-amber-700" : level === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-white/70 border-pink-100 text-plum-900/60";
   const sys = Number(bp?.blood_pressure_systolic), dia = Number(bp?.blood_pressure_diastolic);
   const bpLevel = !bp ? "none" : sys >= 140 || dia >= 90 ? "high" : sys >= 130 || dia >= 80 ? "watch" : "ok";
   const bs = Number(sugar?.blood_sugar);
   const bsLevel = !sugar ? "none" : bs >= 140 ? "high" : bs >= 95 ? "watch" : "ok";
-  const items = [
+  const rawItems = [
     { label: "Blood pressure", value: bp ? `${sys}/${dia}` : "—", unit: "mmHg", level: bpLevel, log: bp,
       note: bpLevel === "high" ? "High: contact your doctor today" : bpLevel === "watch" ? "A little raised: recheck soon" : bpLevel === "ok" ? "In a healthy range" : "Not logged yet" },
     { label: "Blood sugar", value: sugar ? `${bs}` : "—", unit: "mg/dL", level: bsLevel, log: sugar,
@@ -347,18 +350,24 @@ function LatestVitalsCard({ logs, onOpenVitals, afterBirth = false }: { logs: an
       note: "Call your doctor if movements slow down or change" },
     { label: "Weight", value: weight ? `${weight.weight}` : "—", unit: "kg", level: "none" as const, log: weight, note: weight ? "Latest check-in" : "Not logged yet" },
   ].filter(i => !(afterBirth && i.label === "Baby kicks"));
+  const tx = useDynamicTranslations([
+    "Latest readings",
+    "See trends →",
+    ...rawItems.flatMap(i => [i.label, i.unit, i.note]),
+  ]);
+  const items = rawItems;
   return (
     <section className={`${cardClass} md:col-span-12 order-2`}>
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl font-semibold tracking-tight text-plum-900">Latest readings</h2>
-        <button onClick={onOpenVitals} className="text-sm font-medium text-pink-600 hover:text-pink-700 cursor-pointer">See trends →</button>
+        <h2 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Latest readings")}</h2>
+        <button onClick={onOpenVitals} className="text-sm font-medium text-pink-600 hover:text-pink-700 cursor-pointer">{tx("See trends →")}</button>
       </div>
       <div className={`grid grid-cols-2 gap-3 ${items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         {items.map(i => (
           <div key={i.label} className={`rounded-2xl border p-4 ${tone(i.level as any)}`}>
-            <p className="text-xs font-semibold opacity-75">{i.label}</p>
-            <p className="mt-1 text-2xl font-semibold text-plum-900">{i.value} <span className="text-xs font-normal text-plum-900/50">{i.unit}</span></p>
-            <p className="mt-1 text-xs">{i.note}</p>
+            <p className="text-xs font-semibold opacity-75">{tx(i.label)}</p>
+            <p className="mt-1 text-2xl font-semibold text-plum-900">{i.value} <span className="text-xs font-normal text-plum-900/50">{tx(i.unit)}</span></p>
+            <p className="mt-1 text-xs">{tx(i.note)}</p>
             {i.log && <p className="mt-1 text-[11px] text-plum-900/45">{when(i.log)}</p>}
           </div>
         ))}
@@ -369,7 +378,7 @@ function LatestVitalsCard({ logs, onOpenVitals, afterBirth = false }: { logs: an
 
 export default function PregnancyModePage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, tValue, language } = useLanguage();
   const { data: session } = useSession();
   const momTabs: TabDef<MomTab>[] = [
     { id: "today", label: t("tabs.today"), icon: Sun },
@@ -646,12 +655,86 @@ export default function PregnancyModePage() {
     }
   };
 
+  const weeks = profile?.weeks_pregnant || 18;
+  const babySizeStr = sizeFor(weeks);
+  const babyAgeStr = born && pp.doc.birth_date ? babyAge(pp.doc.birth_date, todayIso()).replace(" old", "") : "";
+  const preeclampsiaExplain = getPreeclampsiaExplainability(profile, logs, mlPredictions.preeclampsia);
+  const gdmExplain = getGdmExplainability(profile, logs, mlPredictions.gdm, weeks);
+  const bpByLabel = measuredByShort(mlPredictions.bpBy);
+  const sugarByLabel = measuredByShort(mlPredictions.sugarBy);
+  const bpStaleStr = staleNote("bp", daysSince(mlPredictions.bpDate), weeks);
+  const sugarStaleStr = staleNote("sugar", daysSince(mlPredictions.sugarDate), weeks);
+  const expText = profile?.pregnancy_experience || "First-time mother";
+  const trimesterLabel = `Trimester ${weeks <= 13 ? "1" : weeks <= 27 ? "2" : "3"}`;
+  const monthScheduleSuffix = `${formatLocalizedDate(new Date(), language, { month: "long", year: "numeric" })}`;
+  const tx = useDynamicTranslations([
+    babySizeStr,
+    babyAgeStr,
+    bpByLabel,
+    sugarByLabel,
+    bpStaleStr,
+    sugarStaleStr,
+    expText,
+    trimesterLabel,
+    preeclampsiaExplain.summary,
+    gdmExplain.summary,
+    ...preeclampsiaExplain.factors.flatMap(f => [f.title, f.detail, f.impact, f.source]),
+    ...gdmExplain.factors.flatMap(f => [f.title, f.detail, f.impact, f.source]),
+    "Tap when a contraction starts and again when it ends. Sakhi tracks how long and how far apart they are.",
+    "Baby is about the size of",
+    "Baby growth timeline",
+    "Blood Pressure",
+    "BP can still rise in the first 6 weeks after birth. Check it if you get a headache or blurred vision.",
+    "Monitoring for Preeclampsia Risk",
+    "Fasting Blood Sugar",
+    "If you had diabetes in pregnancy, get a sugar test 6 to 12 weeks after birth.",
+    "Monitoring for Gestational Diabetes",
+    "Weight",
+    "Fetal Movement Count",
+    "Appointments",
+    "Schedule · Resets monthly",
+    "Reset Month",
+    "Mood Tracker",
+    "Sleep Graph",
+    "Contraction timer",
+    "Pregnancy risk check",
+    "Checking your latest readings…",
+    "From readings you logged, your MCP card or your ASHA worker · a screening guide, not a diagnosis",
+    "Blood pressure",
+    "Blood sugar",
+    "Not scored",
+    "model estimate",
+    "Checking…",
+    "Based on",
+    "No reading yet",
+    "Your blood pressure reading is high. Please contact your doctor today.",
+    "A little above the ideal range. Recheck in a day or two and keep logging.",
+    "Your latest reading is in a healthy range. Keep checking at each visit.",
+    'No BP machine? Add the reading from your MCP card after a check-up, or one your ASHA worker took. Or tell Sakhi "BP 118 over 76".',
+    "Your sugar reading is high. Mention it to your doctor and ask about a glucose test (OGTT).",
+    "Slightly above the fasting target. Balanced, fibre-rich meals and a short walk after eating help.",
+    "Your latest reading is within the fasting target.",
+    'Add a sugar result from your lab report or MCP card, or tell Sakhi "fasting sugar 88".',
+    "No BP machine or sugar meter? That's fine.",
+    "Your BP, Hb and urine are checked at every antenatal visit and written on your MCP card. Your ASHA worker can check BP too.",
+    "Add from MCP card",
+    "Reading from ASHA / ANM",
+    "Add a reading your ASHA / ANM took",
+    "Add readings from your MCP card",
+    "The blood sugar estimate comes from a general diabetes model (trained on women who were not pregnant), so treat it as a guide. Gestational diabetes is diagnosed with the glucose tolerance test around weeks 24 to 28.",
+    "Why this score?",
+    "BP risk factors",
+    "Blood sugar factors",
+    "not scored",
+    "Doctor Summary",
+    "Generate your Pregnancy PDF report for your next ANC visit.",
+  ]);
+
   if (!mounted || isCheckingData) {
     return <SakhiLoadingScreen size="lg" />;
   }
 
   const displayName = profile?.preferred_name || (typeof window !== 'undefined' ? localStorage.getItem('sakhi_preferred_name') : null) || session?.user?.name?.split(" ")[0] || "Mama";
-  const weeks = profile?.weeks_pregnant || 18;
   const dueMs = profile?.expected_due_date ? Date.parse(String(profile.expected_due_date).slice(0, 10) + "T00:00:00") : NaN;
   const daysToGo = isNaN(dueMs) ? null : Math.max(0, Math.ceil((dueMs - Date.now()) / 86_400_000));
 
@@ -661,15 +744,12 @@ export default function PregnancyModePage() {
     (typeof window !== 'undefined' && localStorage.getItem('sakhi_last_checkin_mom') === todayDateStr)
   );
 
-  const preeclampsiaExplain = getPreeclampsiaExplainability(profile, logs, mlPredictions.preeclampsia);
-  const gdmExplain = getGdmExplainability(profile, logs, mlPredictions.gdm, weeks);
-
   return (
     <div className="min-h-[100dvh] bg-cream selection:bg-plum-900/10 font-sans relative">
       <ConsentGate />
       <DashboardHeader
         mode="pregnancy"
-        modeLabel={born ? `${t("header.momMode")} · ${t("mom.newbornTitle")} ${babyAge(pp.doc.birth_date!, todayIso()).replace(" old", "")}` : `${t("header.momMode")} · ${t("pregnancy.week")} ${weeks}`}
+        modeLabel={born ? `${t("header.momMode")} · ${t("mom.newbornTitle")} ${tx(babyAgeStr)}` : `${t("header.momMode")} · ${t("pregnancy.week")} ${weeks}`}
         displayName={displayName}
         reminderCount={(reminders || []).filter((r: any) => r.status === "upcoming").length}
         onOpenReminders={() => setIsNotificationOpen(true)}
@@ -722,7 +802,7 @@ export default function PregnancyModePage() {
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-xl font-semibold tracking-tight text-plum-900">{t("mom.contractionTitle")}</h3>
             </div>
-            <p className="text-xs text-plum-900/55 mb-4">Tap when a contraction starts and again when it ends. Sakhi tracks how long and how far apart they are.</p>
+            <p className="text-xs text-plum-900/55 mb-4">{tx("Tap when a contraction starts and again when it ends. Sakhi tracks how long and how far apart they are.")}</p>
             <ContractionTimer weeks={weeks} />
           </div>
           )}
@@ -732,18 +812,21 @@ export default function PregnancyModePage() {
               <div>
                 <p className="text-sm text-ink-soft">{weeks <= 13 ? t("pregnancy.trimester1") : weeks <= 27 ? t("pregnancy.trimester2") : t("pregnancy.trimester3")}</p>
                 <h2 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-plum-900">
-                  {t("pregnancy.week")} {weeks}. Baby is about the size of <span className="display-serif font-normal text-blush-500">{sizeFor(weeks)}</span>.
+                  {t("pregnancy.week")} {weeks}. {tx("Baby is about the size of")} <span className="display-serif font-normal text-blush-500">{tx(babySizeStr)}</span>.
                 </h2>
               </div>
-              {daysToGo !== null && (
-                <p className="text-sm text-ink-soft sm:text-right shrink-0">
-                  <span className="text-2xl font-semibold tabular-nums text-plum-900">{daysToGo}</span> {t("pregnancy.daysToDue")}
-                </p>
-              )}
+              {daysToGo !== null && (() => {
+                const parts = t("pregnancy.daysToDue", { days: "__DAYS__" }).split("__DAYS__");
+                return (
+                  <p className="text-sm text-ink-soft sm:text-right shrink-0">
+                    {parts[0]}<span className="text-2xl font-semibold tabular-nums text-plum-900">{daysToGo}</span>{parts[1] ?? ""}
+                  </p>
+                );
+              })()}
             </div>
             <PregnancyWeekProgress weeks={weeks} />
             <div className="mt-8">
-              <h3 className="text-sm font-medium text-plum-900/60 mb-4">Baby growth timeline</h3>
+              <h3 className="text-sm font-medium text-plum-900/60 mb-4">{tx("Baby growth timeline")}</h3>
               <BabyGrowthTimeline weeks={weeks} />
             </div>
           </div>}
@@ -757,31 +840,31 @@ export default function PregnancyModePage() {
           <div className={`${cardClass} md:col-span-6`}>
             <div className="flex items-center gap-2 mb-4">
               <Heartbeat className="text-red-400 w-5 h-5" />
-              <h3 className="text-xl font-semibold tracking-tight text-plum-900">Blood Pressure</h3>
+              <h3 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Blood Pressure")}</h3>
             </div>
-            <p className="text-xs text-plum-900/50 mb-6">{born ? "BP can still rise in the first 6 weeks after birth. Check it if you get a headache or blurred vision." : "Monitoring for Preeclampsia Risk"}</p>
+            <p className="text-xs text-plum-900/50 mb-6">{tx(born ? "BP can still rise in the first 6 weeks after birth. Check it if you get a headache or blurred vision." : "Monitoring for Preeclampsia Risk")}</p>
             <BloodPressureChart data={logs} />
           </div>
           
           <div className={`${cardClass} md:col-span-6`}>
             <div className="flex items-center gap-2 mb-4">
               <Drop className="text-amber-500 w-5 h-5" weight="fill" />
-              <h3 className="text-xl font-semibold tracking-tight text-plum-900">Fasting Blood Sugar</h3>
+              <h3 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Fasting Blood Sugar")}</h3>
             </div>
-            <p className="text-xs text-plum-900/50 mb-6">{born ? "If you had diabetes in pregnancy, get a sugar test 6 to 12 weeks after birth." : "Monitoring for Gestational Diabetes"}</p>
+            <p className="text-xs text-plum-900/50 mb-6">{tx(born ? "If you had diabetes in pregnancy, get a sugar test 6 to 12 weeks after birth." : "Monitoring for Gestational Diabetes")}</p>
             <BloodSugarChart data={logs} />
           </div>
 
           {/* Growth & Movement Row */}
           <div className={`${cardClass} md:col-span-12`}>
-            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">Weight</h3>
+            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">{tx("Weight")}</h3>
             {/* Pregnancy gain bands stop making sense after the birth */}
             {born ? <WeightTracker mode="her" logs={logs} /> : <WeightTracker mode="pregnancy" logs={logs} weeks={weeks} />}
           </div>
 
           {!born && (
           <div className={`${cardClass} md:col-span-12`}>
-            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">Fetal Movement Count</h3>
+            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">{tx("Fetal Movement Count")}</h3>
             <BabyMovementChart data={logs} />
           </div>
           )}
@@ -800,9 +883,9 @@ export default function PregnancyModePage() {
           <div className={`${cardClass} md:col-span-12`}>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-xl font-semibold tracking-tight text-plum-900">Appointments</h3>
+                <h3 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Appointments")}</h3>
                 <span className="text-[11px] text-plum-900/50">
-                  {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })} Schedule • Resets monthly
+                  {monthScheduleSuffix} {tx("Schedule · Resets monthly")}
                 </span>
               </div>
               {appointments.length > 0 && (
@@ -810,9 +893,9 @@ export default function PregnancyModePage() {
                   type="button"
                   onClick={handleResetAppointmentsMonth}
                   className="text-[11px] text-plum-900/60 hover:text-red-500 transition-colors px-2 py-1 rounded-lg hover:bg-black/5 cursor-pointer font-medium"
-                  title="Clear appointments and start fresh for this month"
+                  title={tx("Reset Month")}
                 >
-                  Reset Month
+                  {tx("Reset Month")}
                 </button>
               )}
             </div>
@@ -839,12 +922,12 @@ export default function PregnancyModePage() {
           {tab === "vitals" && (<>
           {/* Mood & Sleep Row */}
           <div className={`${cardClass} md:col-span-6`}>
-            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">Mood Tracker</h3>
+            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">{tx("Mood Tracker")}</h3>
             <MoodTrackerChart data={logs} />
           </div>
 
           <div className={`${cardClass} md:col-span-6`}>
-            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">Sleep Graph</h3>
+            <h3 className="text-xl font-semibold tracking-tight text-plum-900 mb-4">{tx("Sleep Graph")}</h3>
             <PregnancySleepGraph data={logs} />
           </div>
 
@@ -858,9 +941,9 @@ export default function PregnancyModePage() {
           {!born && weeks < 28 && (
           <div className={`${cardClass} md:col-span-12`}>
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="text-xl font-semibold tracking-tight text-plum-900">Contraction timer</h3>
+              <h3 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Contraction timer")}</h3>
             </div>
-            <p className="text-xs text-plum-900/55 mb-4">Tap when a contraction starts and again when it ends. Sakhi tracks how long and how far apart they are.</p>
+            <p className="text-xs text-plum-900/55 mb-4">{tx("Tap when a contraction starts and again when it ends. Sakhi tracks how long and how far apart they are.")}</p>
             <ContractionTimer weeks={weeks} />
           </div>
           )}
@@ -868,7 +951,7 @@ export default function PregnancyModePage() {
           {!born && (() => {
             const pe = mlPredictions.preeclampsia, gd = mlPredictions.gdm;
             const levels = [pe?.risk_level, gd?.risk_level];
-            const shortDate = (d: string | null) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+            const shortDate = (d: string | null) => d ? formatLocalizedDate(d + "T00:00:00", language, { day: "numeric", month: "short" }) : "";
             const levelCls = (l: string) => l === "High" ? "bg-rose-100 text-rose-700" : l === "Moderate" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700";
             const RiskTile = ({ title, ml, reading, date, notes, missing, by, stale }: {
               title: string; ml: any; reading: string; date: string | null; by?: string | null; stale?: string | null;
@@ -877,29 +960,29 @@ export default function PregnancyModePage() {
               <div className="flex-1 bg-white/80 p-4 rounded-2xl border border-plum-900/[0.07] flex flex-col justify-between min-w-0">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-xs font-semibold text-plum-900/65">{title}</span>
+                    <span className="text-xs font-semibold text-plum-900/65">{tx(title)}</span>
                     {ml ? (
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${levelCls(ml.risk_level)}`}>{ml.risk_level}</span>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${levelCls(ml.risk_level)}`}>{tValue(ml.risk_level)}</span>
                     ) : !mlPredictions.isLoading && (
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-plum-900/5 text-plum-900/55">Not scored</span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-plum-900/5 text-plum-900/55">{tx("Not scored")}</span>
                     )}
                   </div>
                   {ml ? (
                     <>
                       <p className="mt-1 text-2xl font-semibold text-plum-900 tabular-nums">
-                        {Math.round(ml.probability * 100)}% <span className="text-xs font-normal text-plum-900/50">model estimate</span>
+                        {Math.round(ml.probability * 100)}% <span className="text-xs font-normal text-plum-900/50">{tx("model estimate")}</span>
                       </p>
-                      <p className="text-xs text-plum-900/65 mt-2 leading-relaxed">{notes[ml.risk_level as "High" | "Moderate" | "Low"] ?? notes.Low}</p>
+                      <p className="text-xs text-plum-900/65 mt-2 leading-relaxed">{tx(notes[ml.risk_level as "High" | "Moderate" | "Low"] ?? notes.Low)}</p>
                     </>
                   ) : (
-                    <p className="text-xs text-plum-900/65 mt-2 leading-relaxed">{mlPredictions.isLoading ? "Checking…" : missing}</p>
+                    <p className="text-xs text-plum-900/65 mt-2 leading-relaxed">{mlPredictions.isLoading ? tx("Checking…") : tx(missing)}</p>
                   )}
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-plum-900/5 text-[11px] text-plum-900/50 flex items-center justify-between gap-2">
-                  <span>Based on</span>
-                  <span className="font-medium text-plum-900/75 tabular-nums">{ml ? `${reading}${date ? ` · ${shortDate(date)}` : ""}${by ? ` · ${by}` : ""}` : "No reading yet"}</span>
+                  <span>{tx("Based on")}</span>
+                  <span className="font-medium text-plum-900/75 tabular-nums">{ml ? `${reading}${date ? ` · ${shortDate(date)}` : ""}${by ? ` · ${tx(by)}` : ""}` : tx("No reading yet")}</span>
                 </div>
-                {ml && stale && <p className="mt-2 rounded-xl bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-900">{stale}</p>}
+                {ml && stale && <p className="mt-2 rounded-xl bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-900">{tx(stale)}</p>}
               </div>
             );
             return (
@@ -911,15 +994,15 @@ export default function PregnancyModePage() {
             <div className="flex items-center gap-3 mb-2">
               <div className={iconWrapClass}><ShieldCheck weight="duotone" className="w-6 h-6 text-lavender-600" /></div>
               <div>
-                <h3 className="text-xl font-semibold tracking-tight text-plum-900">Pregnancy risk check</h3>
+                <h3 className="text-xl font-semibold tracking-tight text-plum-900">{tx("Pregnancy risk check")}</h3>
                 <p className="text-xs text-plum-900/60 mt-0.5">
-                  {mlPredictions.isLoading ? "Checking your latest readings…" : "From readings you logged, your MCP card or your ASHA worker · a screening guide, not a diagnosis"}
+                  {mlPredictions.isLoading ? tx("Checking your latest readings…") : tx("From readings you logged, your MCP card or your ASHA worker · a screening guide, not a diagnosis")}
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-plum-900/60 mb-4">
-              {profile?.pregnancy_experience || "First-time mother"} · Trimester {weeks <= 13 ? "1" : weeks <= 27 ? "2" : "3"}
+              {tx(expText)} · {tx(trimesterLabel)}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
@@ -928,8 +1011,8 @@ export default function PregnancyModePage() {
                 ml={pe}
                 reading={pe?.factors ? `${pe.factors.systolic}/${pe.factors.diastolic} mmHg` : ""}
                 date={mlPredictions.bpDate}
-                by={measuredByShort(mlPredictions.bpBy)}
-                stale={staleNote("bp", daysSince(mlPredictions.bpDate), weeks)}
+                by={bpByLabel}
+                stale={bpStaleStr}
                 notes={{
                   High: "Your blood pressure reading is high. Please contact your doctor today.",
                   Moderate: "A little above the ideal range. Recheck in a day or two and keep logging.",
@@ -942,8 +1025,8 @@ export default function PregnancyModePage() {
                 ml={gd}
                 reading={gd?.factors ? `${gd.factors.blood_sugar} mg/dL` : ""}
                 date={mlPredictions.sugarDate}
-                by={measuredByShort(mlPredictions.sugarBy)}
-                stale={staleNote("sugar", daysSince(mlPredictions.sugarDate), weeks)}
+                by={sugarByLabel}
+                stale={sugarStaleStr}
                 notes={{
                   High: "Your sugar reading is high. Mention it to your doctor and ask about a glucose test (OGTT).",
                   Moderate: "Slightly above the fasting target. Balanced, fibre-rich meals and a short walk after eating help.",
@@ -954,11 +1037,11 @@ export default function PregnancyModePage() {
             </div>
             {/* No machine at home: readings from check-ups count too */}
             <div className="mt-3 rounded-2xl bg-lavender-50 p-3">
-              <p className="text-xs font-semibold text-plum-900">No BP machine or sugar meter? That&apos;s fine.</p>
-              <p className="mt-0.5 text-[11px] text-plum-900/65">Your BP, Hb and urine are checked at every antenatal visit and written on your MCP card. Your ASHA worker can check BP too.</p>
+              <p className="text-xs font-semibold text-plum-900">{tx("No BP machine or sugar meter? That's fine.")}</p>
+              <p className="mt-0.5 text-[11px] text-plum-900/65">{tx("Your BP, Hb and urine are checked at every antenatal visit and written on your MCP card. Your ASHA worker can check BP too.")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => setReadingSheet("mcp_card")} className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-cream hover:bg-plum-900/90 cursor-pointer">Add from MCP card</button>
-                <button type="button" onClick={() => setReadingSheet("asha")} className="rounded-full border border-plum-900/15 bg-white px-3 py-1.5 text-xs font-semibold text-plum-900 hover:bg-lavender-50 cursor-pointer">Reading from ASHA / ANM</button>
+                <button type="button" onClick={() => setReadingSheet("mcp_card")} className="rounded-full bg-plum-900 px-3 py-1.5 text-xs font-semibold text-cream hover:bg-plum-900/90 cursor-pointer">{tx("Add from MCP card")}</button>
+                <button type="button" onClick={() => setReadingSheet("asha")} className="rounded-full border border-plum-900/15 bg-white px-3 py-1.5 text-xs font-semibold text-plum-900 hover:bg-lavender-50 cursor-pointer">{tx("Reading from ASHA / ANM")}</button>
               </div>
             </div>
             <LabReportSheet
@@ -967,12 +1050,11 @@ export default function PregnancyModePage() {
               mode="pregnancy"
               pregnant={!born}
               initialMeasuredBy={readingSheet ?? undefined}
-              title={readingSheet === "asha" ? "Add a reading your ASHA / ANM took" : "Add readings from your MCP card"}
+              title={readingSheet === "asha" ? tx("Add a reading your ASHA / ANM took") : tx("Add readings from your MCP card")}
               onSaved={() => fetchDashboardData()}
             />
             <p className="mt-3 text-[11px] leading-relaxed text-plum-900/50">
-              The blood sugar estimate comes from a general diabetes model (trained on women who were not pregnant), so treat it as a guide.
-              Gestational diabetes is diagnosed with the glucose tolerance test around weeks 24 to 28.
+              {tx("The blood sugar estimate comes from a general diabetes model (trained on women who were not pregnant), so treat it as a guide. Gestational diabetes is diagnosed with the glucose tolerance test around weeks 24 to 28.")}
             </p>
 
             {/* Expandable Explainability Accordion */}
@@ -984,7 +1066,7 @@ export default function PregnancyModePage() {
               >
                 <span className="flex items-center gap-2">
                   <Info weight="bold" className="w-4 h-4 text-purple-600" />
-                  Why this score?
+                  {tx("Why this score?")}
                 </span>
                 {showExplainability ? <CaretUp weight="bold" className="w-4 h-4" /> : <CaretDown weight="bold" className="w-4 h-4" />}
               </button>
@@ -1008,7 +1090,7 @@ export default function PregnancyModePage() {
                             : "text-plum-900/60 hover:text-plum-900"
                         }`}
                       >
-                        BP risk factors ({mlPredictions.preeclampsia ? `${Math.round(mlPredictions.preeclampsia.probability * 100)}%` : "not scored"})
+                        {tx("BP risk factors")} ({mlPredictions.preeclampsia ? `${Math.round(mlPredictions.preeclampsia.probability * 100)}%` : tx("not scored")})
                       </button>
                       <button
                         type="button"
@@ -1019,13 +1101,13 @@ export default function PregnancyModePage() {
                             : "text-plum-900/60 hover:text-plum-900"
                         }`}
                       >
-                        Blood sugar factors ({mlPredictions.gdm ? `${Math.round(mlPredictions.gdm.probability * 100)}%` : "not scored"})
+                        {tx("Blood sugar factors")} ({mlPredictions.gdm ? `${Math.round(mlPredictions.gdm.probability * 100)}%` : tx("not scored")})
                       </button>
                     </div>
 
                     {/* Summary sentence */}
                     <p className="text-xs text-plum-900/70 leading-relaxed font-medium">
-                      {explainTab === "preeclampsia" ? preeclampsiaExplain.summary : gdmExplain.summary}
+                      {tx(explainTab === "preeclampsia" ? preeclampsiaExplain.summary : gdmExplain.summary)}
                     </p>
 
                     {/* Factor Breakdown List */}
@@ -1045,13 +1127,13 @@ export default function PregnancyModePage() {
                             )}
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold text-plum-900">{f.title}</span>
+                                <span className="font-semibold text-plum-900">{tx(f.title)}</span>
                                 <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-black/5 text-plum-900/60">
-                                  {f.source}
+                                  {tx(f.source)}
                                 </span>
                               </div>
                               <div className="text-[11px] text-plum-900/70 leading-relaxed mt-1">
-                                {f.detail}
+                                {tx(f.detail)}
                               </div>
                             </div>
                           </div>
@@ -1059,7 +1141,7 @@ export default function PregnancyModePage() {
                             f.type === "positive" ? "bg-emerald-100 text-emerald-700" :
                             f.type === "negative" ? "bg-amber-100 text-amber-800" : "bg-gray-100 text-gray-700"
                           }`}>
-                            {f.impact}
+                            {tx(f.impact)}
                           </span>
                         </div>
                       ))}
@@ -1079,8 +1161,8 @@ export default function PregnancyModePage() {
             <div className="w-20 h-20 rounded-full bg-white/50 border border-white/40 shadow-sm flex items-center justify-center mb-6 group-hover:scale-110 group-hover:shadow-md transition-[transform,box-shadow] duration-500">
               <FilePdf weight="duotone" className="w-8 h-8 text-plum-900" />
             </div>
-            <h3 className="text-lg font-medium text-plum-900">Doctor Summary</h3>
-            <p className="text-sm text-plum-900/60 mt-2">Generate your Pregnancy PDF report for your next ANC visit.</p>
+            <h3 className="text-lg font-medium text-plum-900">{tx("Doctor Summary")}</h3>
+            <p className="text-sm text-plum-900/60 mt-2">{tx("Generate your Pregnancy PDF report for your next ANC visit.")}</p>
           </a>
           </>)}
         </motion.div>

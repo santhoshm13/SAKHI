@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Basket, CheckCircle, EyeSlash, Eye, HandHeart } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { panelCard } from "@/components/her/HerPanels";
 
 interface Req { id: string; at: string; deliveredAt: string | null }
@@ -13,7 +14,7 @@ const primary = `${btn} bg-plum-900 text-cream hover:bg-plum-800`;
 
 /** Her link to her ASHA worker: join with a code, choose what she sees, ask for pads. */
 export default function MyAshaCard({ className = "" }: { className?: string }) {
-  const { t, currentMeta } = useLanguage();
+  const { t, language } = useLanguage();
   const [data, setData] = useState<LinkView | null>(null);
   const [status, setStatus] = useState<"loading" | "signin" | "ready" | "error">("loading");
   const [code, setCode] = useState("");
@@ -35,7 +36,7 @@ export default function MyAshaCard({ className = "" }: { className?: string }) {
 
   useEffect(() => { call("GET"); }, [call]);
 
-  const day = (iso: string) => new Date(iso).toLocaleDateString(currentMeta.bcp47, { day: "numeric", month: "short" });
+  const day = (iso: string) => formatLocalizedDate(iso, language, { day: "numeric", month: "short" });
   const link = data?.link;
   const asha = data?.asha;
   const last = link?.requests[link.requests.length - 1];

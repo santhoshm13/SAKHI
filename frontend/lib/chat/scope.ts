@@ -33,9 +33,9 @@ const HEALTH = new RegExp('\\b(?:' + [
   'scheme', 'pmmvy', 'jsy', 'jssk', 'sakhi', 'app', 'log', 'remind', 'track', 'chart', 'summary', 'data', 'privacy',
   'maadhavidai', 'maathavidai', 'vali', 'udambu', 'kuzhandhai', 'karbam', 'masik', 'dard', 'pet', 'bachcha', 'garbh',
 ].join('|') + ')', 'i');
-const INDIC_SCRIPT = /[ऀ-ॿ஀-௿ఀ-౿]/;
+const INDIC_SCRIPT = /[\u0900-\u097F\u0980-\u09FF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0CFF\u0D00-\u0D7F]/;
 
-const SMALLTALK = /^(hi+|hello|hey|hai|vanakkam|namaste|namaskar|good (morning|afternoon|evening|night)|thanks?( you)?|thank u|ok(ay)?|yes|no|yeah|sure|bye|who are you|what can you do|how are you|help)\b/i;
+const SMALLTALK = /^(?:(?:hi+|hello|hey|hai|vanakkam|namaste|namaskar|good (?:morning|afternoon|evening|night)|thanks?(?: you)?|thank u|ok(?:ay)?|yes|no|yeah|sure|bye|who are you|what can you do|how are you|help)\b|ନମସ୍କାର(?=$|\s|[!.,?।]))/i;
 
 const OFF_TOPIC = new RegExp([
   '\\b(python|java(script)?|c\\+\\+|html|css|sql|react|node\\.?js|php|kotlin|swift|golang|rust)\\b',
@@ -101,5 +101,6 @@ const REDIRECT: Record<ReplyLang, (name: string) => string> = {
   kn: n => `${n}, ನಾನು ನಿಮ್ಮ ಆರೋಗ್ಯಕ್ಕಾಗಿ ಮಾತ್ರ ಇಲ್ಲಿದ್ದೇನೆ: ಮುಟ್ಟು, ನೈರ್ಮಲ್ಯ, ಗರ್ಭಧಾರಣೆ, ಮಗು, ಆಹಾರ, ನಿದ್ರೆ ಮತ್ತು ಮನಸ್ಥಿತಿ. ಅದರಲ್ಲಿ ನನಗೆ ಸಹಾಯ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದರೆ ನಿಮ್ಮ ಆರೋಗ್ಯದ ಬಗ್ಗೆ ಏನನ್ನಾದರೂ ಕೇಳಿ.`,
   bn: n => `${n}, আমি শুধু আপনার স্বাস্থ্যের জন্য আছি: মাসিক, স্বাস্থ্যবিধি, গর্ভাবস্থা, সন্তান, খাবার, ঘুম এবং আপনার মেজাজ। এ বিষয়ে আমি সাহায্য করতে পারি না, তবে আপনার স্বাস্থ্য সম্পর্কে যেকোনো কিছু জিজ্ঞাসা করতে পারেন।`,
   mr: n => `${n}, मी फक्त तुमच्या आरोग्यासाठी इथे आहे: मासिक पाळी, स्वच्छता, गर्भधारणा, बाळ, आहार, झोप आणि मनःस्थिती. मी त्यात मदत करू शकत नाही, परंतु तुमच्या आरोग्याबद्दल मला काहीही विचारा.`,
+  or: n => `${n}, ମୁଁ କେବଳ ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ପାଇଁ ଏଠାରେ ଅଛି: ଋତୁସ୍ରାବ, ପରିଚ୍ଛନ୍ନତା, ଗର୍ଭାବସ୍ଥା, ଶିଶୁ, ଖାଦ୍ୟ, ନିଦ ଏବଂ ମନୋଭାବ। ମୁଁ ଏଥିରେ ସାହାଯ୍ୟ କରିପାରିବି ନାହିଁ, କିନ୍ତୁ ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ବିଷୟରେ କିଛି ବି ପଚାରନ୍ତୁ।`,
 };
 export const scopeRedirect = (lang: ReplyLang, name: string) => REDIRECT[lang](name || 'friend');

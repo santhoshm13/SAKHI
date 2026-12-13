@@ -5,12 +5,12 @@ import { Lightning, Trash, Heartbeat } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { PAIN_WHERE, painEvents, worstPain, type PainEvent } from "@/lib/painLog";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedTime } from "@/lib/formatDate";
 
 const todayKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 // 0 none, 1-3 mild, 4-6 moderate, 7-10 severe
 const band = (n: number) => (n === 0 ? "None" : n <= 3 ? "Mild" : n <= 6 ? "Moderate" : "Severe");
@@ -31,7 +31,9 @@ interface Props {
 
 /** Pain can change through the day: log it as often as it changes. */
 export default function PainTodayCard({ logs, onSaved, onOpenRelief, className = "" }: Props) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const timeOf = (iso: string) => formatLocalizedTime(iso, language);
+  const whereLabel = (w: string) => t(`relief.where.${w}`, w);
   const today = todayKey();
   const entry = useMemo(() => logs.find(l => String(l?.log_date || "").startsWith(today)), [logs, today]);
   const events: PainEvent[] = useMemo(() => painEvents(entry), [entry]);
@@ -55,7 +57,7 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
       onSaved(data.log);
       setLevel(null); setWhere([]);
     } catch {
-      setError("Couldn't save that. Please try again.");
+      setError(t("relief.saveError", "Couldn't save that. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -90,7 +92,7 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
         )}
       </div>
 
-      <div className="mt-4" role="radiogroup" aria-label="Pain level from 0 to 10">
+      <div className="mt-4" role="radiogroup" aria-label={t("relief.painLevelHint", "Pain level from 0 to 10")}>
         <div className="grid grid-cols-11 gap-1">
           {Array.from({ length: 11 }, (_, n) => (
             <button
@@ -115,7 +117,7 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
 
       {level !== null && level > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-medium text-plum-900/70">Where? (optional)</p>
+          <p className="text-xs font-medium text-plum-900/70">{t("relief.whereOptional", "Where? (optional)")}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {PAIN_WHERE.map(w => {
               const on = where.includes(w);
@@ -129,7 +131,7 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
                     on ? "border-plum-900 bg-plum-900 text-cream" : "border-plum-900/15 bg-white text-plum-900 hover:bg-lavender-50"
                   }`}
                 >
-                  {w}
+                  {whereLabel(w)}
                 </button>
               );
             })}
@@ -145,14 +147,14 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
           aria-busy={busy}
           className="rounded-full bg-plum-900 px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-plum-800 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
         >
-          {busy ? "Saving…" : level === null ? "Pick a number" : `Log ${level}/10 at ${timeOf(new Date().toISOString())}`}
+          {busy ? t("relief.saving", "Saving…") : level === null ? t("relief.pickANumber", "Pick a number") : t("relief.logAt", { level, time: timeOf(new Date().toISOString()) })}
         </button>
         {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
       </div>
 
       {events.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-medium text-plum-900/70">Today</p>
+          <p className="text-xs font-medium text-plum-900/70">{t("common.today", "Today")}</p>
           <ol className="mt-2 flex flex-col gap-2">
             {events.map(e => (
               <li key={e.at} className="flex items-center gap-3">
@@ -161,13 +163,13 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
                   <div className={`h-full rounded-full ${barTone(e.level)}`} style={{ width: `${Math.max(e.level * 10, 4)}%` }} />
                 </div>
                 <span className="w-24 shrink-0 text-xs text-plum-900">
-                  <b>{e.level}/10</b>{e.where?.length ? ` · ${e.where.join(", ")}` : ""}
+                  <b>{e.level}/10</b>{e.where?.length ? ` · ${e.where.map(whereLabel).join(", ")}` : ""}
                 </span>
                 {e.source !== "check-in" && (
                   <button
                     type="button"
                     onClick={() => remove(e.at)}
-                    aria-label={`Remove the ${timeOf(e.at)} entry`}
+                    aria-label={t("relief.removeEntryAria", { time: timeOf(e.at) })}
                     className="rounded-full p-1 text-plum-900/35 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500"
                   >
                     <Trash size={14} />
@@ -184,12 +186,12 @@ export default function PainTodayCard({ logs, onSaved, onOpenRelief, className =
           <p className="flex items-start gap-2">
             <Heartbeat size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>
-              {rising ? "Your pain has gone up a lot since the last log. " : ""}
+              {rising ? t("relief.painRisingNote") : ""}
               {worst >= 8
-                ? "Pain this strong is worth a doctor's check, especially if painkillers don't help or you have fever or very heavy bleeding."
-                : "Warmth on your tummy, rest and water can help."}
+                ? t("relief.painStrongNote")
+                : t("relief.painMildReliefNote")}
               {onOpenRelief && (
-                <> <button type="button" onClick={onOpenRelief} className="font-semibold underline underline-offset-2 cursor-pointer">Open pain relief</button></>
+                <> <button type="button" onClick={onOpenRelief} className="font-semibold underline underline-offset-2 cursor-pointer">{t("relief.openPainRelief", "Open pain relief")}</button></>
               )}
             </span>
           </p>

@@ -6,8 +6,9 @@ import { ml } from "./ml";
 import { kn } from "./kn";
 import { bn } from "./bn";
 import { mr } from "./mr";
+import { or } from "./or";
 
-export type SupportedLanguage = "en" | "ta" | "hi" | "te" | "ml" | "kn" | "bn" | "mr";
+export type SupportedLanguage = "en" | "ta" | "hi" | "te" | "ml" | "kn" | "bn" | "mr" | "or";
 
 export interface SupportedLanguageMeta {
   code: SupportedLanguage;
@@ -26,6 +27,7 @@ export const SUPPORTED_LANGUAGES: SupportedLanguageMeta[] = [
   { code: "kn", bcp47: "kn-IN", name: "Kannada", nativeName: "ಕನ್ನಡ", direction: "ltr" },
   { code: "bn", bcp47: "bn-IN", name: "Bengali", nativeName: "বাংলা", direction: "ltr" },
   { code: "mr", bcp47: "mr-IN", name: "Marathi", nativeName: "मराठी", direction: "ltr" },
+  { code: "or", bcp47: "or-IN", name: "Odia", nativeName: "ଓଡ଼ିଆ", direction: "ltr" },
 ];
 
 export const DICTIONARIES: Record<SupportedLanguage, TranslationSchema> = {
@@ -37,6 +39,7 @@ export const DICTIONARIES: Record<SupportedLanguage, TranslationSchema> = {
   kn,
   bn,
   mr,
+  or,
 };
 
 /**

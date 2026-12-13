@@ -14,7 +14,7 @@ const FILES = [
   "labs", "languages", "meals", "milestones", "mood", "painLog", "phaseTips", "postpartum",
   "pregnancyLogs", "pregnancyWeeks", "readings", "reliefTips", "tablets", "triage", "weight", "wellness",
   "ml/cycleForecast", "ml/scoring", "chat/offline/knowledge", "chat/offline/postnatal",
-  "chat/offline/extract", "chat/safety", "chat/tone",
+  "chat/offline/extract", "chat/safety", "chat/tone", "chat/clientTranslateCache",
 ];
 const ASSETS = ["ml/risk_models.json"];
 
@@ -46,7 +46,7 @@ for (const a of ASSETS) {
   write(join(dest, a), readFileSync(join(src, a), "utf8"));
 }
 
-// Translations (8 languages) used for labels and copy
+// Translations (9 languages) used for labels and copy
 const tSrc = join(src, "translations");
 const tDest = join(dest, "translations");
 const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));

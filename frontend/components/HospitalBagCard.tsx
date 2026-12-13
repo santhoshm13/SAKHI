@@ -4,6 +4,7 @@ import { Check } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useUserDoc } from "@/hooks/useUserDoc";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 
 const GROUPS: { title: string; items: string[] }[] = [
   {
@@ -55,25 +56,30 @@ export default function HospitalBagCard({ weeks, className = "" }: { weeks: numb
     return { ...d, hospital_bag: list.includes(item) ? list.filter(x => x !== item) : [...list, item] };
   });
   const pct = Math.round((packed.length / TOTAL) * 100);
+  const subText = weeks >= 36 ? "Keep it by the door now." : `Aim to have it packed by week 36${weeks < 36 ? ` (${36 - weeks} weeks to go)` : ""}.`;
+  const countText = `${packed.length} of ${TOTAL} packed`;
+  const tx = useDynamicTranslations([
+    subText,
+    countText,
+    ...GROUPS.flatMap(g => [g.title, ...g.items]),
+  ]);
 
   return (
     <div className={`${panelCard} ${className}`}>
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <h3 className="text-xl font-semibold tracking-tight text-plum-900">{t("mom.hospitalBagTitle")}</h3>
-          <p className="text-xs text-ink-soft">
-            {weeks >= 36 ? "Keep it by the door now." : `Aim to have it packed by week 36${weeks < 36 ? ` (${36 - weeks} weeks to go)` : ""}.`}
-          </p>
+          <p className="text-xs text-ink-soft">{tx(subText)}</p>
         </div>
-        <p className="text-sm font-semibold text-plum-900 tabular-nums">{packed.length} of {TOTAL} packed</p>
+        <p className="text-sm font-semibold text-plum-900 tabular-nums">{tx(countText)}</p>
       </div>
-      <div className="mb-5 h-2 rounded-full bg-plum-900/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Bag packed">
+      <div className="mb-5 h-2 rounded-full bg-plum-900/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("mom.hospitalBagTitle")}>
         <div className="h-2 rounded-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${pct}%` }} />
       </div>
       <div className="grid gap-5 md:grid-cols-3">
         {GROUPS.map(g => (
           <div key={g.title}>
-            <p className="mb-2 text-sm font-semibold text-plum-900">{g.title}</p>
+            <p className="mb-2 text-sm font-semibold text-plum-900">{tx(g.title)}</p>
             <ul className="space-y-1.5">
               {g.items.map(item => {
                 const on = packed.includes(item);
@@ -84,7 +90,7 @@ export default function HospitalBagCard({ weeks, className = "" }: { weeks: numb
                       <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${on ? "border-emerald-500 bg-emerald-500 text-white" : "border-plum-900/25 bg-white"}`}>
                         {on && <Check weight="bold" className="h-3.5 w-3.5" />}
                       </span>
-                      <span className={on ? "text-ink-soft line-through" : "text-plum-900"}>{item}</span>
+                      <span className={on ? "text-ink-soft line-through" : "text-plum-900"}>{tx(item)}</span>
                     </button>
                   </li>
                 );

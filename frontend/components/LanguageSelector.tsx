@@ -143,12 +143,12 @@ export default function LanguageSelector({
           </div>
 
           <div className="flex items-center justify-between px-2 py-1 text-[11px] text-plum-900/50 border-b border-black/5 mb-1">
-            <span>8 Supported Languages</span>
+            <span>{INDIAN_LANGUAGES.length} Supported Languages</span>
             <span className="text-pink-600 font-medium">{filteredLanguages.length} available</span>
           </div>
 
           {/* Languages List */}
-          <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-0.5 pr-1">
+          <div className="max-h-96 overflow-y-auto custom-scrollbar space-y-0.5 pr-1">
             {filteredLanguages.length === 0 ? (
               <div className="py-6 text-center text-xs text-plum-900/50">
                 No matching language found.

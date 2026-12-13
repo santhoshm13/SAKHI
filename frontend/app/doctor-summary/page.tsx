@@ -4,19 +4,13 @@ import { useEffect, useState } from "react";
 import { Printer, ArrowLeft, FirstAidKit, WarningCircle, ChatCircleText } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 type Mode = "her" | "pregnancy";
 
-const getLocale = (lang: string) => {
-  const map: Record<string, string> = {
-    en: "en-GB", ta: "ta-IN", hi: "hi-IN", te: "te-IN",
-    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN"
-  };
-  return map[lang] || "en-GB";
-};
-
 const fmtDate = (d?: string | null, lang = "en") =>
-  d ? new Date(`${String(d).split("T")[0]}T00:00:00`).toLocaleDateString(getLocale(lang), { day: "numeric", month: "short", year: "numeric" }) : "—";
+  d ? formatLocalizedDate(`${String(d).split("T")[0]}T00:00:00`, lang, { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -36,7 +30,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function Screen({ title, data, detail, notScoredText, screeningAidText, tValue }: { title: string; data: any; detail?: string; notScoredText?: string; screeningAidText?: string; tValue?: (v: string) => string }) {
+function Screen({ title, data, detail, notScoredText, screeningAidText, tValue, tx }: { title: string; data: any; detail?: string; notScoredText?: string; screeningAidText?: string; tValue?: (v: string) => string; tx?: (s: string) => string }) {
   if (!data) return null;
   if (data.not_scored) {
     return (
@@ -45,7 +39,7 @@ function Screen({ title, data, detail, notScoredText, screeningAidText, tValue }
           <span className="text-sm font-semibold text-plum-900">{title}</span>
           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-plum-900/5 text-plum-900/60 border-plum-900/10">{notScoredText || "Not scored"}</span>
         </div>
-        <p className="text-xs text-plum-900/70 mt-1">{data.reason}</p>
+        <p className="text-xs text-plum-900/70 mt-1">{tx ? tx(data.reason) : data.reason}</p>
       </div>
     );
   }
@@ -58,10 +52,10 @@ function Screen({ title, data, detail, notScoredText, screeningAidText, tValue }
         <span className="text-sm font-semibold text-plum-900">{title}</span>
         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${tone}`}>{level}</span>
       </div>
-      {detail && <p className="text-xs text-plum-900/70 mt-1">{detail}</p>}
+      {detail && <p className="text-xs text-plum-900/70 mt-1">{tx ? tx(detail) : detail}</p>}
       {(data.clinical_flags || []).length > 0 && (
         <ul className="mt-1 text-xs text-plum-900/80 list-disc pl-4">
-          {data.clinical_flags.map((f: string) => <li key={f}>{f}</li>)}
+          {data.clinical_flags.map((f: string) => <li key={f}>{tx ? tx(f) : f}</li>)}
         </ul>
       )}
       {data.model && (
@@ -87,6 +81,36 @@ export default function DoctorSummaryPage() {
   const [days, setDays] = useState(90);
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const dynamicList = [
+    ...(data?.flags || []),
+    ...(data?.questions || []),
+    data?.screens?.pcos?.reason,
+    data?.screens?.pcos?.next_step,
+    ...(data?.screens?.pcos?.clinical_flags || []),
+    data?.screens?.thyroid?.reason,
+    data?.screens?.thyroid?.next_step,
+    ...(data?.screens?.thyroid?.clinical_flags || []),
+    data?.screens?.preeclampsia?.reason,
+    ...(data?.screens?.preeclampsia?.clinical_flags || []),
+    data?.screens?.gdm?.reason,
+    ...(data?.screens?.gdm?.clinical_flags || []),
+    ...(data?.labs || []).flatMap((l: any) => [l.label, l.note]),
+    ...(data?.appointments || []).map((a: any) => a.name),
+    ...(data?.tablets?.rows || []).flatMap((r: any) => [r.name, r.schedule]),
+    ...(data?.patient?.conditions || []),
+    data?.patient?.experience,
+    data?.postnatal?.age,
+    data?.postnatal?.delivery,
+    data?.postnatal?.sex,
+    data?.postnatal?.latestWeight?.band,
+    data?.postnatal?.vaccines?.next?.name,
+    data?.postnatal?.corrected,
+    "Baby", "Born", "Delivery", "Birth weight", "Latest weight", "Weight for age", "Vaccine visits done", "Next vaccines", "All done", "(overdue)",
+    "Preeclampsia / hypertensive risk", "Blood sugar risk",
+    "General diabetes model (trained on non-pregnant women) used as a guide; OGTT at 24 to 28 weeks diagnoses gestational diabetes.",
+    "Recovery check-ins in the last 2 weeks", "Known conditions",
+  ];
+  const tx = useDynamicTranslations(dynamicList);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -228,8 +252,8 @@ export default function DoctorSummaryPage() {
 
             <Section title={t("doctor.screeningResults")}>
               <div className="grid sm:grid-cols-2 gap-2">
-                <Screen title={t("doctor.pcosCriteria")} data={data.screens.pcos} detail={data.screens.pcos?.next_step} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} />
-                <Screen title={t("doctor.thyroidScreen")} data={data.screens.thyroid} detail={data.screens.thyroid?.next_step} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} />
+                <Screen title={t("doctor.pcosCriteria")} data={data.screens.pcos} detail={data.screens.pcos?.next_step} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tx={tx} />
+                <Screen title={t("doctor.thyroidScreen")} data={data.screens.thyroid} detail={data.screens.thyroid?.next_step} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tx={tx} />
               </div>
             </Section>
           </>
@@ -240,17 +264,17 @@ export default function DoctorSummaryPage() {
             {data.postnatal ? (
             <Section title={t("doctor.postnatalTitle")}>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <Stat label="Baby" value={[data.postnatal.babyName, data.postnatal.sex].filter(Boolean).join(", ") || "Baby"} />
-                <Stat label="Born" value={`${fmtDate(data.postnatal.birthDate, language)} (${data.postnatal.age})`} />
-                <Stat label="Delivery" value={data.postnatal.delivery} />
-                <Stat label="Birth weight" value={data.postnatal.birthWeight ? `${data.postnatal.birthWeight} kg` : null} />
-                <Stat label="Latest weight" value={data.postnatal.latestWeight ? `${data.postnatal.latestWeight.weight} kg (${fmtDate(data.postnatal.latestWeight.date, language)})` : null} />
-                <Stat label="Weight for age" value={data.postnatal.latestWeight?.band || null} />
-                <Stat label="Vaccine visits done" value={`${data.postnatal.vaccines.done} of ${data.postnatal.vaccines.total}`} />
-                <Stat label="Next vaccines" value={data.postnatal.vaccines.next ? `${data.postnatal.vaccines.next.name}, ${fmtDate(data.postnatal.vaccines.next.date, language)}${data.postnatal.vaccines.next.overdue ? " (overdue)" : ""}` : "All done"} />
+                <Stat label={tx("Baby")} value={[data.postnatal.babyName, tx(data.postnatal.sex)].filter(Boolean).join(", ") || tx("Baby")} />
+                <Stat label={tx("Born")} value={`${fmtDate(data.postnatal.birthDate, language)} (${tx(data.postnatal.age)})`} />
+                <Stat label={tx("Delivery")} value={tx(data.postnatal.delivery)} />
+                <Stat label={tx("Birth weight")} value={data.postnatal.birthWeight ? `${data.postnatal.birthWeight} kg` : null} />
+                <Stat label={tx("Latest weight")} value={data.postnatal.latestWeight ? `${data.postnatal.latestWeight.weight} kg (${fmtDate(data.postnatal.latestWeight.date, language)})` : null} />
+                <Stat label={tx("Weight for age")} value={data.postnatal.latestWeight?.band ? tx(data.postnatal.latestWeight.band) : null} />
+                <Stat label={tx("Vaccine visits done")} value={`${data.postnatal.vaccines.done} / ${data.postnatal.vaccines.total}`} />
+                <Stat label={tx("Next vaccines")} value={data.postnatal.vaccines.next ? `${tx(data.postnatal.vaccines.next.name)}, ${fmtDate(data.postnatal.vaccines.next.date, language)}${data.postnatal.vaccines.next.overdue ? ` ${tx("(overdue)")}` : ""}` : tx("All done")} />
               </div>
               <p className="text-xs text-plum-900/70 mt-2">
-                {data.postnatal.corrected ? `${data.postnatal.corrected}. ` : ""}Recovery check-ins in the last 2 weeks: {data.postnatal.recoveryChecks}. Known conditions: {data.patient.conditions.length ? data.patient.conditions.join(", ") : t("doctor.none")}
+                {data.postnatal.corrected ? `${tx(data.postnatal.corrected)}. ` : ""}{tx("Recovery check-ins in the last 2 weeks")}: {data.postnatal.recoveryChecks}. {tx("Known conditions")}: {data.patient.conditions.length ? data.patient.conditions.map((c: string) => tx(c)).join(", ") : t("doctor.none")}
               </p>
             </Section>
             ) : (
@@ -262,7 +286,7 @@ export default function DoctorSummaryPage() {
                 <Stat label={t("doctor.babyKicks")} value={data.vitals.avgKicks !== null ? `${data.vitals.avgKicks} / ${data.vitals.minKicks}` : null} />
               </div>
               <p className="text-xs text-plum-900/70 mt-2">
-                {data.patient.experience || ""}{data.patient.experience ? " · " : ""}{t("doctor.conditions")}: {data.patient.conditions.length ? data.patient.conditions.join(", ") : t("doctor.none")}
+                {data.patient.experience ? tx(data.patient.experience) : ""}{data.patient.experience ? " · " : ""}{t("doctor.conditions")}: {data.patient.conditions.length ? data.patient.conditions.map((c: string) => tx(c)).join(", ") : t("doctor.none")}
               </p>
             </Section>
             )}
@@ -303,8 +327,8 @@ export default function DoctorSummaryPage() {
             {!data.postnatal && (
             <Section title={t("doctor.screeningResults")}>
               <div className="grid sm:grid-cols-2 gap-2">
-                <Screen title="Preeclampsia / hypertensive risk" data={data.screens.preeclampsia} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tValue={tValue} />
-                <Screen title="Blood sugar risk" data={data.screens.gdm} detail="General diabetes model (trained on non-pregnant women) used as a guide; OGTT at 24 to 28 weeks diagnoses gestational diabetes." notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tValue={tValue} />
+                <Screen title={tx("Preeclampsia / hypertensive risk")} data={data.screens.preeclampsia} notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tValue={tValue} tx={tx} />
+                <Screen title={tx("Blood sugar risk")} data={data.screens.gdm} detail="General diabetes model (trained on non-pregnant women) used as a guide; OGTT at 24 to 28 weeks diagnoses gestational diabetes." notScoredText={t("doctor.notScored")} screeningAidText={t("doctor.screeningAid")} tValue={tValue} tx={tx} />
               </div>
             </Section>
             )}
@@ -312,7 +336,7 @@ export default function DoctorSummaryPage() {
             {data.appointments.length > 0 && (
               <Section title={t("doctor.appointments")}>
                 <p className="text-xs text-plum-900/80">
-                  {data.appointments.map((a: any) => `${a.completed ? "✓" : "○"} ${a.name} (${fmtDate(a.date, language)})`).join(" · ")}
+                  {data.appointments.map((a: any) => `${a.completed ? "✓" : "○"} ${tx(a.name)} (${fmtDate(a.date, language)})`).join(" · ")}
                 </p>
               </Section>
             )}
@@ -327,10 +351,10 @@ export default function DoctorSummaryPage() {
                   <tbody>
                     {data.labs.map((l: any) => (
                       <tr key={l.key} className="border-t border-plum-900/5 align-top">
-                        <td className="py-1 pr-2 font-medium">{l.label}</td>
+                        <td className="py-1 pr-2 font-medium">{tx(l.label)}</td>
                         <td className={`pr-2 tabular-nums ${l.status === "attention" || l.status === "urgent" ? "font-bold text-red-700" : ""}`}>{l.value}</td>
                         <td className="pr-2 text-plum-900/60">{fmtDate(l.date, language)}</td>
-                        <td className="text-plum-900/70">{l.note}</td>
+                        <td className="text-plum-900/70">{tx(l.note)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -349,7 +373,7 @@ export default function DoctorSummaryPage() {
                   <tbody>
                     {data.tablets.rows.map((tRow: any) => (
                       <tr key={tRow.name} className="border-t border-plum-900/5">
-                        <td className="py-1">{tRow.name}</td><td>{tRow.schedule}</td><td>{tRow.onTime}</td><td>{tRow.late}</td>
+                        <td className="py-1">{tx(tRow.name)}</td><td>{tx(tRow.schedule)}</td><td>{tRow.onTime}</td><td>{tRow.late}</td>
                         <td className={tRow.missed > 3 ? "font-bold text-red-700" : ""}>{tRow.missed}</td>
                       </tr>
                     ))}
@@ -363,14 +387,14 @@ export default function DoctorSummaryPage() {
                 <div className="flex gap-2 mb-2">
                   <WarningCircle weight="fill" className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <ul className="text-xs text-plum-900/85 list-disc pl-4">
-                    {data.flags.map((f: string) => <li key={f}>{f}</li>)}
+                    {data.flags.map((f: string) => <li key={f}>{tx(f)}</li>)}
                   </ul>
                 </div>
               )}
               <div className="flex gap-2">
                 <ChatCircleText weight="fill" className="w-4 h-4 text-pink-600 shrink-0 mt-0.5" />
                 <ul className="text-xs text-plum-900/85 list-disc pl-4">
-                  {data.questions.map((q: string) => <li key={q}>{q}</li>)}
+                  {data.questions.map((q: string) => <li key={q}>{tx(q)}</li>)}
                 </ul>
               </div>
             </Section>

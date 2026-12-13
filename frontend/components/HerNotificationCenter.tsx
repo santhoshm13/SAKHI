@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle, Clock, BellRinging, Trash, WarningCircle, Drop, Heartbeat, Brain, BellZ, Flower, Calendar } from '@phosphor-icons/react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDynamicTranslations } from '@/hooks/useDynamicTranslations';
+import { formatLocalizedDate, formatLocalizedTime } from '@/lib/formatDate';
 import { HerReminder, HerNotificationPreferences } from '@/hooks/useHerNotifications';
 
 interface NotificationCenterProps {
@@ -22,8 +24,9 @@ export default function HerNotificationCenter({
   isOpen, onClose, preferences, reminders,
   onToggleMaster, onUpdatePref, onMarkCompleted, onSnooze, onDelete
 }: NotificationCenterProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'upcoming' | 'missed' | 'completed' | 'settings'>('upcoming');
+  const tx = useDynamicTranslations(reminders.flatMap(r => [r.title, r.message]));
 
   const tabNames: Record<string, string> = {
     upcoming: t("notifications.upcoming"),
@@ -117,7 +120,7 @@ export default function HerNotificationCenter({
                     <div className="space-y-4">
                       {['period_alerts', 'fertile_alerts', 'daily_checkins', 'health_tips'].map(key => (
                         <div key={key} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-black/5">
-                          <span className="font-medium capitalize text-plum-900">{key.replace('_', ' ')}</span>
+                          <span className="font-medium text-plum-900">{t(`notifications.prefs.${key}`, key.replace('_', ' '))}</span>
                           <button 
                             onClick={() => onUpdatePref(key as keyof HerNotificationPreferences, !preferences[key as keyof HerNotificationPreferences])}
                             className={`w-12 h-6 rounded-full p-1 transition-colors ${preferences[key as keyof HerNotificationPreferences] ? 'bg-purple-400' : 'bg-gray-200'}`}
@@ -139,26 +142,26 @@ export default function HerNotificationCenter({
                           <div className="flex gap-4">
                             <div className="mt-1">{getIcon(reminder.category)}</div>
                             <div className="flex-1">
-                              <h4 className="font-medium text-plum-900">{reminder.title}</h4>
-                              <p className="text-sm text-plum-900/70 mt-1">{reminder.message}</p>
+                              <h4 className="font-medium text-plum-900">{tx(reminder.title)}</h4>
+                              <p className="text-sm text-plum-900/70 mt-1">{tx(reminder.message)}</p>
                               
                               <div className="mt-3 flex items-center gap-3 text-xs text-plum-900/50">
                                 {reminder.status === 'snoozed' ? (
-                                  <span className="text-amber-500 font-medium">Snoozed until {new Date(reminder.snoozedUntil || 0).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                  <span className="text-amber-500 font-medium">{t("notifications.snoozedUntil", { time: formatLocalizedTime(reminder.snoozedUntil || 0, language) })}</span>
                                 ) : (
-                                  <span>Due: {new Date(reminder.scheduledTime).toLocaleString([], {hour: '2-digit', minute:'2-digit', month: 'short', day: 'numeric'})}</span>
+                                  <span>{t("notifications.dueAt", { time: `${formatLocalizedDate(reminder.scheduledTime, language, { month: 'short', day: 'numeric' })}, ${formatLocalizedTime(reminder.scheduledTime, language)}` })}</span>
                                 )}
                               </div>
 
                               {(activeTab === 'upcoming' || activeTab === 'missed') && (
                                 <div className="mt-4 flex gap-2">
                                   <button onClick={() => onMarkCompleted(reminder.id)} className="flex-1 py-2 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium hover:bg-purple-200 flex items-center justify-center gap-1">
-                                    <CheckCircle weight="bold" /> Done
+                                    <CheckCircle weight="bold" /> {t("mobile.done", "Done")}
                                   </button>
                                   <button onClick={() => onSnooze(reminder.id, 1)} className="flex-1 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 flex items-center justify-center gap-1">
-                                    <Clock weight="bold" /> Snooze 1h
+                                    <Clock weight="bold" /> {t("mobile.snooze1h", "Snooze 1h")}
                                   </button>
-                                  <button onClick={() => onDelete(reminder.id)} className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-100">
+                                  <button onClick={() => onDelete(reminder.id)} aria-label={t("mobile.deleteReminder", "Delete reminder")} className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-100">
                                     <Trash weight="bold" />
                                   </button>
                                 </div>

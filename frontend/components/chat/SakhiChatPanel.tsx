@@ -4,28 +4,29 @@ import { Microphone, SpeakerHigh, SpeakerSlash, Trash, Waveform, WifiSlash, Lock
 import ChatMarkdown from "./ChatMarkdown";
 import { useLanguage } from "@/context/LanguageContext";
 import { detectLanguageFromScript, getLanguage } from "@/lib/languages";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import type { SakhiChat, Engine } from "@/hooks/useSakhiChat";
 
 export interface QuickReply { label: string; text: string; send?: boolean }
 
-const ENGINE_TAG: Partial<Record<Engine, { label: string; icon: React.ReactNode }>> = {
-  offline: { label: "Simple mode", icon: <WifiSlash size={11} /> },
-  local: { label: "Private AI", icon: <LockSimple size={11} /> },
-  safety: { label: "Safety guidance", icon: <ShieldCheck size={11} weight="fill" /> },
-  guard: { label: "Health topics only", icon: <ShieldCheck size={11} /> },
+const ENGINE_TAG_META: Partial<Record<Engine, { key: string; icon: React.ReactNode }>> = {
+  offline: { key: "chat.engineOffline", icon: <WifiSlash size={11} /> },
+  local: { key: "chat.engineLocal", icon: <LockSimple size={11} /> },
+  safety: { key: "chat.engineSafety", icon: <ShieldCheck size={11} weight="fill" /> },
+  guard: { key: "chat.engineGuard", icon: <ShieldCheck size={11} /> },
 };
 
-const NOTICE: Record<string, string> = {
-  "daily-limit": "You've used today's AI replies, so Sakhi is in simple mode until tomorrow. Logging still works.",
-  private: "Private mode is on: your chats aren't sent to Google.",
-  "no-consent": "AI processing is off in your privacy choices, so Sakhi uses simple mode.",
-  unavailable: "Sakhi's AI is busy right now, so she's answering in simple mode. Logging still works.",
-  "no-key": "Sakhi is in simple mode: she can log what you tell her and give basic guidance.",
-  "english-only": "Sakhi is in simple mode, which replies in English for now. Your readings are still saved.",
+const NOTICE_KEY: Record<string, string> = {
+  "daily-limit": "chat.noticeDailyLimit",
+  private: "chat.noticePrivate",
+  "no-consent": "chat.noticeNoConsent",
+  unavailable: "chat.noticeUnavailable",
+  "no-key": "chat.noticeNoKey",
+  "english-only": "chat.noticeEnglishOnly",
 };
 
 /** "Today", "Yesterday" or "18 Nov" for a message's time; undefined when unknown. */
-function formatDayLabel(at: string | undefined, t: (k: string) => string, locale: string): string | undefined {
+function formatDayLabel(at: string | undefined, t: (k: string) => string, lang: string): string | undefined {
   if (!at) return undefined;
   const d = new Date(at);
   if (isNaN(d.getTime())) return undefined;
@@ -34,7 +35,7 @@ function formatDayLabel(at: string | undefined, t: (k: string) => string, locale
   const y = new Date(now); y.setDate(now.getDate() - 1);
   if (key(d) === key(now)) return t("common.today");
   if (key(d) === key(y)) return t("common.yesterday");
-  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  return formatLocalizedDate(d, lang, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
 
 interface Props {
@@ -47,7 +48,6 @@ interface Props {
 
 export default function SakhiChatPanel({ chat, emptyState, headerText, headerAction, quickReplies = [] }: Props) {
   const { language, t } = useLanguage();
-  const locale = getLanguage(language).bcp47 || "en-IN";
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +86,7 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
 
   const showChips = !chat.isLoading && !chat.listening && quickReplies.length > 0
     && (chat.messages.length === 0 || chat.messages[chat.messages.length - 1].role === "assistant");
-  const notice = chat.notice ? NOTICE[chat.notice] : null;
+  const notice = chat.notice && NOTICE_KEY[chat.notice] ? t(NOTICE_KEY[chat.notice]) : null;
 
   const isTextRtl = (text: string): boolean => {
     const code = detectLanguageFromScript(text);
@@ -134,6 +134,12 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
         </div>
       )}
 
+      {chat.isTranslatingHistory && (
+        <div className="mb-2 shrink-0 rounded-xl bg-pink-50/80 border border-pink-200/60 px-3 py-1.5 text-[11px] sm:text-xs text-pink-700 animate-pulse">
+          {t("chat.translatingHistory")}
+        </div>
+      )}
+
       {notice && (
         <div className="mb-2 shrink-0 rounded-xl bg-amber-50/90 border border-amber-200/70 px-3 py-1.5 text-[11px] sm:text-xs text-amber-900">{notice}</div>
       )}
@@ -141,10 +147,10 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
       <div ref={scrollRef} onScroll={onScroll} className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar mb-3 flex flex-col gap-3 sm:gap-4 pr-2 [&>*]:shrink-0" aria-live="polite">
         {chat.messages.length === 0 && emptyState}
         {chat.messages.map((m, i) => {
-          const tag = m.role === "assistant" && m.engine ? ENGINE_TAG[m.engine] : undefined;
+          const tagMeta = m.role === "assistant" && m.engine ? ENGINE_TAG_META[m.engine] : undefined;
           const rtl = isTextRtl(m.text);
-          const day = formatDayLabel(m.at, t, locale);
-          const showDay = day && day !== formatDayLabel(chat.messages[i - 1]?.at, t, locale);
+          const day = formatDayLabel(m.at, t, language);
+          const showDay = day && day !== formatDayLabel(chat.messages[i - 1]?.at, t, language);
           return (
             <React.Fragment key={m.id}>
             {showDay && (
@@ -164,9 +170,9 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
               }`}
             >
               {m.role === "assistant" ? <ChatMarkdown text={m.text} /> : m.text}
-              {tag && (
+              {tagMeta && (
                 <span className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-wide text-plum-900/45">
-                  {tag.icon} {tag.label}
+                  {tagMeta.icon} {t(tagMeta.key)}
                 </span>
               )}
             </div>
@@ -179,7 +185,7 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
           </div>
         )}
         {chat.isLoading && (
-          <div className="bg-white/90 text-plum-900 self-start rounded-2xl rounded-tl-sm p-3 sm:p-4 shadow-sm border border-white/40 flex gap-1.5 items-center" aria-label="Sakhi is typing">
+          <div className="bg-white/90 text-plum-900 self-start rounded-2xl rounded-tl-sm p-3 sm:p-4 shadow-sm border border-white/40 flex gap-1.5 items-center" aria-label={t("chat.typingAria")}>
             {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
           </div>
         )}
@@ -223,10 +229,11 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
         <div className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
-            onClick={chat.isSpeaking ? chat.stopSpeaking : chat.toggleAutoPlayVoice}
+            onClick={chat.toggleAutoPlayVoice}
+            aria-pressed={chat.autoPlayVoice}
             className={`p-2 sm:p-2.5 rounded-full transition-colors duration-300 ${chat.autoPlayVoice ? "bg-pink-100 text-pink-600 hover:bg-pink-200" : "bg-gray-100 text-gray-400 hover:bg-gray-200"}`}
-            title={chat.isSpeaking ? t("chat.stopListening") : chat.autoPlayVoice ? t("chat.voiceRepliesOn") : t("chat.voiceRepliesOff")}
-            aria-label={chat.isSpeaking ? "Stop speaking" : "Toggle voice replies"}
+            title={chat.autoPlayVoice ? t("chat.voiceRepliesOn") : t("chat.voiceRepliesOff")}
+            aria-label={chat.autoPlayVoice ? t("chat.voiceRepliesOn") : t("chat.voiceRepliesOff")}
           >
             {chat.autoPlayVoice ? <SpeakerHigh weight="fill" className="w-4 h-4 sm:w-5 sm:h-5" /> : <SpeakerSlash weight="fill" className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
@@ -237,7 +244,7 @@ export default function SakhiChatPanel({ chat, emptyState, headerText, headerAct
               className={`p-2 sm:p-2.5 rounded-full transition-colors duration-300 ${chat.handsFree ? "bg-pink-500 text-white" : "bg-plum-900/5 text-plum-900/70 hover:bg-pink-100 hover:text-pink-600"}`}
               title={chat.handsFree ? t("chat.handsFreeOn") : t("chat.handsFreeOff")}
               aria-pressed={chat.handsFree}
-              aria-label="Hands-free conversation"
+              aria-label={chat.handsFree ? t("chat.handsFreeOn") : t("chat.handsFreeOff")}
             >
               <Waveform weight={chat.handsFree ? "bold" : "regular"} className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>

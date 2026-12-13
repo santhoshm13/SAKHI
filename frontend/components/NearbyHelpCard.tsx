@@ -3,12 +3,18 @@
 import { MapPin, Phone } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 
 /** Google Maps searches near her. Maps uses the phone's own location; Sakhi never sees it. */
 export const mapsSearch = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 
 export default function NearbyHelpCard({ mode, className = "" }: { mode: "her" | "pregnancy"; className?: string }) {
   const { t } = useLanguage();
+  const tx = useDynamicTranslations([
+    "Free ambulance for pregnancy",
+    "Women's helpline",
+    "Opens Google Maps with places near you. Sakhi doesn't see or keep your location.",
+  ]);
 
   const places = [
     { q: "government hospital near me", label: t("nearby.govHospital") },
@@ -20,9 +26,9 @@ export default function NearbyHelpCard({ mode, className = "" }: { mode: "her" |
 
   const lines = [
     { n: "108", label: t("nearby.call108") },
-    ...(mode === "pregnancy" ? [{ n: "102", label: "Free ambulance for pregnancy" }] : []),
+    ...(mode === "pregnancy" ? [{ n: "102", label: tx("Free ambulance for pregnancy") }] : []),
     { n: "104", label: t("nearby.call104") },
-    { n: "181", label: "Women's helpline" },
+    { n: "181", label: tx("Women's helpline") },
   ];
 
   return (
@@ -31,7 +37,7 @@ export default function NearbyHelpCard({ mode, className = "" }: { mode: "her" |
         <MapPin weight="duotone" className="h-5 w-5 text-blush-500" aria-hidden="true" />
         <h3 id="nearby-title" className="text-xl font-semibold tracking-tight text-plum-900">{t("nearby.title")}</h3>
       </div>
-      <p className="text-xs text-ink-soft mb-4">Opens Google Maps with places near you. Sakhi doesn&apos;t see or keep your location.</p>
+      <p className="text-xs text-ink-soft mb-4">{tx("Opens Google Maps with places near you. Sakhi doesn't see or keep your location.")}</p>
       <div className="flex flex-wrap gap-2">
         {places.map(p => (
           <a key={p.q} href={mapsSearch(p.q)} target="_blank" rel="noopener noreferrer"

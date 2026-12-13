@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, ReferenceLine
 } from "recharts";
@@ -111,16 +112,17 @@ export const BabyGrowthTimeline = ({ weeks }: { weeks: number }) => {
   const { t } = useLanguage();
   const fruits = [
     // Matches sizeFor() in lib/chat/offline/knowledge.ts so the chat and the timeline agree
-    { w: 8, fruit: "🫘 Rajma bean" },
-    { w: 12, fruit: "🍋 Lime" },
-    { w: 16, fruit: "🥑 Avocado" },
-    { w: 20, fruit: "🍌 Banana" },
-    { w: 24, fruit: "🌽 Corn cob" },
-    { w: 28, fruit: "🍆 Brinjal" },
-    { w: 32, fruit: "🥥 Coconut" },
-    { w: 36, fruit: "🍈 Large papaya" },
-    { w: 40, fruit: "🍉 Watermelon" }
+    { w: 8, emoji: "🫘", label: "Rajma bean" },
+    { w: 12, emoji: "🍋", label: "Lime" },
+    { w: 16, emoji: "🥑", label: "Avocado" },
+    { w: 20, emoji: "🍌", label: "Banana" },
+    { w: 24, emoji: "🌽", label: "Corn cob" },
+    { w: 28, emoji: "🍆", label: "Brinjal" },
+    { w: 32, emoji: "🥥", label: "Coconut" },
+    { w: 36, emoji: "🍈", label: "Large papaya" },
+    { w: 40, emoji: "🍉", label: "Watermelon" }
   ];
+  const tx = useDynamicTranslations(fruits.map(f => f.label));
 
   return (
     <div className="flex gap-4 overflow-x-auto custom-scrollbar pb-3 pt-2">
@@ -142,8 +144,8 @@ export const BabyGrowthTimeline = ({ weeks }: { weeks: number }) => {
             }`}
           >
             <span className={`text-[11px] sm:text-xs font-bold ${isCurrent ? "text-pink-700" : "text-plum-900/60"}`}>{t("pregnancy.week")} {f.w}</span>
-            <span className="text-2xl sm:text-3xl mt-0.5 sm:mt-1 select-none">{f.fruit.split(" ")[0]}</span>
-            <span className="text-[10px] sm:text-[11px] font-semibold text-plum-900/55 mt-0.5 sm:mt-1 truncate max-w-[72px] sm:max-w-[86px]">{f.fruit.split(" ").slice(1).join(" ")}</span>
+            <span className="text-2xl sm:text-3xl mt-0.5 sm:mt-1 select-none">{f.emoji}</span>
+            <span className="text-[10px] sm:text-[11px] font-semibold text-plum-900/55 mt-0.5 sm:mt-1 truncate max-w-[72px] sm:max-w-[86px]">{tx(f.label)}</span>
           </motion.div>
         );
       })}
@@ -153,6 +155,7 @@ export const BabyGrowthTimeline = ({ weeks }: { weeks: number }) => {
 
 // C. Weight Gain
 export const WeightGainChart = ({ data }: { data: any[] }) => {
+  const { t } = useLanguage();
   const validLogs = (data || []).filter(l => typeof l.weight === 'number' && !isNaN(l.weight));
   if (validLogs.length === 0) {
     return <EmptyChartState icon="⚖️" />;
@@ -184,7 +187,7 @@ export const WeightGainChart = ({ data }: { data: any[] }) => {
           <Line 
             type="monotone" 
             dataKey="weight" 
-            name="Weight (kg)" 
+            name={t("charts.weightKg")} 
             stroke="url(#weightGrad)" 
             strokeWidth={3.5} 
             dot={{ r: 4, fill: "#0ea5e9", stroke: "#ffffff", strokeWidth: 2 }} 
@@ -201,6 +204,7 @@ export const WeightGainChart = ({ data }: { data: any[] }) => {
 
 // D. Blood Pressure
 export const BloodPressureChart = ({ data }: { data: any[] }) => {
+  const { t } = useLanguage();
   const validLogs = (data || []).filter(l => typeof l.blood_pressure_systolic === 'number' && typeof l.blood_pressure_diastolic === 'number');
   if (validLogs.length === 0) {
     return <EmptyChartState icon="🩺" />;
@@ -225,12 +229,12 @@ export const BloodPressureChart = ({ data }: { data: any[] }) => {
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="date" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
           <YAxis domain={[50, 160]} stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
-          <ReferenceLine y={140} stroke="#ef4444" strokeDasharray="3 3" label={{ position: 'top', value: 'High Threshold (140)', fill: '#ef4444', fontSize: 10 }} />
+          <ReferenceLine y={140} stroke="#ef4444" strokeDasharray="3 3" label={{ position: 'top', value: t("charts.bpHighThreshold"), fill: '#ef4444', fontSize: 10 }} />
           <Tooltip content={<CustomTooltip />} />
           <Line 
             type="monotone" 
             dataKey="systolic" 
-            name="Systolic" 
+            name={t("charts.systolic")} 
             stroke="url(#bpSystolicGrad)" 
             strokeWidth={3.5} 
             dot={{ r: 5, fill: "#ef4444", stroke: "#ffffff", strokeWidth: 2 }}
@@ -242,7 +246,7 @@ export const BloodPressureChart = ({ data }: { data: any[] }) => {
           <Line 
             type="monotone" 
             dataKey="diastolic" 
-            name="Diastolic" 
+            name={t("charts.diastolic")} 
             stroke="url(#bpDiastolicGrad)" 
             strokeWidth={3.5} 
             dot={{ r: 5, fill: "#3b82f6", stroke: "#ffffff", strokeWidth: 2 }}
@@ -259,6 +263,7 @@ export const BloodPressureChart = ({ data }: { data: any[] }) => {
 
 // E. Blood Sugar
 export const BloodSugarChart = ({ data }: { data: any[] }) => {
+  const { t } = useLanguage();
   const validLogs = (data || []).filter(l => typeof l.blood_sugar === 'number');
   if (validLogs.length === 0) {
     return <EmptyChartState icon="🩸" />;
@@ -282,12 +287,12 @@ export const BloodSugarChart = ({ data }: { data: any[] }) => {
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="date" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
           <YAxis domain={[60, 150]} stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
-          <ReferenceLine y={95} stroke="#10b981" strokeDasharray="3 3" label={{ position: 'top', value: 'Fasting Target (95)', fill: '#10b981', fontSize: 10, fontWeight: 'bold' }} />
+          <ReferenceLine y={95} stroke="#10b981" strokeDasharray="3 3" label={{ position: 'top', value: t("charts.sugarFastingTarget"), fill: '#10b981', fontSize: 10, fontWeight: 'bold' }} />
           <Tooltip content={<CustomTooltip />} />
           <Area 
             type="monotone" 
             dataKey="sugar" 
-            name="Blood Sugar" 
+            name={t("charts.bloodSugar")} 
             stroke="#f59e0b" 
             strokeWidth={3}
             fillOpacity={1} 
@@ -304,6 +309,7 @@ export const BloodSugarChart = ({ data }: { data: any[] }) => {
 
 // F. Baby Movement Count
 export const BabyMovementChart = ({ data }: { data: any[] }) => {
+  const { t } = useLanguage();
   const validLogs = (data || []).filter(l => {
     if (!l.baby_movement) return false;
     if (typeof l.baby_movement === 'number') return l.baby_movement > 0;
@@ -357,7 +363,7 @@ export const BabyMovementChart = ({ data }: { data: any[] }) => {
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(244,114,182,0.12)' }} />
           <Bar 
             dataKey="morning" 
-            name="Morning" 
+            name={t("charts.morning")} 
             stackId="a" 
             fill="url(#kicksMorningGrad)" 
             isAnimationActive={true}
@@ -366,7 +372,7 @@ export const BabyMovementChart = ({ data }: { data: any[] }) => {
           />
           <Bar 
             dataKey="afternoon" 
-            name="Afternoon / Kicks" 
+            name={t("charts.afternoonKicks")} 
             stackId="a" 
             fill="url(#kicksAfternoonGrad)" 
             isAnimationActive={true}
@@ -375,7 +381,7 @@ export const BabyMovementChart = ({ data }: { data: any[] }) => {
           />
           <Bar 
             dataKey="night" 
-            name="Night" 
+            name={t("charts.night")} 
             stackId="a" 
             fill="url(#kicksNightGrad)" 
             radius={[8, 8, 0, 0]} 
@@ -397,6 +403,8 @@ export const AppointmentTimeline = ({
   appointments: any[];
   onToggleAppointment?: (index: number) => void;
 }) => {
+  const { t } = useLanguage();
+  const tx = useDynamicTranslations((appointments || []).flatMap(a => [a?.name, a?.date]));
   if (!appointments || appointments.length === 0) {
     return <EmptyChartState icon="📅" />;
   }
@@ -414,7 +422,7 @@ export const AppointmentTimeline = ({
               ? "bg-emerald-50/50 border-emerald-200/60 shadow-sm" 
               : "bg-white/80 border-pink-100/90 shadow-[0_2px_12px_rgba(244,114,182,0.06)] hover:border-pink-300"
           }`}
-          title={apt.completed ? "Click to mark as pending" : "Click to mark as completed"}
+          title={apt.completed ? t("charts.clickMarkPending") : t("charts.clickMarkCompleted")}
         >
           <div className="flex items-center gap-3">
             <div 
@@ -436,11 +444,11 @@ export const AppointmentTimeline = ({
                   ? "text-plum-900/40 line-through" 
                   : "text-plum-900"
               }`}>
-                {apt.name}
+                {tx(apt.name)}
               </div>
               {apt.date && apt.date !== "Upcoming" && (
                 <div className="text-xs text-plum-900/50 mt-0.5">
-                  {apt.date}
+                  {tx(apt.date)}
                 </div>
               )}
             </div>
@@ -451,7 +459,7 @@ export const AppointmentTimeline = ({
               ? "bg-emerald-100 text-emerald-700" 
               : "bg-pink-100 text-pink-700 border border-pink-200/60"
           }`}>
-            {apt.completed ? "Done" : "Pending"}
+            {apt.completed ? t("charts.done") : t("charts.pending")}
           </span>
         </motion.div>
       ))}
@@ -461,18 +469,20 @@ export const AppointmentTimeline = ({
 
 // H. Mood Tracker
 export const MoodTrackerChart = ({ data }: { data: any[] }) => {
+  const { t, tValue } = useLanguage();
   const validLogs = (data || []).filter(l => l.mood);
   if (validLogs.length === 0) {
     return <EmptyChartState icon="🌸" />;
   }
 
   const moodScore: any = { "Happy": 4, "Calm": 3, "Fatigued": 2, "Anxious": 1, "Irritable": 0, "Nauseous": 1 };
+  const moodTicks: Record<number, string> = { 4: "Happy", 3: "Calm", 2: "Fatigued", 1: "Anxious", 0: "Irritable" };
   const moodColors: any = { 4: "#34d399", 3: "#60a5fa", 2: "#94a3b8", 1: "#fbbf24", 0: "#ef4444" };
   
   const chartData = validLogs.slice(-14).map(log => ({
     date: new Date(log.log_date).getDate().toString(),
     moodVal: moodScore[log.mood] !== undefined ? moodScore[log.mood] : 3,
-    moodName: log.mood
+    moodName: tValue(log.mood)
   }));
 
   return (
@@ -486,12 +496,12 @@ export const MoodTrackerChart = ({ data }: { data: any[] }) => {
         <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="date" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
-          <YAxis domain={[0, 4]} ticks={[0,1,2,3,4]} stroke={chartConfig.text} opacity={0.6} fontSize={10} tickLine={false} axisLine={false} tickFormatter={(val) => Object.keys(moodScore).find(k => moodScore[k] === val) || ""} />
+          <YAxis width={72} domain={[0, 4]} ticks={[0,1,2,3,4]} stroke={chartConfig.text} opacity={0.6} fontSize={10} tickLine={false} axisLine={false} tickFormatter={(val) => moodTicks[val] ? tValue(moodTicks[val]) : ""} />
           <Tooltip content={<CustomTooltip />} />
           <Line 
             type="stepAfter" 
             dataKey="moodVal" 
-            name="Mood" 
+            name={t("charts.mood")} 
             stroke="#818cf8" 
             strokeWidth={3} 
             dot={(props: any) => {
@@ -511,15 +521,16 @@ export const MoodTrackerChart = ({ data }: { data: any[] }) => {
 
 // I. Nutrition Score
 export const NutritionScoreChart = ({ nutrition }: { nutrition: any }) => {
+  const { t } = useLanguage();
   if (!nutrition || Object.values(nutrition).every(v => !v || v === 0)) {
     return <EmptyChartState icon="🥗" />;
   }
 
   const data = [
-    { name: 'Protein', value: nutrition.protein || 0, fill: '#ec4899' },
-    { name: 'Iron', value: nutrition.iron || 0, fill: '#ef4444' },
-    { name: 'Calcium', value: nutrition.calcium || 0, fill: '#eab308' },
-    { name: 'Water', value: nutrition.water || 0, fill: '#3b82f6' }
+    { name: t("charts.protein"), value: nutrition.protein || 0, fill: '#ec4899' },
+    { name: t("charts.iron"), value: nutrition.iron || 0, fill: '#ef4444' },
+    { name: t("charts.calcium"), value: nutrition.calcium || 0, fill: '#eab308' },
+    { name: t("charts.water"), value: nutrition.water || 0, fill: '#3b82f6' }
   ];
 
   return (
@@ -554,6 +565,7 @@ export const NutritionScoreChart = ({ nutrition }: { nutrition: any }) => {
 
 // J. Sleep Graph
 export const PregnancySleepGraph = ({ data }: { data: any[] }) => {
+  const { t } = useLanguage();
   const validLogs = (data || []).filter(l => l.sleep_hours !== null && l.sleep_hours !== undefined && !isNaN(Number(l.sleep_hours)));
   if (validLogs.length === 0) {
     return <EmptyChartState icon="🌙" />;
@@ -582,7 +594,7 @@ export const PregnancySleepGraph = ({ data }: { data: any[] }) => {
           <Area 
             type="monotone" 
             dataKey="sleep" 
-            name="Sleep (Hours)" 
+            name={t("charts.sleepHours")} 
             stroke="#8b5cf6" 
             strokeWidth={3}
             fillOpacity={1} 

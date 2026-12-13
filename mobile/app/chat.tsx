@@ -8,7 +8,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CaretLeft, ChatsCircle, LockSimple, NotePencil, PaperPlaneRight, ShieldCheck, SpeakerHigh, SpeakerSlash, Trash, WifiSlash, type Icon } from "phosphor-react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +23,8 @@ import { useT } from "@/lib/i18n";
 import { call } from "@/lib/links";
 import { queryKeys } from "@/lib/queryKeys";
 import { getJSON, setJSON } from "@/lib/storage";
+import { CHAT_TX_CACHE_KEY, needsTranslation, txCacheKey } from "@/lib/shared/chat/clientTranslateCache";
+import type { SupportedLangCode } from "@/lib/shared/languages";
 import { TW } from "@/lib/tw";
 import { getVoiceEnabled, setVoiceEnabled, speak, stopSpeaking } from "@/lib/voice";
 import { palette } from "@/theme";
@@ -38,6 +40,7 @@ interface Msg {
   text: string;
   engine?: string;
   at?: string;
+  sourceLang?: SupportedLangCode;
 }
 interface Quick {
   label: string;
@@ -64,19 +67,19 @@ function toPast(msgs: Msg[]): Past | null {
 let seq = 0;
 const newId = () => `m${++seq}-${Math.random().toString(36).slice(2, 7)}`;
 const nowIso = () => new Date().toISOString();
-const ENGINE_TAG: Record<string, { label: string; icon: Icon }> = {
-  offline: { label: "Simple mode", icon: WifiSlash },
-  local: { label: "Private AI", icon: LockSimple },
-  safety: { label: "Safety guidance", icon: ShieldCheck },
-  guard: { label: "Health topics only", icon: ShieldCheck },
+const ENGINE_TAG: Record<string, { key: string; icon: Icon }> = {
+  offline: { key: "chat.engineOffline", icon: WifiSlash },
+  local: { key: "chat.engineLocal", icon: LockSimple },
+  safety: { key: "chat.engineSafety", icon: ShieldCheck },
+  guard: { key: "chat.engineGuard", icon: ShieldCheck },
 };
 const NOTICE: Record<string, string> = {
-  "daily-limit": "You've used today's AI replies, so Sakhi is in simple mode until tomorrow. Logging still works.",
-  private: "Private mode is on: your chats aren't sent to Google.",
-  "no-consent": "AI processing is off in your privacy choices, so Sakhi uses simple mode.",
-  unavailable: "Sakhi's AI is busy right now, so she's answering in simple mode. Logging still works.",
-  "no-key": "Sakhi is in simple mode: she can log what you tell her and give basic guidance.",
-  "english-only": "Sakhi is in simple mode, which replies in English for now. Your readings are still saved.",
+  "daily-limit": "chat.noticeDailyLimit",
+  private: "chat.noticePrivate",
+  "no-consent": "chat.noticeNoConsent",
+  unavailable: "chat.noticeUnavailable",
+  "no-key": "chat.noticeNoKey",
+  "english-only": "chat.noticeEnglishOnly",
 };
 
 export default function ChatScreen() {
@@ -89,6 +92,7 @@ export default function ChatScreen() {
   const name = p.name || undefined;
 
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [txMap, setTxMap] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [serverStores, setServerStores] = useState(true);
   const [input, setInput] = useState("");
@@ -100,9 +104,22 @@ export default function ChatScreen() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const listRef = useRef<FlatList<Msg>>(null);
   const messagesRef = useRef(messages);
+  const txMapRef = useRef(txMap);
+  const txSeqRef = useRef(0);
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+  useEffect(() => {
+    txMapRef.current = txMap;
+  }, [txMap]);
+
+  useEffect(() => {
+    void getJSON<Record<string, string>>(CHAT_TX_CACHE_KEY, {}).then((saved) => {
+      if (saved && typeof saved === "object") {
+        setTxMap((prev) => ({ ...saved, ...prev }));
+      }
+    });
+  }, []);
 
   useEffect(() => {
     void getVoiceEnabled().then(setVoiceOn);
@@ -144,6 +161,55 @@ export default function ChatScreen() {
     if (loaded && !serverStores) void setJSON(localKey(mode), messages.slice(-100));
   }, [messages, serverStores, mode, loaded]);
 
+  useEffect(() => {
+    const targetLang = (meta.code || language || "en") as SupportedLangCode;
+    const seq = ++txSeqRef.current;
+    const pending: Array<{ key: string; role: "user" | "assistant"; text: string }> = [];
+    const seen = new Set<string>();
+    const cache = txMapRef.current;
+
+    for (const m of messages) {
+      if (!needsTranslation(m.text, targetLang, m.sourceLang)) continue;
+      const cKey = txCacheKey(targetLang, m.text);
+      if (cache[cKey] || seen.has(cKey)) continue;
+      seen.add(cKey);
+      pending.push({ key: cKey, role: m.role, text: m.text });
+    }
+    if (!pending.length) return;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await apiFetch<{ translations?: Record<string, string> }>("/api/chat-translate", {
+          method: "POST",
+          body: JSON.stringify({ targetLang, items: pending.slice(-40) }),
+        });
+        if (cancelled || txSeqRef.current !== seq) return;
+        const returned = res?.translations;
+        if (returned && typeof returned === "object" && Object.keys(returned).length > 0) {
+          setTxMap((prev) => {
+            const next = { ...prev, ...returned };
+            const entries = Object.entries(next);
+            const trimmed = entries.length > 300 ? Object.fromEntries(entries.slice(-300)) : next;
+            void setJSON(CHAT_TX_CACHE_KEY, trimmed);
+            return trimmed;
+          });
+        }
+      } catch { /* offline: display original message text */ }
+    })();
+
+    return () => { cancelled = true; };
+  }, [messages, meta.code, language]);
+
+  const displayedMessages = useMemo<Msg[]>(() => {
+    const targetLang = (meta.code || language || "en") as SupportedLangCode;
+    return messages.map((m) => {
+      if (!needsTranslation(m.text, targetLang, m.sourceLang)) return m;
+      const hit = txMap[txCacheKey(targetLang, m.text)];
+      return hit ? { ...m, text: hit } : m;
+    });
+  }, [messages, txMap, meta.code, language]);
+
   const say = useCallback(
     async (text: string) => {
       if (!(await getVoiceEnabled())) return;
@@ -158,7 +224,8 @@ export default function ChatScreen() {
       const text = raw.trim();
       if (!text || loading) return;
       const prior = messagesRef.current;
-      setMessages((prev) => [...prev, { id: newId(), role: "user", text, at: nowIso() }]);
+      const activeLang = (meta.code || language || "en") as SupportedLangCode;
+      setMessages((prev) => [...prev, { id: newId(), role: "user", text, at: nowIso(), sourceLang: activeLang }]);
       setInput("");
       setLoading(true);
       try {
@@ -173,8 +240,9 @@ export default function ChatScreen() {
             history: prior.slice(-10).map((m) => ({ role: m.role, text: m.text })),
           }),
         });
-        const reply = data.reply || "I'm having trouble connecting right now. Please try again in a moment.";
-        setMessages((prev) => [...prev, { id: newId(), role: "assistant", text: reply, engine: data.engine, at: nowIso() }]);
+        const reply = data.reply || t("chat.connectionError");
+        const replyLangCode: SupportedLangCode = data.engine === "offline" && activeLang !== "en" ? "en" : activeLang;
+        setMessages((prev) => [...prev, { id: newId(), role: "assistant", text: reply, engine: data.engine, at: nowIso(), sourceLang: replyLangCode }]);
         setNotice(data.notice || null);
         const updates: any[] = Array.isArray(data.chartUpdates) ? data.chartUpdates : data.updatedChartData ? [data.updatedChartData] : [];
         updates.forEach((u) => {
@@ -230,8 +298,11 @@ export default function ChatScreen() {
   const toggleVoice = async () => {
     const next = !voiceOn;
     setVoiceOn(next);
+    if (!next) {
+      setSpeaking(false);
+      void stopSpeaking();
+    }
     await setVoiceEnabled(next);
-    if (!next) setSpeaking(false);
   };
 
   // Suggestions that fit where she is
@@ -309,13 +380,13 @@ export default function ChatScreen() {
 
       {notice && NOTICE[notice] ? (
         <View style={{ marginHorizontal: 12, marginTop: 8, borderRadius: 12, backgroundColor: themed("rgba(255,251,235,0.95)"), borderWidth: 1, borderColor: themed("rgba(253,230,138,0.7)"), paddingHorizontal: 12, paddingVertical: 8 }}>
-          <AppText style={{ fontSize: 12, lineHeight: 17, color: themed("#78350F") }}>{NOTICE[notice]}</AppText>
+          <AppText style={{ fontSize: 12, lineHeight: 17, color: themed("#78350F") }}>{t(NOTICE[notice])}</AppText>
         </View>
       ) : null}
 
       <FlatList
         ref={listRef}
-        data={messages}
+        data={displayedMessages}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: 14, gap: 10, flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
@@ -367,7 +438,7 @@ export default function ChatScreen() {
                 {tag ? (
                   <View style={{ marginTop: 6, flexDirection: "row", alignItems: "center", gap: 4 }}>
                     <tag.icon size={11} color={ink[45]} />
-                    <AppText style={{ fontSize: 10, color: ink[45] }}>{tag.label}</AppText>
+                    <AppText style={{ fontSize: 10, color: ink[45] }}>{t(tag.key)}</AppText>
                   </View>
                 ) : null}
               </View>

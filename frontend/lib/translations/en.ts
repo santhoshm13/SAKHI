@@ -308,6 +308,21 @@ export const en = {
     "pain": "Pain",
     "messagesCount_one": "{count} message",
     "messagesCount_other": "{count} messages",
+    "engineOffline": "Simple mode",
+    "engineLocal": "Private AI",
+    "engineSafety": "Safety guidance",
+    "engineGuard": "Health topics only",
+    "noticeDailyLimit": "You've used today's AI replies, so Sakhi is in simple mode until tomorrow. Logging still works.",
+    "noticePrivate": "Private mode is on: your chats aren't sent to Google.",
+    "noticeNoConsent": "AI processing is off in your privacy choices, so Sakhi uses simple mode.",
+    "noticeUnavailable": "Sakhi's AI is busy right now, so she's answering in simple mode. Logging still works.",
+    "noticeNoKey": "Sakhi is in simple mode: she can log what you tell her and give basic guidance.",
+    "noticeEnglishOnly": "Sakhi is in simple mode, which replies in English for now. Your readings are still saved.",
+    "translatingHistory": "Updating messages to your selected language…",
+    "voiceInputUnsupported": "Voice input isn't supported in this browser. Try Chrome or Edge, or type to me.",
+    "connectionError": "I'm having trouble connecting right now. Please try again in a moment.",
+    "connectionErrorCheck": "I'm having trouble connecting right now. Please check your internet and try again.",
+    "typingAria": "Sakhi is typing",
     "moods": {
       "calm": "Calm",
     },
@@ -616,6 +631,22 @@ export const en = {
     "padsAtHome": "Pads or tampons at home",
     "painLevelHint": "Pain level from 0 to 10",
     "whereOptional": "Where? (optional)",
+    "pickANumber": "Pick a number",
+    "saving": "Saving…",
+    "logAt": "Log {level}/10 at {time}",
+    "saveError": "Couldn't save that. Please try again.",
+    "removeEntryAria": "Remove the {time} entry",
+    "painRisingNote": "Your pain has gone up a lot since the last log. ",
+    "painStrongNote": "Pain this strong is worth a doctor's check, especially if painkillers don't help or you have fever or very heavy bleeding.",
+    "painMildReliefNote": "Warmth on your tummy, rest and water can help.",
+    "openPainRelief": "Open pain relief",
+    "where": {
+      "Tummy": "Tummy",
+      "Lower back": "Lower back",
+      "Legs": "Legs",
+      "Head": "Head",
+      "Breasts": "Breasts"
+    },
   },
   "tips": {
     "m-walk": {
@@ -831,6 +862,26 @@ export const en = {
     "weightTrend": "Weight",
     "moodTracker": "Mood tracker",
     "sleepGraph": "Sleep graph",
+    "mood": "Mood",
+    "systolic": "Systolic",
+    "diastolic": "Diastolic",
+    "bloodSugar": "Blood Sugar",
+    "bpHighThreshold": "High Threshold (140)",
+    "sugarFastingTarget": "Fasting Target (95)",
+    "morning": "Morning",
+    "afternoonKicks": "Afternoon / Kicks",
+    "night": "Night",
+    "done": "Done",
+    "pending": "Pending",
+    "clickMarkPending": "Click to mark as pending",
+    "clickMarkCompleted": "Click to mark as completed",
+    "protein": "Protein",
+    "iron": "Iron",
+    "calcium": "Calcium",
+    "water": "Water",
+    "phase": "Phase",
+    "ovuShort": "Ovu",
+    "lateLuteal": "Late Luteal",
   },
   "weight": {
     "title": "Weight",
@@ -896,6 +947,51 @@ export const en = {
     "call": "Call",
     "findNearest": "Find nearest on Google Maps",
     "emergency": "Emergency: call 112 or 108.",
+    "stateFresh": "All good",
+    "stateSoon": "Change soon",
+    "stateDue": "Time to change",
+    "stateOverdue": "Overdue",
+    "timeMin": "{m} min",
+    "timeHrMin": "{h} h {m} min",
+    "bloodLossScore": "Blood-loss score",
+    "supplyUntracked": "One period usually needs about {need}. Tell Sakhi how many you have and she will remind you before you run out.",
+    "supplyReusableCloth": "Keep at least 4 to 6 clean, sun-dried cloths ready before your period.",
+    "supplyReusableOther": "Check your {product} is clean and ready before your period.",
+    "supplyOutSoon": "You have none left and your period is close. Buy or collect some today.",
+    "supplyOutLater": "You have none left. Get some before your next period.",
+    "supplyLowSoon": "You have {stock}, and this period may need about {need}. Get {missing} more soon.",
+    "supplyLowLater": "You have {stock}. Your next period may need about {need}.",
+    "supplyOk": "You have {stock}: enough for about one period ({need}).",
+    "myths": {
+      "m0": {
+        "myth": "You should not bathe during your period.",
+        "fact": "A daily bath is safe and helps you stay clean and feel better."
+      },
+      "m1": {
+        "myth": "Period blood is impure or dirty.",
+        "fact": "It is normal blood and tissue from the womb. It is not impure."
+      },
+      "m2": {
+        "myth": "Touching pickles or cooking spoils food.",
+        "fact": "Periods cannot spoil food. There is no science behind this."
+      },
+      "m3": {
+        "myth": "You should not exercise or play during your period.",
+        "fact": "Gentle movement often eases cramps. Do what feels comfortable."
+      },
+      "m4": {
+        "myth": "Using a cup or tampon affects virginity.",
+        "fact": "Virginity is not a medical state. Cups and tampons are safe for unmarried girls too."
+      },
+      "m5": {
+        "myth": "Talking about periods is shameful.",
+        "fact": "Periods are a normal part of health. Talking helps girls get the care they need."
+      },
+      "m6": {
+        "myth": "Sour or cold food makes the flow heavier.",
+        "fact": "Food does not change how much you bleed. Eat a normal, iron-rich diet."
+      }
+    },
   },
   "anaemia": {
     "title": "Iron check",
@@ -980,7 +1076,23 @@ export const en = {
     "disabledHintMom": "Notifications are disabled. Turn them on to receive personalized maternal health reminders.",
     "noNotifications": "No {tab} notifications.",
     "markDone": "Mark as done",
-    "snooze": "Snooze 1 day"
+    "snooze": "Snooze 1 day",
+    "receivePregnancy": "Receive pregnancy reminders.",
+    "snoozedUntil": "Snoozed until {time}",
+    "dueAt": "Due: {time}",
+    "permissionDenied": "Notification permission denied. Enable it in browser settings.",
+    "prefs": {
+      "period_alerts": "Period alerts",
+      "fertile_alerts": "Fertile window alerts",
+      "daily_checkins": "Daily check-ins",
+      "health_tips": "Health tips",
+      "water": "Water reminders",
+      "meal": "Meal reminders",
+      "vitamins": "Vitamin reminders",
+      "exercise": "Exercise reminders",
+      "bp": "Blood pressure reminders",
+      "sugar": "Blood sugar reminders"
+    }
   },
   "goals": {
     "daysNotedInWindow": "{count} days noted in this window. Private, only you see this.",

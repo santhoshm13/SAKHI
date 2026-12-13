@@ -6,6 +6,7 @@ import { DISCREET_CHANGED, isDiscreet, lockNow } from "@/lib/discreet";
 import AccountMenu from "@/components/AccountMenu";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 /**
  * Shared header for Her Mode and Mom Mode: mode and today's date on one quiet
@@ -35,7 +36,7 @@ export default function DashboardHeader({
     ? t("header.goodAfternoon", "Good afternoon") 
     : t("header.goodEvening", "Good evening");
 
-  const date = now.toLocaleDateString(currentMeta.bcp47 || "en-IN", {
+  const date = formatLocalizedDate(now, currentMeta.code, {
     weekday: "long",
     day: "numeric",
     month: "long",

@@ -7,7 +7,7 @@ import { X, User, Baby, Clock, CheckCircle, ArrowsLeftRight, ShieldCheck, Downlo
 import DiscreetSettings from '@/components/DiscreetSettings';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useLanguage } from '@/context/LanguageContext';
-import { VOICE_LANGS, VOICE_LANG_KEY, VOICE_STYLES, VOICE_STYLE_KEY, getVoiceLang, getVoiceStyle, speak, type VoiceStyle } from '@/lib/voice';
+import { VOICE_LANGS, VOICE_LANG_KEY, VOICE_STYLES, VOICE_STYLE_KEY, getVoiceLang, getVoiceStyle, setVoiceEnabled as updateVoiceEnabled, speak, voiceEnabled as isVoiceEnabled, type VoiceStyle } from '@/lib/voice';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -31,14 +31,26 @@ export default function SettingsModal({ isOpen, onClose, mode, currentData }: Se
   useEffect(() => {
     if (isOpen) {
       setFormData(currentData || {});
-      const storedVoice = localStorage.getItem('sakhi_voice_enabled');
-      setVoiceEnabled(storedVoice !== 'false');
+      setVoiceEnabled(isVoiceEnabled());
       setVoiceLang(getVoiceLang());
       setVoiceStyle(getVoiceStyle());
       setPrivacyMsg(null);
       fetch('/api/consent').then(r => r.json()).then(d => setPrivateMode(d?.consent?.privateMode === true)).catch(() => {});
     }
   }, [isOpen, currentData]);
+
+  useEffect(() => {
+    const syncVoice = (e?: any) => {
+      if (typeof e?.detail?.enabled === 'boolean') setVoiceEnabled(e.detail.enabled);
+      else setVoiceEnabled(isVoiceEnabled());
+    };
+    window.addEventListener('sakhi-voice-toggled', syncVoice);
+    window.addEventListener('storage', syncVoice);
+    return () => {
+      window.removeEventListener('sakhi-voice-toggled', syncVoice);
+      window.removeEventListener('storage', syncVoice);
+    };
+  }, []);
 
   const togglePrivateMode = async () => {
     const next = !privateMode;
@@ -167,14 +179,9 @@ export default function SettingsModal({ isOpen, onClose, mode, currentData }: Se
                     onClick={() => {
                       const next = !voiceEnabled;
                       setVoiceEnabled(next);
-                      localStorage.setItem('sakhi_voice_enabled', next.toString());
-                      if (typeof window !== 'undefined') {
-                        window.dispatchEvent(new CustomEvent('sakhi-voice-toggled', { detail: { enabled: next } }));
-                        if (!next && window.speechSynthesis) {
-                          window.speechSynthesis.cancel();
-                        }
-                      }
+                      updateVoiceEnabled(next);
                     }}
+                    aria-pressed={voiceEnabled}
                     className={`w-12 sm:w-14 h-7 sm:h-8 rounded-full p-1 transition-colors ${voiceEnabled ? 'bg-pink-500' : 'bg-gray-200'}`}
                   >
                     <div className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-white shadow-sm transition-transform ${voiceEnabled ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0'}`} />

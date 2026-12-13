@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { discreetNotice, isDiscreet } from '@/lib/discreet';
+import { getTranslation } from '@/lib/translations';
+import { loadLocalTxCache, txCacheKey } from '@/lib/chat/clientTranslateCache';
 
 export type ReminderStatus = 'upcoming' | 'completed' | 'snoozed' | 'missed';
 export type ReminderCategory = 'progress' | 'development' | 'health_check' | 'water' | 'meal' | 'vitamins' | 'exercise' | 'sleep' | 'movement' | 'appointment' | 'ultrasound' | 'blood_test' | 'vaccine' | 'weight' | 'bp' | 'sugar' | 'due_date' | 'hospital_bag' | 'emergency' | 'ai_insight';
@@ -232,7 +234,11 @@ export function usePregnancyNotifications(profile: any, logs: any[], appointment
 
   const fireNativeNotification = (title: string, body: string) => {
     if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-      const shown = discreetNotice(title, body);
+      const lang = (typeof localStorage !== 'undefined' && localStorage.getItem('sakhi_preferred_language')) || 'en';
+      const cache = loadLocalTxCache();
+      const txTitle = (lang !== 'en' && cache[txCacheKey(lang as any, title)]) || title;
+      const txBody = (lang !== 'en' && cache[txCacheKey(lang as any, body)]) || body;
+      const shown = discreetNotice(txTitle, txBody);
       new Notification(shown.title, { body: shown.body, icon: isDiscreet() ? undefined : '/sakhi-doll.png' });
     }
   };
@@ -243,7 +249,8 @@ export function usePregnancyNotifications(profile: any, logs: any[], appointment
       if (permission === 'granted') {
         setPreferences(prev => ({ ...prev, enabled: true }));
       } else {
-        alert("Notification permission denied. Enable it in browser settings.");
+        const lang = (typeof localStorage !== 'undefined' && localStorage.getItem('sakhi_preferred_language')) || 'en';
+        alert(getTranslation(lang, 'notifications.permissionDenied'));
       }
     }
   };

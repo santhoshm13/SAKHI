@@ -98,7 +98,7 @@ export default function PregnancyAvatar({
   }, [pageTalking]);
 
   const talking = chat.isSpeaking || pageTalking;
-  const status = chat.listening ? "Listening…" : chat.isLoading || aiState === "thinking" ? "Thinking…" : chat.isSpeaking ? "Speaking…" : undefined;
+  const status = chat.listening ? t("chat.listening") : chat.isLoading || aiState === "thinking" ? t("chat.thinking") : chat.isSpeaking ? t("chat.speaking") : undefined;
 
   return (
     <div className="w-full bg-white/60 backdrop-blur-xl rounded-2xl sm:rounded-3xl md:rounded-[2.5rem] border border-pink-200/80 shadow-[0_8px_30px_rgba(244,114,182,0.14)] p-4 sm:p-6 md:p-8 flex flex-col md:flex-row gap-5 sm:gap-6 md:gap-8 mb-6 sm:mb-8 overflow-hidden relative">

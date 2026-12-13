@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Baby, TestTube } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { dayToIso } from "@/lib/cyclePhase";
 import { dueFromLmp, gestation, todayIso } from "@/lib/pregnancyWeeks";
 import { useUserDoc } from "@/hooks/useUserDoc";
@@ -15,11 +16,11 @@ const chip = (on: boolean) =>
 const getLocale = (lang: string) => {
   const map: Record<string, string> = {
     en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN",
-    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN"
+    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", or: "or-IN"
   };
   return map[lang] || "en-IN";
 };
-const fmt = (iso: string, lang = "en") => new Date(iso + "T00:00:00").toLocaleDateString(getLocale(lang), { day: "numeric", month: "long", year: "numeric" });
+const fmt = (iso: string, lang = "en") => formatLocalizedDate(iso + "T00:00:00", lang, { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * The way from Her Mode into Mom Mode. Shown when her period is late (or she's

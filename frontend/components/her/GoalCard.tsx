@@ -6,6 +6,8 @@ import { planFertility } from "@/lib/fertility";
 import { Target, Plant, Thermometer, Check } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { dayKey } from "@/hooks/useUserDoc";
 import {
   PERI_SIGNS, monthsTrying, periRedFlags, periSummary, ttcAdvice,
@@ -21,14 +23,7 @@ const GOALS: { id: HerGoal; label: string; hint: string }[] = [
 ];
 const chip = (on: boolean) =>
   `rounded-full border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500 ${on ? "border-plum-900 bg-plum-900 text-cream" : "border-plum-900/12 bg-white text-plum-900 hover:bg-lavender-50"}`;
-const getLocale = (lang: string) => {
-  const map: Record<string, string> = {
-    en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN",
-    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN"
-  };
-  return map[lang] || "en-IN";
-};
-const shortDate = (d: string, lang = "en") => new Date(d + "T00:00:00").toLocaleDateString(getLocale(lang), { day: "numeric", month: "short" });
+const shortDate = (d: string, lang = "en") => formatLocalizedDate(d + "T00:00:00", lang, { day: "numeric", month: "short" });
 
 /** Her goal: just tracking, trying to conceive, or perimenopause. */
 export default function GoalCard({ cycle, goal, className = "" }: {
@@ -81,6 +76,7 @@ function TtcPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycle
   // Same plan as the calendar on the Cycle tab, from her own logged periods
   const plan = useMemo(() => planFertility({ phase: cycle.phase, profile: cycle.profile, logs: cycle.logs, cycleHistory: cycle.cycleHistory, today: tNum }), [cycle, tNum]);
   const advice = ttcAdvice(doc, today, cycle.irregular);
+  const tx = useDynamicTranslations([advice.seeDoctor ? advice.text : null]);
   const months = monthsTrying(doc.ttc_since, today);
   const marked = doc.intimacy.includes(today);
   const w = plan.nextWindow ? { start: dayToIso(plan.nextWindow.start), end: dayToIso(plan.nextWindow.end), ovulation: dayToIso(plan.nextWindow.peak) } : null;
@@ -141,7 +137,7 @@ function TtcPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycle
 
       <ul className="space-y-1.5 text-sm text-plum-900">
         {!doc.folic && <li><span className="font-semibold">{t("goals.folicAcidPrompt")}</span> <span className="text-ink-soft">{t("goals.folicAcidDesc")}</span></li>}
-        <li className={advice.seeDoctor ? "rounded-xl bg-amber-50 px-3 py-2 text-amber-800" : "text-ink-soft"}>{advice.seeDoctor ? advice.text : t("goals.ttcGeneralAdvice")}</li>
+        <li className={advice.seeDoctor ? "rounded-xl bg-amber-50 px-3 py-2 text-amber-800" : "text-ink-soft"}>{advice.seeDoctor ? tx(advice.text) : t("goals.ttcGeneralAdvice")}</li>
         <li className="text-ink-soft">{t("goals.ttcPreconceptionChecks")}</li>
       </ul>
     </div>
@@ -164,6 +160,10 @@ function PeriPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycl
   const sum = periSummary(doc.peri, today);
   const daysSince = Math.floor(Date.now() / 86_400_000) - cycle.phase.lastStart;
   const flag = periRedFlags(daysSince);
+  const summaryLine = sum.logged > 0
+    ? `Last 30 days (${sum.logged} logged): about ${sum.flashesPerDay} hot flashes a day${sum.counts.filter(c => c.days > 0).map(c => `, ${c.label.toLowerCase()} on ${c.days} day${c.days === 1 ? "" : "s"}`).join("")}.`
+    : "";
+  const tx = useDynamicTranslations([flag, summaryLine]);
 
   const signLabels: Record<string, string> = {
     sweats: t("goals.nightSweats"),
@@ -175,7 +175,7 @@ function PeriPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycl
 
   return (
     <div className="mt-5 space-y-4">
-      {flag && <p role="alert" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{flag}</p>}
+      {flag && <p role="alert" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{tx(flag)}</p>}
       <div>
         <p className="mb-2 text-sm font-medium text-plum-900">{t("common.today")}</p>
         <div className="flex flex-wrap items-center gap-3">
@@ -192,11 +192,8 @@ function PeriPanel({ doc, save, cycle }: { doc: GoalDoc; save: Save; cycle: Cycl
         </div>
       </div>
 
-      {sum.logged > 0 && (
-        <p className="text-sm text-ink-soft">
-          Last 30 days ({sum.logged} logged): about <span className="font-semibold text-plum-900">{sum.flashesPerDay}</span> {t("goals.hotFlashes").toLowerCase()} a day
-          {sum.counts.filter(c => c.days > 0).map(c => `, ${(signLabels[c.key] || c.label).toLowerCase()} on ${c.days} day${c.days === 1 ? "" : "s"}`).join("")}.
-        </p>
+      {summaryLine && (
+        <p className="text-sm text-ink-soft">{tx(summaryLine)}</p>
       )}
 
       <ul className="space-y-1.5 text-sm text-ink-soft">

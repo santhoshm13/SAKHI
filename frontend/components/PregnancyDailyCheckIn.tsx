@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkle, CheckCircle, Lightning, Heartbeat, Drop, Baby, Moon, ShieldWarning } from "@phosphor-icons/react";
 
 import { todayIso } from "@/lib/pregnancyWeeks";
+import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 interface PregnancyDailyCheckInProps {
   onComplete: (data: any) => void;
   profileName?: string;
@@ -104,6 +106,60 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
   };
 
   const name = profileName || (typeof window !== 'undefined' ? localStorage.getItem('sakhi_preferred_name') : null) || 'Mama';
+  const { t, tValue } = useLanguage();
+  const movementOpts = [
+    "Active & Kicking (5+ kicks)",
+    "Normal Movement",
+    "Gentle Flutters",
+    "Less than usual",
+    "Not felt yet / Early week",
+  ];
+  const bpOpts = [
+    "Normal (< 120/80 mmHg) ✅",
+    "Slightly High (120-139) ⚠️",
+    "High (≥ 140/90 mmHg) 🚨",
+    "Did not measure today ⏱️",
+  ];
+  const sugarOpts = [
+    "Normal (< 95 mg/dL) ✅",
+    "Slightly Elevated (95-125) ⚠️",
+    "High (> 125 mg/dL) 🚨",
+    "Did not test today ⏱️",
+  ];
+  const moodOpts = ["Happy 😊", "Calm 😌", "Tired / Fatigued 🥱", "Anxious 😟", "Nauseous 🤢"];
+  const symptomOpts = [
+    "Nausea / Morning Sickness",
+    "Swelling in Feet / Hands",
+    "Lower Back Pain",
+    "Heartburn / Acidity",
+    "Severe Headache ⚠️",
+    "Vision Changes ⚠️",
+    "None",
+  ];
+  const tx = useDynamicTranslations([
+    `Hi ${name} 👋! 🍼 Let's do your daily morning check-in. How active was your baby's movement today?`,
+    "Did you measure your Blood Pressure today? 🩺 (Helps screen for Preeclampsia)",
+    "How are your Blood Sugar levels today? 🩸 (Monitors Gestational Diabetes)",
+    "How is your mood and emotional wellness today? 🌸",
+    "How many hours of restful sleep did you get last night? 🌙",
+    "Any symptoms to report today? (Tap all that apply)",
+    "Complete Daily Check-in",
+    `Thank you, ${name}! 🌸`,
+    "Your maternal logs and vitals are updated in your dashboard.",
+    "Baby Movement",
+    "BP",
+    "Blood Sugar",
+    "Mood",
+    "Sleep",
+    "hours",
+    "hrs",
+    "+ hrs",
+    ...movementOpts,
+    ...bpOpts,
+    ...sugarOpts,
+    ...moodOpts,
+    ...symptomOpts,
+  ]);
 
   return (
     <div className="flex flex-col gap-4 w-full">
@@ -117,19 +173,13 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
           className="flex flex-col w-full"
         >
           <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-            Hi {name} 👋! 🍼 Let&apos;s do your daily morning check-in. How active was your baby&apos;s movement today?
+            {tx(`Hi ${name} 👋! 🍼 Let's do your daily morning check-in. How active was your baby's movement today?`)}
           </div>
 
           {step === 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-end gap-2 w-full">
               <div className="flex flex-wrap gap-2 justify-end">
-                {[
-                  "Active & Kicking (5+ kicks)",
-                  "Normal Movement",
-                  "Gentle Flutters",
-                  "Less than usual",
-                  "Not felt yet / Early week"
-                ].map(opt => (
+                {movementOpts.map(opt => (
                   <button
                     key={opt}
                     onClick={() => {
@@ -142,7 +192,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                         : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                     }`}
                   >
-                    {opt}
+                    {tx(opt)}
                   </button>
                 ))}
               </div>
@@ -151,7 +201,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
           {step > 0 && fetalMovement && (
             <div className="bg-lavender-100 rounded-2xl rounded-tr-sm p-2 px-4 text-xs font-medium text-lavender-900 self-end shadow-sm mb-2">
-              Baby Movement: {fetalMovement}
+              {tx("Baby Movement")}: {tx(fetalMovement)}
             </div>
           )}
         </motion.div>
@@ -165,17 +215,12 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
             className="flex flex-col w-full"
           >
             <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-              Did you measure your Blood Pressure today? 🩺 (Helps screen for Preeclampsia)
+              {tx("Did you measure your Blood Pressure today? 🩺 (Helps screen for Preeclampsia)")}
             </div>
 
             {step === 1 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-2 justify-end w-full">
-                {[
-                  "Normal (< 120/80 mmHg) ✅",
-                  "Slightly High (120-139) ⚠️",
-                  "High (≥ 140/90 mmHg) 🚨",
-                  "Did not measure today ⏱️"
-                ].map(opt => (
+                {bpOpts.map(opt => (
                   <button
                     key={opt}
                     onClick={() => {
@@ -188,7 +233,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                         : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                     }`}
                   >
-                    {opt}
+                    {tx(opt)}
                   </button>
                 ))}
               </motion.div>
@@ -196,7 +241,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
             {step > 1 && bloodPressure && (
               <div className="bg-lavender-100 rounded-2xl rounded-tr-sm p-2 px-4 text-xs font-medium text-lavender-900 self-end shadow-sm mb-2">
-                BP: {bloodPressure}
+                {tx("BP")}: {tx(bloodPressure)}
               </div>
             )}
           </motion.div>
@@ -211,17 +256,12 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
             className="flex flex-col w-full"
           >
             <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-              How are your Blood Sugar levels today? 🩸 (Monitors Gestational Diabetes)
+              {tx("How are your Blood Sugar levels today? 🩸 (Monitors Gestational Diabetes)")}
             </div>
 
             {step === 2 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-2 justify-end w-full">
-                {[
-                  "Normal (< 95 mg/dL) ✅",
-                  "Slightly Elevated (95-125) ⚠️",
-                  "High (> 125 mg/dL) 🚨",
-                  "Did not test today ⏱️"
-                ].map(opt => (
+                {sugarOpts.map(opt => (
                   <button
                     key={opt}
                     onClick={() => {
@@ -234,7 +274,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                         : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                     }`}
                   >
-                    {opt}
+                    {tx(opt)}
                   </button>
                 ))}
               </motion.div>
@@ -242,7 +282,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
             {step > 2 && bloodSugar && (
               <div className="bg-lavender-100 rounded-2xl rounded-tr-sm p-2 px-4 text-xs font-medium text-lavender-900 self-end shadow-sm mb-2">
-                Blood Sugar: {bloodSugar}
+                {tx("Blood Sugar")}: {tx(bloodSugar)}
               </div>
             )}
           </motion.div>
@@ -257,12 +297,12 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
             className="flex flex-col w-full"
           >
             <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-              How is your mood and emotional wellness today? 🌸
+              {tx("How is your mood and emotional wellness today? 🌸")}
             </div>
 
             {step === 3 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-2 justify-end w-full">
-                {["Happy 😊", "Calm 😌", "Tired / Fatigued 🥱", "Anxious 😟", "Nauseous 🤢"].map(opt => (
+                {moodOpts.map(opt => (
                   <button
                     key={opt}
                     onClick={() => {
@@ -275,7 +315,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                         : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                     }`}
                   >
-                    {opt}
+                    {tx(opt)}
                   </button>
                 ))}
               </motion.div>
@@ -283,7 +323,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
             {step > 3 && mood && (
               <div className="bg-lavender-100 rounded-2xl rounded-tr-sm p-2 px-4 text-xs font-medium text-lavender-900 self-end shadow-sm mb-2">
-                Mood: {mood}
+                {tx("Mood")}: {tValue(mood)}
               </div>
             )}
           </motion.div>
@@ -298,7 +338,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
             className="flex flex-col w-full"
           >
             <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-              How many hours of restful sleep did you get last night? 🌙
+              {tx("How many hours of restful sleep did you get last night? 🌙")}
             </div>
 
             {step === 4 && (
@@ -316,7 +356,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                         : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                     }`}
                   >
-                    {hours} {hours === 9 ? "+ hrs" : "hrs"}
+                    {hours} {hours === 9 ? tx("+ hrs") : tx("hrs")}
                   </button>
                 ))}
               </motion.div>
@@ -324,7 +364,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
 
             {step > 4 && (
               <div className="bg-lavender-100 rounded-2xl rounded-tr-sm p-2 px-4 text-xs font-medium text-lavender-900 self-end shadow-sm mb-2">
-                Sleep: {sleepHours} hours
+                {tx("Sleep")}: {sleepHours} {tx("hours")}
               </div>
             )}
           </motion.div>
@@ -339,20 +379,12 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
             className="flex flex-col w-full"
           >
             <div className="bg-white/70 backdrop-blur-md rounded-2xl rounded-tl-sm p-3.5 text-sm text-plum-900 shadow-sm self-start max-w-[90%] border border-white/40 mb-2">
-              Any symptoms to report today? (Tap all that apply)
+              {tx("Any symptoms to report today? (Tap all that apply)")}
             </div>
 
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-end gap-3 w-full">
               <div className="flex flex-wrap gap-2 justify-end w-full">
-                {[
-                  "Nausea / Morning Sickness",
-                  "Swelling in Feet / Hands",
-                  "Lower Back Pain",
-                  "Heartburn / Acidity",
-                  "Severe Headache ⚠️",
-                  "Vision Changes ⚠️",
-                  "None"
-                ].map(sym => {
+                {symptomOpts.map(sym => {
                   const isSelected = symptoms.includes(sym);
                   const isWarning = sym.includes("⚠️");
                   return (
@@ -367,7 +399,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                           : "bg-white/60 text-plum-900 hover:bg-white border border-white/40"
                       }`}
                     >
-                      {sym}
+                      {sym === "None" ? t("common.none") : tx(sym)}
                     </button>
                   );
                 })}
@@ -377,7 +409,7 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
                 onClick={handleSubmit}
                 className="mt-2 px-6 py-2 rounded-full bg-plum-900 text-white text-xs font-semibold hover:bg-plum-950 transition-colors flex items-center gap-1.5 shadow-md cursor-pointer"
               >
-                <CheckCircle weight="bold" size={16} /> Complete Daily Check-in
+                <CheckCircle weight="bold" size={16} /> {tx("Complete Daily Check-in")}
               </button>
             </motion.div>
           </motion.div>
@@ -395,10 +427,10 @@ export default function PregnancyDailyCheckIn({ onComplete, profileName, onClose
               <Sparkle weight="duotone" size={24} />
             </div>
             <p className="font-medium text-sm text-plum-900">
-              Thank you, {name}! 🌸
+              {tx(`Thank you, ${name}! 🌸`)}
             </p>
             <p className="text-xs text-plum-900/60 mt-1">
-              Your maternal logs and vitals are updated in your dashboard.
+              {tx("Your maternal logs and vitals are updated in your dashboard.")}
             </p>
           </motion.div>
         )}

@@ -6,6 +6,7 @@ import { panelCard } from "@/components/her/HerPanels";
 import { anaemiaWatch, IRON_FOODS, type AnaemiaLevel } from "@/lib/anaemia";
 import type { LabResult } from "@/lib/labs";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 import { useUserDoc } from "@/hooks/useUserDoc";
 import { EMPTY_TABLETS, type TabletsDoc } from "@/lib/tablets";
 import { EMPTY_HYGIENE, pbacByPeriod, type HygieneDoc } from "@/lib/hygiene";
@@ -38,6 +39,7 @@ export default function AnaemiaCard({ logs, className = "" }: { logs: any[]; cla
     return scored.length ? Math.max(...scored.map(p => p.score)) : null;
   }, [hygiene.pads]);
   const w = useMemo(() => anaemiaWatch(logs, labs, takingIron, pbac), [logs, labs, takingIron, pbac]);
+  const tx = useDynamicTranslations([w.headline, ...w.reasons, w.next, ...IRON_FOODS]);
   const badgeCls = w.level === "clear" ? "bg-emerald-100 text-emerald-800" : w.level === "watch" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-700";
   const badgeText = w.level === "clear" ? t("anaemia.looksFine") : w.level === "watch" ? t("anaemia.watch") : t("anaemia.seeDoctor");
 
@@ -50,20 +52,20 @@ export default function AnaemiaCard({ logs, className = "" }: { logs: any[]; cla
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeCls}`}>{badgeText}</span>
       </div>
-      <p className="mt-3 text-base font-medium text-plum-900">{w.level === "clear" && logs.length < 2 ? t("anaemia.notEnoughData") : w.headline}</p>
+      <p className="mt-3 text-base font-medium text-plum-900">{w.level === "clear" && logs.length < 2 ? t("anaemia.notEnoughData") : tx(w.headline)}</p>
       {w.reasons.length > 0 && (
         <ul className="mt-2 space-y-1 text-sm text-ink-soft">
-          {w.reasons.map(r => <li key={r} className="flex gap-2"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blush-400" />{r}</li>)}
+          {w.reasons.map(r => <li key={r} className="flex gap-2"><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blush-400" />{tx(r)}</li>)}
         </ul>
       )}
-      <p className="mt-3 rounded-2xl bg-lavender-50 p-3 text-sm text-plum-900">{logs.length < 2 ? t("anaemia.logFlowPrompt") : w.next}</p>
+      <p className="mt-3 rounded-2xl bg-lavender-50 p-3 text-sm text-plum-900">{logs.length < 2 ? t("anaemia.logFlowPrompt") : tx(w.next)}</p>
       {w.level !== "clear" && (
         <div className="mt-4">
-          <p className="text-xs font-semibold text-plum-900/65 mb-2">Iron-rich food to add</p>
+          <p className="text-xs font-semibold text-plum-900/65 mb-2">{t("relief.ironRichFood")}</p>
           <div className="flex flex-wrap gap-1.5">
-            {IRON_FOODS.map(f => <span key={f} className="rounded-full bg-white/80 border border-plum-900/[0.07] px-2.5 py-1 text-xs text-plum-900">{f}</span>)}
+            {IRON_FOODS.map(f => <span key={f} className="rounded-full bg-white/80 border border-plum-900/[0.07] px-2.5 py-1 text-xs text-plum-900">{tx(f)}</span>)}
           </div>
-          <p className="mt-2 text-[11px] text-ink-faint">Skip tea or coffee for an hour around meals: it blocks iron.</p>
+          <p className="mt-2 text-[11px] text-ink-faint">{t("relief.skipTeaCoffee")}</p>
         </div>
       )}
       <p className="mt-3 text-[11px] text-ink-faint">{t("anaemia.disclaimer")}</p>

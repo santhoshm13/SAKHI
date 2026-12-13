@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, Cell, ReferenceLine
 } from "recharts";
@@ -95,10 +96,19 @@ const EmptyChartState = ({ message }: { message?: string }) => {
   );
 };
 
+const SHORT_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+function localizeMonthLabel(label: any, lang: string): string {
+  const s = String(label || "").trim();
+  const idx = SHORT_MONTHS.indexOf(s.slice(0, 3).toLowerCase());
+  if (idx < 0) return s;
+  return formatLocalizedDate(new Date(2026, idx, 1), lang, { month: "short" });
+}
+
 // 1. Cycle Length Trend
 export const CycleLengthChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noCycleLengthHistory")} />;
+  const localizedData = data.map(d => ({ ...d, month: localizeMonthLabel(d.month, language) }));
   return (
     <motion.div 
       initial={{ opacity: 0, scale: 0.96 }}
@@ -107,7 +117,7 @@ export const CycleLengthChart = ({ data }: { data: any[] }) => {
       className="w-full min-w-0"
     >
       <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={data} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+        <LineChart data={localizedData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
           <ChartAnimationDefs />
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="month" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
@@ -133,8 +143,9 @@ export const CycleLengthChart = ({ data }: { data: any[] }) => {
 
 // 2. Period Duration Trend
 export const PeriodDurationChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noPeriodDurationHistory")} />;
+  const localizedData = data.map(d => ({ ...d, month: localizeMonthLabel(d.month, language) }));
   return (
     <motion.div 
       initial={{ opacity: 0, scale: 0.96 }}
@@ -143,7 +154,7 @@ export const PeriodDurationChart = ({ data }: { data: any[] }) => {
       className="w-full min-w-0"
     >
       <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={data} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+        <LineChart data={localizedData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
           <ChartAnimationDefs />
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="month" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
@@ -169,7 +180,7 @@ export const PeriodDurationChart = ({ data }: { data: any[] }) => {
 
 // 3. Symptom Frequency
 export const SymptomFrequencyChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, tValue } = useLanguage();
   const symMap: any = {};
   if (data && data.length > 0) {
     data.forEach(log => {
@@ -180,7 +191,7 @@ export const SymptomFrequencyChart = ({ data }: { data: any[] }) => {
       }
     });
   }
-  const chartData = Object.keys(symMap).map(k => ({ name: k, count: symMap[k] })).sort((a,b) => b.count - a.count).slice(0, 5);
+  const chartData = Object.keys(symMap).map(k => ({ name: tValue(k), count: symMap[k] })).sort((a,b) => b.count - a.count).slice(0, 5);
 
   if (chartData.length === 0) return <EmptyChartState message={t("charts.noSymptoms")} />;
 
@@ -213,24 +224,19 @@ export const SymptomFrequencyChart = ({ data }: { data: any[] }) => {
   );
 };
 
-const formatChartDate = (dateStr: string) => {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-};
-
 // 4. Mood vs Cycle Phase
 export const MoodCycleChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, tValue, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noMoodLogs")} />;
   const moodScore: any = { "Happy": 5, "Calm": 4, "Energetic": 4, "Fatigued": 3, "Anxious": 2, "Irritable": 1, "Sad": 0 };
+  const moodTicks: Record<number, string> = { 5: "Happy", 4: "Calm", 3: "Fatigued", 2: "Anxious", 1: "Irritable", 0: "Sad" };
   const moodColors: any = { 5: "#34d399", 4: "#60a5fa", 3: "#fbbf24", 2: "#f97316", 1: "#ef4444", 0: "#64748b" };
   
   const sorted = [...data].sort((a, b) => new Date(a.log_date).getTime() - new Date(b.log_date).getTime());
   const chartData = sorted.slice(-14).map(log => ({
-    date: formatChartDate(log.log_date),
+    date: formatLocalizedDate(log.log_date, language, { month: 'short', day: 'numeric' }),
     moodVal: moodScore[log.mood] !== undefined ? moodScore[log.mood] : 4,
-    moodName: log.mood || "Calm"
+    moodName: tValue(log.mood || "Calm")
   }));
 
   return (
@@ -245,12 +251,12 @@ export const MoodCycleChart = ({ data }: { data: any[] }) => {
           <ChartAnimationDefs />
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="date" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
-          <YAxis width={65} domain={[0, 5]} ticks={[0,1,2,3,4,5]} stroke={chartConfig.text} opacity={0.6} fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => Object.keys(moodScore).find(k => moodScore[k] === val) || ""} />
+          <YAxis width={78} domain={[0, 5]} ticks={[0,1,2,3,4,5]} stroke={chartConfig.text} opacity={0.6} fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => moodTicks[val] ? tValue(moodTicks[val]) : ""} />
           <Tooltip content={<CustomTooltip />} />
           <Line 
             type="monotone" 
             dataKey="moodVal" 
-            name="Mood" 
+            name={t("charts.mood")} 
             stroke="#818cf8" 
             strokeWidth={3} 
             dot={(props: any) => {
@@ -270,15 +276,16 @@ export const MoodCycleChart = ({ data }: { data: any[] }) => {
 
 // 5. Flow Intensity
 export const FlowIntensityChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, tValue, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noFlowLogs")} />;
   const flowScore: any = { "None": 0, "Spotting": 1, "Light": 2, "Moderate": 3, "Heavy": 4, "Very Heavy": 5 };
+  const flowTicks: Record<number, string> = { 0: "None", 1: "Spotting", 2: "Light", 3: "Moderate", 4: "Heavy", 5: "Very Heavy" };
   
   const sorted = [...data].sort((a, b) => new Date(a.log_date).getTime() - new Date(b.log_date).getTime());
   const chartData = sorted.slice(-14).map(log => ({
-    date: formatChartDate(log.log_date),
+    date: formatLocalizedDate(log.log_date, language, { month: 'short', day: 'numeric' }),
     intensity: flowScore[log.flow_intensity] || 0,
-    flowName: log.flow_intensity
+    flowName: tValue(log.flow_intensity || "None")
   }));
 
   return (
@@ -293,7 +300,7 @@ export const FlowIntensityChart = ({ data }: { data: any[] }) => {
           <ChartAnimationDefs />
           <CartesianGrid strokeDasharray="3 3" stroke={chartConfig.grid} vertical={false} />
           <XAxis dataKey="date" stroke={chartConfig.text} opacity={0.6} fontSize={12} tickLine={false} axisLine={false} />
-          <YAxis width={65} domain={[0, 5]} ticks={[0,1,2,3,4,5]} stroke={chartConfig.text} opacity={0.6} fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => Object.keys(flowScore).find(k => flowScore[k] === val) || ""} />
+          <YAxis width={78} domain={[0, 5]} ticks={[0,1,2,3,4,5]} stroke={chartConfig.text} opacity={0.6} fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => flowTicks[val] ? tValue(flowTicks[val]) : ""} />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(244,114,182,0.12)' }} />
           <Bar 
             dataKey="intensity" 
@@ -316,12 +323,12 @@ export const FlowIntensityChart = ({ data }: { data: any[] }) => {
 
 // 6. Pain Trend
 export const PainTrendChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noPainLogs")} />;
   
   const sorted = [...data].sort((a, b) => new Date(a.log_date).getTime() - new Date(b.log_date).getTime());
   const chartData = sorted.slice(-14).map(log => ({
-    date: formatChartDate(log.log_date),
+    date: formatLocalizedDate(log.log_date, language, { month: 'short', day: 'numeric' }),
     pain: log.cramps_severity || 0
   }));
 
@@ -359,10 +366,10 @@ export const PainTrendChart = ({ data }: { data: any[] }) => {
 
 // 7. Weight Trend
 export const WeightTrendChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const sorted = [...(data || [])].sort((a, b) => new Date(a.log_date).getTime() - new Date(b.log_date).getTime());
   const chartData = sorted.slice(-30).filter(log => log && log.weight).map(log => ({
-    date: formatChartDate(log.log_date),
+    date: formatLocalizedDate(log.log_date, language, { month: 'short', day: 'numeric' }),
     weight: log.weight
   }));
 
@@ -405,12 +412,12 @@ export const WeightTrendChart = ({ data }: { data: any[] }) => {
 
 // 8. Sleep Hours
 export const SleepHoursChart = ({ data }: { data: any[] }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (!data || data.length === 0) return <EmptyChartState message={t("charts.noSleepLogs")} />;
   
   const sorted = [...data].sort((a, b) => new Date(a.log_date).getTime() - new Date(b.log_date).getTime());
   const chartData = sorted.slice(-14).map(log => ({
-    date: formatChartDate(log.log_date),
+    date: formatLocalizedDate(log.log_date, language, { month: 'short', day: 'numeric' }),
     sleep: log.sleep_hours || 0
   }));
 
@@ -488,18 +495,18 @@ export const OvulationCalendar = ({ profile }: { profile: any }) => {
     const isToday = i === 0;
     
     if (isOvulation && !ovuDateStr) {
-      ovuDateStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      ovuDateStr = formatLocalizedDate(d, language, { month: "short", day: "numeric" });
     }
     if (cDay === Math.max(0, ovulationCycleDay - 4) && !fertileStartStr) {
-      fertileStartStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      fertileStartStr = formatLocalizedDate(d, language, { month: "short", day: "numeric" });
     }
     if (cDay === ovulationCycleDay + 1 && !fertileEndStr) {
-      fertileEndStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      fertileEndStr = formatLocalizedDate(d, language, { month: "short", day: "numeric" });
     }
 
     days.push({
       date: d.getDate(),
-      dayName: d.toLocaleString('en-US', { weekday: 'short' }),
+      dayName: formatLocalizedDate(d, language, { weekday: 'short' }),
       cycleDay: cDay + 1,
       isPeriod,
       isFertile,
@@ -583,11 +590,11 @@ export const OvulationCalendar = ({ profile }: { profile: any }) => {
               <div className="h-5 flex items-center justify-center">
                 {isToday ? (
                   <span className="text-[10px] font-bold bg-pink-500 text-white px-2 py-0.5 rounded-full shadow-sm">
-                    {d.isOvulation ? `${t("common.today")} · Ovu` : t("common.today")}
+                    {d.isOvulation ? `${t("common.today")} · ${t("charts.ovuShort")}` : t("common.today")}
                   </span>
                 ) : d.isOvulation ? (
                   <span className="text-[10px] font-bold bg-emerald-500 text-white px-1.5 py-0.5 rounded-full shadow-sm">
-                    Ovu
+                    {t("charts.ovuShort")}
                   </span>
                 ) : d.isPeriod ? (
                   <span className="text-[9px] font-semibold text-rose-500">{t("cycle.period")}</span>

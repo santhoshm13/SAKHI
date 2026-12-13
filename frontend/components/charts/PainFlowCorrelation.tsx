@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ComposedChart, Line, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { getLanguage } from "@/lib/languages";
 
 interface PainFlowCorrelationProps {
@@ -23,7 +24,7 @@ export default function PainFlowCorrelation({ logs }: PainFlowCorrelationProps) 
   };
 
   const data = logs.slice(-7).map(log => ({
-    date: new Date(log.log_date).toLocaleDateString(locale, { weekday: 'short' }),
+    date: formatLocalizedDate(log.log_date, language, { weekday: 'short' }),
     cramps: log.cramps_severity || 0,
     flow: flowMap[log.flow_intensity] || 0,
   }));

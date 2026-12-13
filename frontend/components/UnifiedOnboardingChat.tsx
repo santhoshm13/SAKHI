@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkle, CheckCircle, Baby, Flower, CalendarBlank, Heartbeat, Target, Drop, ShieldCheck } from "@phosphor-icons/react";
 import { SakhiSpinner } from "@/components/SakhiSpinner";
+import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 import { todayIso } from "@/lib/pregnancyWeeks";
 export default function UnifiedOnboardingChat() {
   const router = useRouter();
+  const { t, tValue, language } = useLanguage();
   const [isSwitchMode, setIsSwitchMode] = useState(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -81,10 +85,68 @@ export default function UnifiedOnboardingChat() {
   
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const onboardingTexts = [
+    "Hello! I am Sakhi, your personal health assistant. How can I call you?",
+    "Type your name...",
+    `Nice to meet you, ${name}! Which journey would you like to set up today?`,
+    "Her Mode (Menstrual & Wellness)",
+    "Track periods, ovulation, and PCOS/Thyroid health.",
+    "Mom Mode (Pregnancy)",
+    "Track baby growth, trimesters, and maternity health.",
+    `Welcome to Her Mode, ${name || "friend"}! 🌸 Let's set up your cycle rhythm. When did your last period start? (The first day bleeding began)`,
+    "When did your last period start? 🌸 (The first day bleeding began)",
+    "Quick options:",
+    "1 week ago",
+    "2 weeks ago",
+    "What is your typical cycle length in days? (Gap from one period start to the next, usually ~28 days)",
+    "And how many days does your bleeding typically last?",
+    "Are your monthly cycles generally regular and predictable?",
+    "Regular & Predictable 📅",
+    "Periods arrive consistently every 24–35 days",
+    "Irregular / Unpredictable ⏱️",
+    "Varies significantly, skips months, or unpredictable timing",
+    "Do you have any previously diagnosed conditions? (Select any that apply, or None)",
+    "PCOS / PCOD",
+    "Thyroid Disorder",
+    "None / No Diagnosis",
+    "Complete Setup",
+    `Welcome to Mom Mode, ${name || "Mama"}! 🍼 Let's set up your baby journey. How many weeks pregnant are you currently?`,
+    "Congratulations! How many weeks pregnant are you currently?",
+    "Gestational Age",
+    "weeks",
+    "Est. Due Date",
+    "w left",
+    "Is this your first pregnancy journey, or do you already have children?",
+    "First-time Mother 👶",
+    "First pregnancy journey",
+    "I have other children 👧👦",
+    "Experienced mama",
+    "Expecting Twins or Multiples 🍼🍼",
+    "Multiple pregnancy",
+    "Do you have any existing health conditions we should help monitor?",
+    "High Blood Pressure",
+    "Preeclampsia screening",
+    "Gestational Diabetes",
+    "Blood sugar monitor",
+    "Thyroid Condition",
+    "Hormonal balance",
+    "None / Healthy",
+    "Standard prenatal care",
+    `Thank you, ${name}. I am preparing your customized ${mode === 'mom' ? 'Pregnancy' : 'Menstrual'} dashboard now... 🌸`,
+    "Last period",
+    "Cycle",
+    "Bleeding",
+    "days",
+    "Due",
+    pregnancyExperience,
+    ...maternalConditions,
+  ];
+  const tx = useDynamicTranslations(onboardingTexts);
+
   const getEstimatedDueDate = (weeks: number) => {
     const remainingDays = Math.max(0, (40 - weeks) * 7);
     const d = new Date(Date.now() + remainingDays * 24 * 60 * 60 * 1000);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return formatLocalizedDate(d, language, { month: "short", day: "numeric", year: "numeric" });
   };
 
   const getEstimatedDueDateISO = (weeks: number) => {
@@ -204,14 +266,14 @@ export default function UnifiedOnboardingChat() {
   const steps: any[] = [
     {
       id: "name",
-      botText: "Hello! I am Sakhi, your personal health assistant. How can I call you?",
+      botText: tx("Hello! I am Sakhi, your personal health assistant. How can I call you?"),
       renderInput: () => (
         <div className="mt-4 flex flex-col items-end w-full">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Type your name..."
+            placeholder={tx("Type your name...")}
             className="w-full bg-white border border-plum-900/20 rounded-xl px-4 py-3 text-sm text-plum-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 shadow-sm mb-3"
           />
           <button
@@ -219,14 +281,14 @@ export default function UnifiedOnboardingChat() {
             disabled={!name.trim()}
             className="px-6 py-2.5 rounded-full bg-plum-900 text-white text-sm font-medium self-end disabled:opacity-50 hover:bg-[#3d2547] transition-colors cursor-pointer"
           >
-            Next
+            {t("common.next")}
           </button>
         </div>
       )
     },
     {
       id: "mode",
-      botText: `Nice to meet you, ${name}! Which journey would you like to set up today?`,
+      botText: tx(`Nice to meet you, ${name}! Which journey would you like to set up today?`),
       renderInput: () => (
         <div className="mt-4 flex flex-col gap-3 w-full">
           <button
@@ -235,8 +297,8 @@ export default function UnifiedOnboardingChat() {
           >
             <div className="bg-blush-100 p-2 rounded-full"><Flower size={24} weight="fill" className="text-blush-500" /></div>
             <div>
-              <h4 className="font-semibold text-plum-900">Her Mode (Menstrual & Wellness)</h4>
-              <p className="text-xs text-ink-soft">Track periods, ovulation, and PCOS/Thyroid health.</p>
+              <h4 className="font-semibold text-plum-900">{tx("Her Mode (Menstrual & Wellness)")}</h4>
+              <p className="text-xs text-ink-soft">{tx("Track periods, ovulation, and PCOS/Thyroid health.")}</p>
             </div>
           </button>
           
@@ -246,8 +308,8 @@ export default function UnifiedOnboardingChat() {
           >
             <div className="bg-lavender-100 p-2 rounded-full"><Baby size={24} weight="fill" className="text-lavender-500" /></div>
             <div>
-              <h4 className="font-semibold text-plum-900">Mom Mode (Pregnancy)</h4>
-              <p className="text-xs text-ink-soft">Track baby growth, trimesters, and maternity health.</p>
+              <h4 className="font-semibold text-plum-900">{tx("Mom Mode (Pregnancy)")}</h4>
+              <p className="text-xs text-ink-soft">{tx("Track baby growth, trimesters, and maternity health.")}</p>
             </div>
           </button>
         </div>
@@ -260,8 +322,8 @@ export default function UnifiedOnboardingChat() {
     steps.push({
       id: "her-last-period",
       botText: isSwitchMode 
-        ? `Welcome to Her Mode, ${name || "friend"}! 🌸 Let's set up your cycle rhythm. When did your last period start? (The first day bleeding began)`
-        : "When did your last period start? 🌸 (The first day bleeding began)",
+        ? tx(`Welcome to Her Mode, ${name || "friend"}! 🌸 Let's set up your cycle rhythm. When did your last period start? (The first day bleeding began)`)
+        : tx("When did your last period start? 🌸 (The first day bleeding began)"),
       renderInput: () => (
         <div className="mt-4 flex flex-col items-end w-full">
           <div className="bg-white p-4 rounded-xl border border-blush-200 shadow-sm w-full mb-3 flex flex-col gap-3">
@@ -273,13 +335,13 @@ export default function UnifiedOnboardingChat() {
               className="w-full bg-white border border-plum-900/20 rounded-xl px-4 py-2.5 text-sm text-plum-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-400 cursor-pointer"
             />
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="text-xs text-plum-900/60 self-center">Quick options:</span>
+              <span className="text-xs text-plum-900/60 self-center">{tx("Quick options:")}</span>
               <button
                 type="button"
                 onClick={() => setLastPeriodDate(todayStr)}
                 className="px-2.5 py-1 rounded-md bg-blush-50 text-blush-700 hover:bg-blush-100 border border-blush-200 cursor-pointer"
               >
-                Today
+                {t("common.today")}
               </button>
               <button
                 type="button"
@@ -289,7 +351,7 @@ export default function UnifiedOnboardingChat() {
                 }}
                 className="px-2.5 py-1 rounded-md bg-blush-50 text-blush-700 hover:bg-blush-100 border border-blush-200 cursor-pointer"
               >
-                1 week ago
+                {tx("1 week ago")}
               </button>
               <button
                 type="button"
@@ -299,7 +361,7 @@ export default function UnifiedOnboardingChat() {
                 }}
                 className="px-2.5 py-1 rounded-md bg-blush-50 text-blush-700 hover:bg-blush-100 border border-blush-200 cursor-pointer"
               >
-                2 weeks ago
+                {tx("2 weeks ago")}
               </button>
             </div>
           </div>
@@ -308,7 +370,7 @@ export default function UnifiedOnboardingChat() {
             disabled={!lastPeriodDate}
             className="px-6 py-2.5 rounded-full bg-blush-500 hover:bg-blush-600 text-white text-sm font-medium self-end transition-colors cursor-pointer"
           >
-            Next
+            {t("common.next")}
           </button>
         </div>
       )
@@ -317,7 +379,7 @@ export default function UnifiedOnboardingChat() {
     // Step 3: Cycle Length
     steps.push({
       id: "her-cycle",
-      botText: "What is your typical cycle length in days? (Gap from one period start to the next, usually ~28 days)",
+      botText: tx("What is your typical cycle length in days? (Gap from one period start to the next, usually ~28 days)"),
       renderInput: () => (
         <div className="mt-4 flex flex-col items-end w-full">
           <div className="flex items-center gap-3 w-full mb-3 bg-white p-4 rounded-xl border border-blush-200 shadow-sm">
@@ -329,13 +391,13 @@ export default function UnifiedOnboardingChat() {
               onChange={(e) => setCycleLength(parseInt(e.target.value))}
               className="w-full accent-blush-500 cursor-pointer"
             />
-            <span className="font-bold text-plum-900 shrink-0 w-12 text-right">{cycleLength} d</span>
+            <span className="font-bold text-plum-900 shrink-0 w-12 text-right">{cycleLength} {t("common.days")}</span>
           </div>
           <button
             onClick={() => setStep(4)}
             className="px-6 py-2.5 rounded-full bg-blush-500 hover:bg-blush-600 text-white text-sm font-medium self-end transition-colors cursor-pointer"
           >
-            Next
+            {t("common.next")}
           </button>
         </div>
       )
@@ -344,7 +406,7 @@ export default function UnifiedOnboardingChat() {
     // Step 4: Period Duration
     steps.push({
       id: "her-duration",
-      botText: "And how many days does your bleeding typically last?",
+      botText: tx("And how many days does your bleeding typically last?"),
       renderInput: () => (
         <div className="mt-4 flex flex-col items-end w-full">
           <div className="flex items-center gap-3 w-full mb-3 bg-white p-4 rounded-xl border border-blush-200 shadow-sm">
@@ -356,13 +418,13 @@ export default function UnifiedOnboardingChat() {
               onChange={(e) => setPeriodDuration(parseInt(e.target.value))}
               className="w-full accent-blush-500 cursor-pointer"
             />
-            <span className="font-bold text-plum-900 shrink-0 w-12 text-right">{periodDuration} d</span>
+            <span className="font-bold text-plum-900 shrink-0 w-12 text-right">{periodDuration} {t("common.days")}</span>
           </div>
           <button
             onClick={() => setStep(5)}
             className="px-6 py-2.5 rounded-full bg-blush-500 hover:bg-blush-600 text-white text-sm font-medium self-end transition-colors cursor-pointer"
           >
-            Next
+            {t("common.next")}
           </button>
         </div>
       )
@@ -371,7 +433,7 @@ export default function UnifiedOnboardingChat() {
     // Step 5: Cycle Regularity
     steps.push({
       id: "her-regularity",
-      botText: "Are your monthly cycles generally regular and predictable?",
+      botText: tx("Are your monthly cycles generally regular and predictable?"),
       renderInput: () => (
         <div className="mt-4 flex flex-col gap-2.5 w-full">
           <button
@@ -386,8 +448,8 @@ export default function UnifiedOnboardingChat() {
                 : "bg-white border-blush-200 text-plum-900 hover:bg-blush-50/50"
             }`}
           >
-            <div className="font-semibold text-sm">Regular & Predictable 📅</div>
-            <div className="text-xs text-ink-soft">Periods arrive consistently every 24–35 days</div>
+            <div className="font-semibold text-sm">{tx("Regular & Predictable 📅")}</div>
+            <div className="text-xs text-ink-soft">{tx("Periods arrive consistently every 24–35 days")}</div>
           </button>
 
           <button
@@ -402,8 +464,8 @@ export default function UnifiedOnboardingChat() {
                 : "bg-white border-blush-200 text-plum-900 hover:bg-blush-50/50"
             }`}
           >
-            <div className="font-semibold text-sm">Irregular / Unpredictable ⏱️</div>
-            <div className="text-xs text-ink-soft">Varies significantly, skips months, or unpredictable timing</div>
+            <div className="font-semibold text-sm">{tx("Irregular / Unpredictable ⏱️")}</div>
+            <div className="text-xs text-ink-soft">{tx("Varies significantly, skips months, or unpredictable timing")}</div>
           </button>
         </div>
       )
@@ -412,7 +474,7 @@ export default function UnifiedOnboardingChat() {
     // Step 6: Known Diagnosed Conditions
     steps.push({
       id: "her-conditions",
-      botText: "Do you have any previously diagnosed conditions? (Select any that apply, or None)",
+      botText: tx("Do you have any previously diagnosed conditions? (Select any that apply, or None)"),
       renderInput: () => {
         const toggleCondition = (cond: string) => {
           if (cond === "None") {
@@ -438,7 +500,7 @@ export default function UnifiedOnboardingChat() {
                   hasPcos ? "bg-plum-900 text-white border-plum-900 shadow-sm" : "bg-white border-blush-200 text-plum-900 hover:bg-blush-50"
                 }`}
               >
-                PCOS / PCOD
+                {tx("PCOS / PCOD")}
               </button>
 
               <button
@@ -448,7 +510,7 @@ export default function UnifiedOnboardingChat() {
                   hasThyroid ? "bg-plum-900 text-white border-plum-900 shadow-sm" : "bg-white border-blush-200 text-plum-900 hover:bg-blush-50"
                 }`}
               >
-                Thyroid Disorder
+                {tx("Thyroid Disorder")}
               </button>
 
               <button
@@ -458,7 +520,7 @@ export default function UnifiedOnboardingChat() {
                   isNone ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-white border-blush-200 text-plum-900 hover:bg-blush-50"
                 }`}
               >
-                None / No Diagnosis
+                {tx("None / No Diagnosis")}
               </button>
             </div>
 
@@ -467,7 +529,7 @@ export default function UnifiedOnboardingChat() {
               disabled={isSubmitting}
               className="px-6 py-2.5 rounded-full bg-plum-900 text-white text-sm font-medium self-end flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md hover:shadow-lg"
             >
-              <CheckCircle weight="bold" /> Complete Setup
+              <CheckCircle weight="bold" /> {tx("Complete Setup")}
             </button>
           </div>
         );
@@ -480,14 +542,14 @@ export default function UnifiedOnboardingChat() {
     steps.push({
       id: "mom-weeks",
       botText: isSwitchMode
-        ? `Welcome to Mom Mode, ${name || "Mama"}! 🍼 Let's set up your baby journey. How many weeks pregnant are you currently?`
-        : "Congratulations! How many weeks pregnant are you currently?",
+        ? tx(`Welcome to Mom Mode, ${name || "Mama"}! 🍼 Let's set up your baby journey. How many weeks pregnant are you currently?`)
+        : tx("Congratulations! How many weeks pregnant are you currently?"),
       renderInput: () => (
         <div className="mt-4 flex flex-col items-end w-full">
           <div className="flex flex-col gap-3 w-full mb-3 bg-white p-4 rounded-xl border border-lavender-200 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-ink-soft">Gestational Age</span>
-              <span className="font-bold text-plum-900 text-base">{weeksPregnant} weeks</span>
+              <span className="text-xs text-ink-soft">{tx("Gestational Age")}</span>
+              <span className="font-bold text-plum-900 text-base">{weeksPregnant} {tx("weeks")}</span>
             </div>
             <input
               type="range"
@@ -498,15 +560,15 @@ export default function UnifiedOnboardingChat() {
               className="w-full accent-lavender-500 cursor-pointer"
             />
             <div className="flex items-center justify-between text-xs text-lavender-800 bg-lavender-50 px-3 py-2 rounded-lg border border-lavender-200/60 font-medium">
-              <span>🍼 Est. Due Date: <strong>{getEstimatedDueDate(weeksPregnant)}</strong></span>
-              <span>{Math.max(0, 40 - weeksPregnant)} w left</span>
+              <span>🍼 {tx("Est. Due Date")}: <strong>{getEstimatedDueDate(weeksPregnant)}</strong></span>
+              <span>{Math.max(0, 40 - weeksPregnant)} {tx("w left")}</span>
             </div>
           </div>
           <button
             onClick={() => setStep(3)}
             className="px-6 py-2.5 rounded-full bg-lavender-500 hover:bg-lavender-600 text-white text-sm font-medium self-end transition-colors cursor-pointer"
           >
-            Next
+            {t("common.next")}
           </button>
         </div>
       )
@@ -515,7 +577,7 @@ export default function UnifiedOnboardingChat() {
     // Step 3: Pregnancy Experience
     steps.push({
       id: "mom-experience",
-      botText: "Is this your first pregnancy journey, or do you already have children?",
+      botText: tx("Is this your first pregnancy journey, or do you already have children?"),
       renderInput: () => (
         <div className="mt-4 flex flex-col gap-2.5 w-full">
           {[
@@ -532,8 +594,8 @@ export default function UnifiedOnboardingChat() {
               }}
               className="p-3.5 rounded-xl border bg-white hover:bg-lavender-50 border-lavender-200 text-left transition-colors cursor-pointer flex flex-col shadow-sm"
             >
-              <span className="text-sm font-semibold text-plum-900">{opt.label}</span>
-              <span className="text-xs text-ink-soft">{opt.sub}</span>
+              <span className="text-sm font-semibold text-plum-900">{tx(opt.label)}</span>
+              <span className="text-xs text-ink-soft">{tx(opt.sub)}</span>
             </button>
           ))}
         </div>
@@ -543,7 +605,7 @@ export default function UnifiedOnboardingChat() {
     // Step 4: Medical Background & Risk Screening
     steps.push({
       id: "mom-conditions",
-      botText: "Do you have any existing health conditions we should help monitor?",
+      botText: tx("Do you have any existing health conditions we should help monitor?"),
       renderInput: () => {
         const hasHypertension = maternalConditions.includes("High Blood Pressure / Hypertension");
         const hasDiabetes = maternalConditions.includes("Gestational Diabetes");
@@ -562,9 +624,9 @@ export default function UnifiedOnboardingChat() {
               >
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Heartbeat size={16} className={hasHypertension ? "text-pink-300" : "text-pink-500"} />
-                  <span>High Blood Pressure</span>
+                  <span>{tx("High Blood Pressure")}</span>
                 </div>
-                <p className={`text-[10px] font-normal ${hasHypertension ? "text-white/80" : "text-ink-soft"}`}>Preeclampsia screening</p>
+                <p className={`text-[10px] font-normal ${hasHypertension ? "text-white/80" : "text-ink-soft"}`}>{tx("Preeclampsia screening")}</p>
               </button>
 
               <button
@@ -576,9 +638,9 @@ export default function UnifiedOnboardingChat() {
               >
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Drop size={16} className={hasDiabetes ? "text-amber-300" : "text-amber-500"} weight="fill" />
-                  <span>Gestational Diabetes</span>
+                  <span>{tx("Gestational Diabetes")}</span>
                 </div>
-                <p className={`text-[10px] font-normal ${hasDiabetes ? "text-white/80" : "text-ink-soft"}`}>Blood sugar monitor</p>
+                <p className={`text-[10px] font-normal ${hasDiabetes ? "text-white/80" : "text-ink-soft"}`}>{tx("Blood sugar monitor")}</p>
               </button>
 
               <button
@@ -590,9 +652,9 @@ export default function UnifiedOnboardingChat() {
               >
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <ShieldCheck size={16} className={hasThyroid ? "text-teal-300" : "text-teal-600"} />
-                  <span>Thyroid Condition</span>
+                  <span>{tx("Thyroid Condition")}</span>
                 </div>
-                <p className={`text-[10px] font-normal ${hasThyroid ? "text-white/80" : "text-ink-soft"}`}>Hormonal balance</p>
+                <p className={`text-[10px] font-normal ${hasThyroid ? "text-white/80" : "text-ink-soft"}`}>{tx("Hormonal balance")}</p>
               </button>
 
               <button
@@ -604,9 +666,9 @@ export default function UnifiedOnboardingChat() {
               >
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <CheckCircle size={16} className={isNone ? "text-emerald-200" : "text-emerald-600"} weight="fill" />
-                  <span>None / Healthy</span>
+                  <span>{tx("None / Healthy")}</span>
                 </div>
-                <p className={`text-[10px] font-normal ${isNone ? "text-white/80" : "text-ink-soft"}`}>Standard prenatal care</p>
+                <p className={`text-[10px] font-normal ${isNone ? "text-white/80" : "text-ink-soft"}`}>{tx("Standard prenatal care")}</p>
               </button>
             </div>
 
@@ -616,7 +678,7 @@ export default function UnifiedOnboardingChat() {
               disabled={maternalConditions.length === 0 || isSubmitting}
               className="px-6 py-2.5 rounded-full bg-plum-900 text-white text-sm font-medium self-end flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md hover:shadow-lg transition-[background-color,box-shadow]"
             >
-              <CheckCircle weight="bold" /> Complete Setup
+              <CheckCircle weight="bold" /> {tx("Complete Setup")}
             </button>
           </div>
         );
@@ -626,7 +688,7 @@ export default function UnifiedOnboardingChat() {
 
   steps.push({
     id: "closing",
-    botText: `Thank you, ${name}. I am preparing your customized ${mode === 'mom' ? 'Pregnancy' : 'Menstrual'} dashboard now... 🌸`,
+    botText: tx(`Thank you, ${name}. I am preparing your customized ${mode === 'mom' ? 'Pregnancy' : 'Menstrual'} dashboard now... 🌸`),
     renderInput: () => (
        <div className="mt-4 flex justify-center w-full">
          <SakhiSpinner size="md" />
@@ -674,37 +736,37 @@ export default function UnifiedOnboardingChat() {
             )}
             {index < step && s.id === "mode" && (
               <div className="bg-plum-900 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4 flex items-center gap-2">
-                {mode === "her" ? "Her Mode" : "Mom Mode"}
+                {mode === "her" ? t("header.herMode") : t("header.momMode")}
               </div>
             )}
             {index < step && s.id === "her-last-period" && (
               <div className="bg-blush-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4 flex items-center gap-1.5">
-                <CalendarBlank weight="bold" size={14} /> Last period: {new Date(lastPeriodDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                <CalendarBlank weight="bold" size={14} /> {tx("Last period")}: {formatLocalizedDate(lastPeriodDate + "T00:00:00", language, { month: "short", day: "numeric", year: "numeric" })}
               </div>
             )}
             {index < step && s.id === "her-cycle" && (
               <div className="bg-blush-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4">
-                Cycle: {cycleLength} days
+                {tx("Cycle")}: {cycleLength} {tx("days")}
               </div>
             )}
             {index < step && s.id === "her-duration" && (
               <div className="bg-blush-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4">
-                Bleeding: {periodDuration} days
+                {tx("Bleeding")}: {periodDuration} {tx("days")}
               </div>
             )}
             {index < step && s.id === "mom-weeks" && (
               <div className="bg-lavender-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4">
-                {weeksPregnant} weeks (Due: ~{getEstimatedDueDate(weeksPregnant)})
+                {weeksPregnant} {tx("weeks")} ({tx("Due")}: ~{getEstimatedDueDate(weeksPregnant)})
               </div>
             )}
             {index < step && s.id === "mom-experience" && (
               <div className="bg-lavender-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4">
-                {pregnancyExperience}
+                {tx(pregnancyExperience)}
               </div>
             )}
             {index < step && s.id === "mom-conditions" && (
               <div className="bg-lavender-500 text-white rounded-2xl rounded-tr-sm py-2 px-4 text-sm font-medium self-end max-w-[80%] shadow-sm mb-4">
-                {maternalConditions.length > 0 ? maternalConditions.join(", ") : "None / Healthy"}
+                {maternalConditions.length > 0 ? maternalConditions.map(c => tx(c) || tValue(c)).join(", ") : tx("None / Healthy")}
               </div>
             )}
           </motion.div>

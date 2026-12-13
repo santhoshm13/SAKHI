@@ -10,6 +10,7 @@ import { PHASES, PHASE_META, phaseBounds, type Phase, type PhaseInfo } from "@/l
 import { PHASE_GUIDE, PHASE_TIP_NOTE, type Tip } from "@/lib/phaseTips";
 import type { Pattern, PhaseStat } from "@/lib/herInsights";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 
 /** One card surface for both dashboards: soft white, whisper border, plum-tinted shadow. */
 export const panelCard = "bg-white/70 backdrop-blur-md rounded-3xl md:rounded-[2rem] border border-plum-900/[0.07] shadow-[0_12px_32px_-14px_rgb(74_42_82/0.18)] p-5 sm:p-7 relative overflow-hidden min-w-0";
@@ -186,6 +187,7 @@ const localIso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() +
 
 export function PhaseCard({ info, onPeriodStarted, saving }: { info: PhaseInfo; onPeriodStarted: (date?: string) => void; saving?: boolean }) {
   const { t } = useLanguage();
+  const tx = useDynamicTranslations([info.confidenceReason]);
   const meta = PHASE_META[info.phase];
   const guide = PHASE_GUIDE[info.phase];
   const next = PHASE_META[info.nextPhase];
@@ -263,7 +265,7 @@ export function PhaseCard({ info, onPeriodStarted, saving }: { info: PhaseInfo; 
           {note && (
             <p className={`text-xs mt-3 rounded-xl px-3 py-2 ${note.tone === "watch" ? "bg-amber-50 text-amber-800 border border-amber-200" : "bg-white/70 text-plum-900/70 border border-plum-900/10"}`}>{note.text}</p>
           )}
-          <p className="text-xs text-plum-900/50 mt-3 flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />{info.confidenceReason.includes("average cycle") ? t("cycle.basedOnAverage") : info.confidenceReason}</p>
+          <p className="text-xs text-plum-900/50 mt-3 flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />{info.confidenceReason.includes("average cycle") ? t("cycle.basedOnAverage") : tx(info.confidenceReason)}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {showStart && (
               <button onClick={() => onPeriodStarted()} disabled={saving}
@@ -277,7 +279,7 @@ export function PhaseCard({ info, onPeriodStarted, saving }: { info: PhaseInfo; 
               </button>
             ) : (
               <span className="inline-flex items-center gap-2">
-                <label htmlFor="period-start-date" className="sr-only">Period start date</label>
+                <label htmlFor="period-start-date" className="sr-only">{t("cycle.periodStartDate", "Period start date")}</label>
                 <input id="period-start-date" type="date" value={date} max={localIso()} onChange={e => setDate(e.target.value)}
                   className="rounded-full border border-plum-900/15 bg-white px-3 py-1.5 text-xs text-plum-900" />
                 <button onClick={() => { onPeriodStarted(date); setPickDate(false); }} disabled={saving || !date}
@@ -334,13 +336,15 @@ export function TodayTipsCard({ tips, adapted }: { tips: Tip[]; adapted: boolean
 
 export function PainNowCard({ onOpen, todayPain }: { onOpen: () => void; todayPain: number }) {
   const { t } = useLanguage();
+  const painNote = todayPain >= 5 ? `You logged pain at ${todayPain}/10 today. ` : "";
+  const tx = useDynamicTranslations(painNote ? [painNote] : []);
   return (
     <section className={`${panelCard} md:col-span-5 flex flex-col justify-between bg-gradient-to-br from-rose-50/80 to-white/60`}>
       <div>
         <span className="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center"><FirstAidKit weight="duotone" className="w-6 h-6" /></span>
         <h2 className="mt-4 text-xl font-semibold tracking-tight text-plum-900">{t("cycle.crampsOrPainNow")}</h2>
         <p className="mt-1 text-sm text-plum-900/65 leading-relaxed">
-          {todayPain >= 5 ? `You logged pain at ${todayPain}/10 today. ` : ""}{t("cycle.crampsDesc")}
+          {painNote ? `${tx(painNote)} ` : ""}{t("cycle.crampsDesc")}
         </p>
       </div>
       <button onClick={onOpen} className="mt-5 w-full rounded-full bg-plum-900 hover:bg-plum-900/90 text-white font-medium py-3 cursor-pointer">
@@ -351,7 +355,7 @@ export function PainNowCard({ onOpen, todayPain }: { onOpen: () => void; todayPa
 }
 
 export function PmsForecastCard({ forecast }: { forecast: { symptoms: string[]; inDays: number } | null }) {
-  const { t } = useLanguage();
+  const { t, tValue } = useLanguage();
   if (!forecast) return null;
   const windowStr = forecast.inDays > 0 
     ? t("cycle.pmsWindowDays", { days: forecast.inDays })
@@ -363,7 +367,7 @@ export function PmsForecastCard({ forecast }: { forecast: { symptoms: string[]; 
         <h3 className="font-semibold text-plum-900">{t("cycle.pmsHeadsUp")}</h3>
         <p className="text-sm text-plum-900/70 mt-1">
           {t("cycle.pmsPrep", {
-            symptoms: forecast.symptoms.join(", "),
+            symptoms: forecast.symptoms.map(s => tValue(s)).join(", "),
             window: windowStr
           })}
         </p>
@@ -373,15 +377,22 @@ export function PmsForecastCard({ forecast }: { forecast: { symptoms: string[]; 
 }
 
 export function PhaseInsightsCard({ stats, highlights }: { stats: PhaseStat[]; highlights: string[] }) {
-  const { t } = useLanguage();
+  const { t, tValue } = useLanguage();
+  const tx = useDynamicTranslations(highlights);
   const has = stats.some(s => s.days > 0);
+  const phaseLabel: Record<Phase, string> = {
+    menstrual: t("cycle.period"),
+    follicular: t("cycle.follicular"),
+    ovulatory: t("cycle.ovulation"),
+    luteal: t("cycle.luteal"),
+  };
   return (
     <section className={`${panelCard} md:col-span-12`} aria-labelledby="insights-title">
       <div className="flex items-center gap-2"><ChartLineUp weight="duotone" className="w-5 h-5 text-violet-500" />
         <h2 id="insights-title" className="text-xl font-semibold tracking-tight text-plum-900">{t("cycle.howYouFeelCycle")}</h2></div>
       {highlights.length > 0 ? (
         <ul className="mt-3 space-y-1.5">
-          {highlights.map(h => <li key={h} className="text-sm text-plum-900/80 flex gap-2"><Sparkle weight="fill" className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />{h}</li>)}
+          {highlights.map(h => <li key={h} className="text-sm text-plum-900/80 flex gap-2"><Sparkle weight="fill" className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />{tx(h)}</li>)}
         </ul>
       ) : (
         <p className="mt-2 text-sm text-plum-900/60">{t("cycle.keepCheckingInInsights")}</p>
@@ -392,14 +403,14 @@ export function PhaseInsightsCard({ stats, highlights }: { stats: PhaseStat[]; h
             const m = PHASE_META[s.phase];
             return (
               <div key={s.phase} className={`rounded-2xl border p-4 ${m.soft}`}>
-                <p className={`text-sm font-semibold ${m.color}`}>{m.short}</p>
+                <p className={`text-sm font-semibold ${m.color}`}>{phaseLabel[s.phase] || m.short}</p>
                 <p className="text-[11px] text-plum-900/50">{t("cycle.loggedDays", { count: s.days })}</p>
                 <dl className="mt-3 space-y-1 text-xs text-plum-900/75">
                   <div className="flex justify-between gap-2"><dt>{t("cycle.sleep")}</dt><dd className="font-medium">{s.avgSleep ?? "—"}{s.avgSleep ? " h" : ""}</dd></div>
                   <div className="flex justify-between gap-2"><dt>{t("cycle.pain")}</dt><dd className="font-medium">{s.avgPain ?? "—"}{s.avgPain !== null ? "/10" : ""}</dd></div>
-                  <div className="flex justify-between gap-2"><dt>{t("cycle.mood")}</dt><dd className="font-medium truncate">{s.topMood ?? "—"}</dd></div>
+                  <div className="flex justify-between gap-2"><dt>{t("cycle.mood")}</dt><dd className="font-medium truncate">{s.topMood ? tValue(s.topMood) : "—"}</dd></div>
                 </dl>
-                {s.topSymptoms.length > 0 && <p className="mt-2 text-[11px] text-plum-900/55 truncate" title={s.topSymptoms.join(", ")}>{s.topSymptoms.join(", ")}</p>}
+                {s.topSymptoms.length > 0 && <p className="mt-2 text-[11px] text-plum-900/55 truncate" title={s.topSymptoms.map(x => tValue(x)).join(", ")}>{s.topSymptoms.map(x => tValue(x)).join(", ")}</p>}
               </div>
             );
           })}
@@ -411,6 +422,7 @@ export function PhaseInsightsCard({ stats, highlights }: { stats: PhaseStat[]; h
 
 export function PatternsCard({ patterns, logCount }: { patterns: Pattern[]; logCount: number }) {
   const { t } = useLanguage();
+  const tx = useDynamicTranslations(patterns.flatMap(p => [p.title, p.detail, p.evidence, p.ask]));
   const [open, setOpen] = useState<string | null>(patterns[0]?.id ?? null);
   return (
     <section className={`${panelCard} md:col-span-7`} aria-labelledby="patterns-title">
@@ -429,15 +441,15 @@ export function PatternsCard({ patterns, logCount }: { patterns: Pattern[]; logC
               <button onClick={() => setOpen(o => (o === p.id ? null : p.id))} className="w-full flex items-center justify-between gap-3 p-4 text-left cursor-pointer" aria-expanded={open === p.id}>
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${p.tone === "watch" ? "bg-amber-400" : "bg-sky-400"}`} />
-                  <span className="font-medium text-plum-900 text-sm">{p.title}</span>
+                  <span className="font-medium text-plum-900 text-sm">{tx(p.title)}</span>
                 </span>
                 <CaretRight className={`w-4 h-4 text-plum-900/40 transition-transform ${open === p.id ? "rotate-90" : ""}`} />
               </button>
               {open === p.id && (
                 <div className="px-4 pb-4 -mt-1 text-sm text-plum-900/75 space-y-1.5">
-                  <p>{p.detail}</p>
-                  <p className="text-xs text-plum-900/50">{p.evidence}</p>
-                  <p className="text-plum-900"><span className="font-medium">{t("cycle.youCouldAsk")} </span>{p.ask}</p>
+                  <p>{tx(p.detail)}</p>
+                  <p className="text-xs text-plum-900/50">{tx(p.evidence)}</p>
+                  <p className="text-plum-900"><span className="font-medium">{t("cycle.youCouldAsk")} </span>{tx(p.ask)}</p>
                 </div>
               )}
             </li>
@@ -449,14 +461,14 @@ export function PatternsCard({ patterns, logCount }: { patterns: Pattern[]; logC
 }
 
 export function CareLinksCard({ onOpenRelief, onOpenSettings, favourites }: { onOpenRelief: () => void; onOpenSettings: () => void; favourites: string[] }) {
-  const { t } = useLanguage();
+  const { t, tValue } = useLanguage();
   return (
     <section className={`${panelCard} md:col-span-5 flex flex-col gap-3`}>
       <button onClick={onOpenRelief} className="flex items-center gap-4 rounded-2xl bg-rose-50/80 border border-rose-100 p-4 text-left hover:bg-rose-50 cursor-pointer">
         <FirstAidKit weight="duotone" className="w-7 h-7 text-rose-500 shrink-0" />
         <span>
           <span className="block font-medium text-plum-900">{t("cycle.painReliefToolkit")}</span>
-          <span className="block text-xs text-plum-900/60">{favourites.length ? `${favourites.join(", ")}` : t("cycle.crampsRotatingIdeas")}</span>
+          <span className="block text-xs text-plum-900/60">{favourites.length ? `${favourites.map(f => tValue(f)).join(", ")}` : t("cycle.crampsRotatingIdeas")}</span>
         </span>
       </button>
       <a href="/doctor-summary?mode=her" className="flex items-center gap-4 rounded-2xl bg-white/75 border border-pink-100 p-4 hover:bg-white">

@@ -47,6 +47,40 @@ export const speechSupported = () => typeof window !== 'undefined' && 'speechSyn
 export const recognitionSupported = () =>
   typeof window !== 'undefined' && Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
 
+let lastLocalVoiceChange = 0;
+export const getLastLocalVoiceChange = () => lastLocalVoiceChange;
+
+/**
+ * Single source of truth for updating the voice auto-play / mute preference.
+ * Immediately stops any active speech when muting and broadcasts the change synchronously.
+ */
+export function setVoiceEnabled(enabled: boolean, opts: { syncRemote?: boolean } = {}): boolean {
+  lastLocalVoiceChange = Date.now();
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(VOICE_ENABLED_KEY, String(enabled));
+    }
+  } catch { /* ignore */ }
+
+  if (!enabled) {
+    stopSpeaking();
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('sakhi-voice-toggled', { detail: { enabled } }));
+  }
+
+  if (opts.syncRemote !== false && typeof fetch === 'function') {
+    fetch('/api/preferences', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ voiceEnabled: enabled }),
+    }).catch(() => { /* ignore network errors */ });
+  }
+
+  return enabled;
+}
+
 /** Clean text for speech synthesis: strips markdown, formatting, emoji, and urls. */
 export function cleanForSpeech(text: string): string {
   return text
@@ -63,7 +97,7 @@ export function cleanForSpeech(text: string): string {
 
 /** Split into sentences for browser speech fallback. */
 export function splitSentences(text: string): string[] {
-  const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+  const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
   const out: string[] = [];
   for (const raw of parts) {
     let s = raw.trim();
@@ -215,7 +249,10 @@ function speakBrowser(
   text: string,
   handlers: { onStart?: () => void; onEnd?: () => void; onWord?: () => void } = {}
 ): Promise<void> {
-  if (!speechSupported()) return Promise.resolve();
+  if (!voiceEnabled() || !speechSupported()) {
+    handlers.onEnd?.();
+    return Promise.resolve();
+  }
   const mine = ++session;
   const lang = getVoiceLang();
   const style = getVoiceStyle();
@@ -306,6 +343,10 @@ export async function speak(
   text: string,
   handlers: { onStart?: () => void; onEnd?: () => void; onWord?: () => void } = {}
 ): Promise<void> {
+  if (!voiceEnabled()) {
+    handlers.onEnd?.();
+    return;
+  }
   stopSpeaking();
   const mine = session;
   const langCode = getSelectedLanguageCode();
@@ -332,9 +373,9 @@ export async function speak(
   let started = false;
   for (let i = 0; i < chunks.length; i++) {
     const data = await requests[i];
-    if (mine !== session) {
+    if (mine !== session || !voiceEnabled()) {
       if (started) handlers.onEnd?.();
-      return; // interrupted
+      return; // interrupted or muted mid-fetch
     }
     if (!(data?.ok && data.audioBase64)) {
       if (data?.reason === 'no_key' || data?.reason === 'assisted_tier') noHdVoice.add(langCode);

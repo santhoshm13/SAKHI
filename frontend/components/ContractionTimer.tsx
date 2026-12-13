@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Timer, Warning, ArrowCounterClockwise, Phone } from "@phosphor-icons/react";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedTime } from "@/lib/formatDate";
 
 /**
  * Contraction timer: tap when a contraction starts and again when it ends.
@@ -56,7 +57,7 @@ export function checkPattern(list: Contraction[], now = Date.now()): LabourCheck
 const getLocale = (lang: string) => {
   const map: Record<string, string> = {
     en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN",
-    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN"
+    ml: "ml-IN", kn: "kn-IN", bn: "bn-IN", mr: "mr-IN", or: "or-IN"
   };
   return map[lang] || "en-IN";
 };
@@ -107,7 +108,7 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
     : check.level === "early" ? t("mom.earlyPatternDetail")
     : t("mom.keepTimingDetail");
 
-  const clock = (time: number) => new Date(time).toLocaleTimeString(getLocale(language), { hour: "numeric", minute: "2-digit" });
+  const clock = (time: number) => formatLocalizedTime(time, language);
 
   const recent = list.slice(-6).reverse();
   const preterm = weeks !== undefined && weeks !== null && weeks < 37;
@@ -132,11 +133,11 @@ export default function ContractionTimer({ weeks }: { weeks?: number | null }) {
         <div className="flex-1 w-full grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-plum-900/10 bg-white/80 px-3 py-2">
             <p className="text-[10px] uppercase tracking-wide text-plum-900/55">{t("mom.avgApart")}</p>
-            <p className="text-lg font-semibold tabular-nums text-plum-900">{check.avgGapMin === null ? "—" : `${check.avgGapMin.toFixed(1)} min`}</p>
+            <p className="text-lg font-semibold tabular-nums text-plum-900">{check.avgGapMin === null ? "—" : `${check.avgGapMin.toFixed(1)} ${t("hygiene.min", "min")}`}</p>
           </div>
           <div className="rounded-xl border border-plum-900/10 bg-white/80 px-3 py-2">
             <p className="text-[10px] uppercase tracking-wide text-plum-900/55">{t("mom.avgLength")}</p>
-            <p className="text-lg font-semibold tabular-nums text-plum-900">{check.avgLenSec === null ? "—" : `${Math.round(check.avgLenSec)} sec`}</p>
+            <p className="text-lg font-semibold tabular-nums text-plum-900">{check.avgLenSec === null ? "—" : `${Math.round(check.avgLenSec)} ${t("mom.sec", "sec")}`}</p>
           </div>
           <div className={`col-span-2 rounded-xl border px-3 py-2 ${tone}`} aria-live="polite">
             <p className="text-sm font-semibold">{checkTitle}</p>

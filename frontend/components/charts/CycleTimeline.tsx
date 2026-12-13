@@ -3,6 +3,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 interface CycleTimelineProps {
   lastPeriodStart: string;
@@ -10,28 +12,29 @@ interface CycleTimelineProps {
 }
 
 export default function CycleTimeline({ lastPeriodStart, cycleLengthAvg }: CycleTimelineProps) {
+  const { t, language } = useLanguage();
   const startDate = new Date(lastPeriodStart);
   
   const generateCycleData = () => {
     const data = [];
     for (let day = 1; day <= cycleLengthAvg; day++) {
-      let phase = "Follicular";
+      let phase = t("cycle.follicular");
       let hormoneLevel = 20; // Baseline
       
       if (day <= 5) {
-        phase = "Menstruation";
+        phase = t("cycle.period");
         hormoneLevel = 10 + day * 2;
       } else if (day > 5 && day <= 13) {
-        phase = "Follicular";
+        phase = t("cycle.follicular");
         hormoneLevel = 20 + Math.pow(day - 5, 2) * 1.5;
       } else if (day === 14) {
-        phase = "Ovulation";
+        phase = t("cycle.ovulation");
         hormoneLevel = 100;
       } else if (day > 14 && day <= cycleLengthAvg - 5) {
-        phase = "Luteal";
+        phase = t("cycle.luteal");
         hormoneLevel = 80 - Math.pow(day - 14, 1.5);
       } else {
-        phase = "Late Luteal";
+        phase = t("charts.lateLuteal");
         hormoneLevel = Math.max(10, 40 - (day - (cycleLengthAvg - 5)) * 5);
       }
 
@@ -40,7 +43,7 @@ export default function CycleTimeline({ lastPeriodStart, cycleLengthAvg }: Cycle
       
       data.push({
         day,
-        date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        date: formatLocalizedDate(currentDate, language, { month: 'short', day: 'numeric' }),
         phase,
         hormoneLevel: Math.round(hormoneLevel),
       });
@@ -89,7 +92,7 @@ export default function CycleTimeline({ lastPeriodStart, cycleLengthAvg }: Cycle
             }}
             labelStyle={{ color: '#2D1B36', fontWeight: 'bold' }}
             itemStyle={{ color: '#ec4899' }}
-            formatter={(value, name, props) => [props.payload.phase, 'Phase']}
+            formatter={(value, name, props) => [props.payload.phase, t("charts.phase")]}
           />
           <Area 
             type="monotone" 
@@ -108,7 +111,7 @@ export default function CycleTimeline({ lastPeriodStart, cycleLengthAvg }: Cycle
               stroke="#6366f1" 
               strokeWidth={2}
               strokeDasharray="3 3" 
-              label={{ position: 'top', value: 'Today 📍', fill: '#6366f1', fontSize: 12, fontWeight: 'bold' }} 
+              label={{ position: 'top', value: `${t("common.today")} 📍`, fill: '#6366f1', fontSize: 12, fontWeight: 'bold' }} 
             />
           )}
         </AreaChart>

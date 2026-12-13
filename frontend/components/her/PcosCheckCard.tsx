@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Flower } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
 import type { PhaseInfo } from "@/lib/cyclePhase";
 
 const SIGNS = [
@@ -70,6 +71,14 @@ export default function PcosCheckCard({ phase, profile, className = "" }: { phas
 
   const level = result?.risk_level as keyof typeof LEVEL | undefined;
   const drivers: any[] = (result?.ml?.explanation || []).filter((e: any) => e.impact > 0.15).slice(0, 3);
+  const driverText = drivers.length > 0 ? `Mostly because of: ${drivers.map(d => d.label.toLowerCase()).join(", ")}.` : "";
+  const tx = useDynamicTranslations([
+    LEVEL.High.text,
+    LEVEL.Moderate.text,
+    LEVEL.Low.text,
+    driverText,
+    "Couldn't check right now. Please try again.",
+  ]);
 
   return (
     <section className={`${panelCard} ${className}`} aria-labelledby="pcos-title">
@@ -92,11 +101,11 @@ export default function PcosCheckCard({ phase, profile, className = "" }: { phas
         {busy ? t("pcos.checking") : t("pcos.checkButton")}
       </button>
 
-      {result?.error && <p className="mt-3 text-sm text-rose-700">Couldn&apos;t check right now. Please try again.</p>}
+      {result?.error && <p className="mt-3 text-sm text-rose-700">{tx("Couldn't check right now. Please try again.")}</p>}
       {level && LEVEL[level] && (
         <div className="mt-4 rounded-2xl bg-lavender-50 p-4">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${LEVEL[level].cls}`}>{LEVEL[level].text}</span>
-          {drivers.length > 0 && <p className="mt-2 text-sm text-plum-900">Mostly because of: {drivers.map(d => d.label.toLowerCase()).join(", ")}.</p>}
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${LEVEL[level].cls}`}>{tx(LEVEL[level].text)}</span>
+          {driverText && <p className="mt-2 text-sm text-plum-900">{tx(driverText)}</p>}
           <p className="mt-2 text-sm text-plum-900">
             {level === "Low"
               ? t("pcos.negative")

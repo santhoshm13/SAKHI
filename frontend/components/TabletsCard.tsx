@@ -5,6 +5,8 @@ import { Check, Pill, Plus, Trash, Fire, ClockCounterClockwise, CaretDown, SunHo
 import type { Icon } from "@phosphor-icons/react";
 import { panelCard } from "@/components/her/HerPanels";
 import { useLanguage } from "@/context/LanguageContext";
+import { useDynamicTranslations } from "@/hooks/useDynamicTranslations";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { useUserDoc, dayKey } from "@/hooks/useUserDoc";
 import { discreetNotice, isDiscreet } from "@/lib/discreet";
 import {
@@ -33,11 +35,11 @@ const SLOT_ICON: Record<Slot, Icon> = { morning: SunHorizon, afternoon: Sun, eve
 const FOODS: Food[] = ["before", "after", "with", "empty", "any"];
 
 const nowHm = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-const dayLabel = (day: string, today: string) => {
-  if (day === today) return "Today";
+const dayLabel = (day: string, today: string, lang: string, t: (k: string) => string) => {
+  if (day === today) return t("common.today");
   const d = new Date(day + "T00:00:00");
   const y = new Date(today + "T00:00:00"); y.setDate(y.getDate() - 1);
-  return d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return d.toDateString() === y.toDateString() ? t("common.yesterday") : formatLocalizedDate(d, lang, { weekday: "short", day: "numeric", month: "short" });
 };
 
 const CHIP: Record<DoseStatus, string> = {
@@ -108,11 +110,35 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
     }
   }, [plan, doc, today, clock]);
 
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const todays = plan.filter(p => !p.tablet.since || today >= p.tablet.since);
   const allDone = todays.length > 0 && todays.every(p => doseOf(doc, today, p.key));
   const bySlot = SLOTS.map(slot => ({ slot, doses: todays.filter(p => p.slot === slot) })).filter(g => g.doses.length);
   const list = doc.list.map(normalise);
+
+  const tx = useDynamicTranslations([
+    ...list.flatMap(tb => [tb.name, tb.note]),
+    ...SUGGEST.map(s => s.name),
+    ...SLOTS.map(s => SLOT_LABEL[s]),
+    ...FOODS.map(f => FOOD_LABEL[f]),
+    ...(book.rate !== null ? [`${book.rate}% on time`] : []),
+    "Took it earlier? Fix the time",
+    "manage",
+    "Your tablets",
+    "taken",
+    "missed",
+    "not taken yet",
+    "on time",
+    "late",
+    "due",
+    "Taken at",
+    "an unknown time",
+    "On time means within",
+    "minutes",
+    "Breakfast", "Lunch", "Evening tea", "Dinner",
+    "Before food is 30 minutes before the meal, after food 30 minutes after, empty stomach 45 minutes before breakfast.",
+    `You can also tell Sakhi “took my iron tablet after dinner”.${mode === "pregnancy" ? " Follow your doctor if they prescribed a different dose." : ""}`,
+  ]);
 
   return (
     <div className={`${panelCard} ${className}`}>
@@ -127,7 +153,7 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
               <Fire weight="fill" className="h-4 w-4 text-amber-500" aria-hidden="true" /> {t("tablets.streak", { days: run })}
             </span>
           )}
-          {book.rate !== null && <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800">{book.rate}% on time</span>}
+          {book.rate !== null && <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800">{tx(`${book.rate}% on time`)}</span>}
         </div>
       </div>
 
@@ -141,9 +167,9 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
         {bySlot.map(({ slot, doses }) => {
           const SlotIcon = SLOT_ICON[slot];
           return (
-            <section key={slot} aria-label={SLOT_LABEL[slot]}>
+            <section key={slot} aria-label={tx(SLOT_LABEL[slot])}>
               <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-plum-900/65">
-                <SlotIcon className="h-4 w-4 text-lavender-500" weight="duotone" aria-hidden="true" /> {SLOT_LABEL[slot]}
+                <SlotIcon className="h-4 w-4 text-lavender-500" weight="duotone" aria-hidden="true" /> {tx(SLOT_LABEL[slot])}
               </p>
               <ul className="space-y-2">
                 {doses.map(p => {
@@ -159,13 +185,13 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-semibold ${taken ? "text-emerald-900" : "text-plum-900"}`}>
-                            {p.tablet.name}
-                            {food && <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold align-middle ${p.tablet.food === "before" || p.tablet.food === "empty" ? "bg-sky-100 text-sky-800" : "bg-orange-100 text-orange-800"}`}>{food}</span>}
+                            {tx(p.tablet.name)}
+                            {food && <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold align-middle ${p.tablet.food === "before" || p.tablet.food === "empty" ? "bg-sky-100 text-sky-800" : "bg-orange-100 text-orange-800"}`}>{tx(food)}</span>}
                           </span>
                           <span className="block text-xs text-ink-soft">
                             {taken
-                              ? <>Taken at {fmtHm(st.at) || "an unknown time"}{st.status === "late" ? ` · ${fmtLate(st.lateBy)}` : ""}</>
-                              : <>Due {fmtHm(p.time)}{st.status === "overdue" ? " · overdue" : ""}{p.tablet.note ? ` · ${p.tablet.note}` : ""}</>}
+                              ? <>{tx("Taken at")} {fmtHm(st.at) || tx("an unknown time")}{st.status === "late" ? ` · ${fmtLate(st.lateBy)}` : ""}</>
+                              : <>{tx("due")} {fmtHm(p.time)}{st.status === "overdue" ? ` · ${tx("not taken yet")}` : ""}{p.tablet.note ? ` · ${tx(p.tablet.note)}` : ""}</>}
                           </span>
                         </span>
                       </button>
@@ -175,7 +201,7 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
                           onKeyDown={e => { if (e.key === "Enter") retime(p.key, (e.target as HTMLInputElement).value); if (e.key === "Escape") setEditing(null); }}
                           className="w-28 rounded-xl border border-plum-900/10 bg-white px-2 py-2 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
                       ) : (
-                        <button type="button" onClick={() => setEditing(p.key)} aria-label={`Change the time you took ${p.tablet.name}`} title="Took it earlier? Fix the time"
+                        <button type="button" onClick={() => setEditing(p.key)} aria-label={`Change the time you took ${p.tablet.name}`} title={tx("Took it earlier? Fix the time")}
                           className="rounded-full p-2 text-plum-900/40 hover:bg-white hover:text-plum-900 cursor-pointer">
                           <ClockCounterClockwise className="h-4 w-4" />
                         </button>
@@ -192,16 +218,16 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
       {list.length > 0 && (
         <details className="mt-4 group">
           <summary className="cursor-pointer list-none text-xs font-medium text-ink-soft hover:text-plum-900">
-            Your tablets ({list.length}) · manage
+            {tx("Your tablets")} ({list.length}) · {tx("manage")}
           </summary>
           <ul className="mt-2 space-y-1.5">
-            {list.map(t => (
-              <li key={t.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2 text-sm">
+            {list.map(tb => (
+              <li key={tb.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2 text-sm">
                 <span className="min-w-0 text-plum-900">
-                  <span className="font-medium">{t.name}</span>
-                  <span className="text-xs text-ink-soft"> · {patternOf(t.slots) ?? t.slots.map(s => SLOT_LABEL[s]).join(", ")} · {FOOD_LABEL[t.food]}</span>
+                  <span className="font-medium">{tx(tb.name)}</span>
+                  <span className="text-xs text-ink-soft"> · {patternOf(tb.slots) ?? tb.slots.map(s => tx(SLOT_LABEL[s])).join(", ")} · {tx(FOOD_LABEL[tb.food])}</span>
                 </span>
-                <button type="button" aria-label={`Remove ${t.name}`} onClick={() => remove(t.id)} className="rounded-full p-1.5 text-plum-900/35 hover:bg-rose-50 hover:text-rose-600 cursor-pointer">
+                <button type="button" aria-label={`Remove ${tb.name}`} onClick={() => remove(tb.id)} className="rounded-full p-1.5 text-plum-900/35 hover:bg-rose-50 hover:text-rose-600 cursor-pointer">
                   <Trash className="h-4 w-4" />
                 </button>
               </li>
@@ -213,16 +239,16 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
       {adding ? (
         <div className="mt-3 space-y-3 rounded-2xl bg-white/70 p-3.5">
           <div className="flex flex-wrap gap-2">
-            {SUGGEST.filter(s => !list.some(t => t.name === s.name)).map(s => (
-              <button key={s.name} type="button" onClick={() => add(s)} className="rounded-full border border-lavender-200 bg-lavender-50 px-3 py-1.5 text-xs font-medium text-lavender-700 hover:bg-lavender-100 cursor-pointer">+ {s.name}</button>
+            {SUGGEST.filter(s => !list.some(tb => tb.name === s.name)).map(s => (
+              <button key={s.name} type="button" onClick={() => add(s)} className="rounded-full border border-lavender-200 bg-lavender-50 px-3 py-1.5 text-xs font-medium text-lavender-700 hover:bg-lavender-100 cursor-pointer">+ {tx(s.name)}</button>
             ))}
           </div>
-          <label className="block text-xs font-medium text-plum-900/70">Tablet name
-            <input value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} placeholder="e.g. Calcium, Metformin 500"
+          <label className="block text-xs font-medium text-plum-900/70">{t("tabletsExtra.tabletName")}
+            <input value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} placeholder={t("tabletsExtra.tabletExample")}
               className="mt-1 block w-full rounded-xl border border-plum-900/10 bg-white px-3 py-2 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
           </label>
           <div>
-            <p className="text-xs font-medium text-plum-900/70 mb-1.5">When (as on the prescription)</p>
+            <p className="text-xs font-medium text-plum-900/70 mb-1.5">{t("tabletsExtra.whenPrescribed")}</p>
             <div className="flex flex-wrap gap-1.5">
               {PATTERNS.map(pt => (
                 <button key={pt.code} type="button" aria-pressed={patternOf(draft.slots) === pt.code} onClick={() => setDraft(d => ({ ...d, slots: pt.slots }))} className={pill(patternOf(draft.slots) === pt.code)}>{pt.code}</button>
@@ -234,22 +260,22 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
                 return (
                   <button key={s} type="button" aria-pressed={on} className={pill(on)}
                     onClick={() => setDraft(d => ({ ...d, slots: on ? d.slots.filter(x => x !== s) : SLOTS.filter(x => x === s || d.slots.includes(x)) }))}>
-                    {SLOT_LABEL[s]}
+                    {tx(SLOT_LABEL[s])}
                   </button>
                 );
               })}
             </div>
           </div>
           <div>
-            <p className="text-xs font-medium text-plum-900/70 mb-1.5">Food</p>
+            <p className="text-xs font-medium text-plum-900/70 mb-1.5">{t("tabletsExtra.food")}</p>
             <div className="flex flex-wrap gap-1.5">
-              {FOODS.map(f => <button key={f} type="button" aria-pressed={draft.food === f} onClick={() => setDraft(d => ({ ...d, food: f }))} className={pill(draft.food === f)}>{FOOD_LABEL[f]}</button>)}
+              {FOODS.map(f => <button key={f} type="button" aria-pressed={draft.food === f} onClick={() => setDraft(d => ({ ...d, food: f }))} className={pill(draft.food === f)}>{tx(FOOD_LABEL[f])}</button>)}
             </div>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => add({ name: draft.name, note: "", slots: draft.slots, food: draft.food })} disabled={!draft.name.trim() || !draft.slots.length}
-              className="rounded-xl bg-plum-900 px-4 py-2 text-sm font-semibold text-cream disabled:opacity-50 disabled:pointer-events-none cursor-pointer">Add tablet</button>
-            <button type="button" onClick={() => setAdding(false)} className="rounded-xl px-3 py-2 text-sm text-ink-soft hover:bg-white cursor-pointer">Cancel</button>
+              className="rounded-xl bg-plum-900 px-4 py-2 text-sm font-semibold text-cream disabled:opacity-50 disabled:pointer-events-none cursor-pointer">{t("tabletsExtra.addTablet")}</button>
+            <button type="button" onClick={() => setAdding(false)} className="rounded-xl px-3 py-2 text-sm text-ink-soft hover:bg-white cursor-pointer">{t("common.cancel")}</button>
           </div>
         </div>
       ) : (
@@ -258,7 +284,7 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
             <Plus className="h-4 w-4" /> {t("tablets.addTablet")}
           </button>
           <button type="button" onClick={() => setShowMeals(s => !s)} aria-expanded={showMeals} className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-plum-900 cursor-pointer">
-            <PencilSimple className="h-3.5 w-3.5" /> {t("tablets.mealTimes")}: breakfast {fmtHm(meals.breakfast)}, lunch {fmtHm(meals.lunch)}, dinner {fmtHm(meals.dinner)}
+            <PencilSimple className="h-3.5 w-3.5" /> {t("tablets.mealTimes")}: {tx("Breakfast").toLowerCase()} {fmtHm(meals.breakfast)}, {tx("Lunch").toLowerCase()} {fmtHm(meals.lunch)}, {tx("Dinner").toLowerCase()} {fmtHm(meals.dinner)}
           </button>
         </div>
       )}
@@ -266,12 +292,12 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
       {showMeals && !adding && (
         <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl bg-white/70 p-3 sm:grid-cols-4">
           {([["breakfast", "Breakfast"], ["lunch", "Lunch"], ["snack", "Evening tea"], ["dinner", "Dinner"]] as [keyof Meals, string][]).map(([k, label]) => (
-            <label key={k} className="text-xs font-medium text-plum-900/70">{label}
+            <label key={k} className="text-xs font-medium text-plum-900/70">{tx(label)}
               <input type="time" value={meals[k]} onChange={e => setMeal(k, e.target.value)}
                 className="mt-1 block w-full rounded-xl border border-plum-900/10 bg-white px-2 py-1.5 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-lavender-400" />
             </label>
           ))}
-          <p className="col-span-full text-[11px] text-ink-faint">Before food is 30 minutes before the meal, after food 30 minutes after, empty stomach 45 minutes before breakfast.</p>
+          <p className="col-span-full text-[11px] text-ink-faint">{tx("Before food is 30 minutes before the meal, after food 30 minutes after, empty stomach 45 minutes before breakfast.")}</p>
         </div>
       )}
 
@@ -280,8 +306,8 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
           <button type="button" onClick={() => setShowLedger(s => !s)} aria-expanded={showLedger}
             className="flex w-full items-center justify-between gap-3 rounded-lg text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-500">
             <span>
-              <span className="block text-sm font-semibold text-plum-900">Intake ledger, last 14 days</span>
-              <span className="block text-xs text-ink-soft">{book.onTime} on time · {book.late} late · {book.missed} missed. On time means within {ON_TIME_MIN} minutes.</span>
+              <span className="block text-sm font-semibold text-plum-900">{t("tabletsExtra.intakeLedger14")}</span>
+              <span className="block text-xs text-ink-soft">{book.onTime} {tx("on time")} · {book.late} {tx("late")} · {book.missed} {tx("missed")}. {tx("On time means within")} {ON_TIME_MIN} {tx("minutes")}.</span>
             </span>
             <CaretDown className={`h-4 w-4 shrink-0 text-plum-900/50 transition-transform ${showLedger ? "rotate-180" : ""}`} />
           </button>
@@ -292,16 +318,16 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
                 if (!shown.length) return null;
                 return (
                   <li key={r.day} className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-start sm:gap-4">
-                    <span className="w-28 shrink-0 text-xs font-semibold text-plum-900/70">{dayLabel(r.day, today)}</span>
+                    <span className="w-28 shrink-0 text-xs font-semibold text-plum-900/70">{dayLabel(r.day, today, language, t)}</span>
                     <span className="flex flex-wrap gap-1.5">
                       {shown.map(d => (
                         <span key={d.key} className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${CHIP[d.status]}`}>
-                          {d.tablet.name.split(" (")[0]} ({SLOT_LABEL[d.slot].toLowerCase()}):{" "}
-                          {d.status === "on_time" ? `${fmtHm(d.at) || "taken"}, on time`
+                          {tx(d.tablet.name.split(" (")[0])} ({tx(SLOT_LABEL[d.slot]).toLowerCase()}):{" "}
+                          {d.status === "on_time" ? `${fmtHm(d.at) || tx("taken")}, ${tx("on time")}`
                             : d.status === "late" ? `${fmtHm(d.at)}, ${fmtLate(d.lateBy)}`
-                            : d.status === "missed" ? "missed"
-                            : d.status === "overdue" ? "not taken yet"
-                            : `due ${fmtHm(d.time)}`}
+                            : d.status === "missed" ? tx("missed")
+                            : d.status === "overdue" ? tx("not taken yet")
+                            : `${tx("due")} ${fmtHm(d.time)}`}
                         </span>
                       ))}
                     </span>
@@ -313,7 +339,7 @@ export default function TabletsCard({ mode, weeks = 0, className = "" }: { mode:
         </div>
       )}
       <p className="mt-3 text-[11px] text-ink-faint">
-        You can also tell Sakhi &ldquo;took my iron tablet after dinner&rdquo;.{mode === "pregnancy" ? " Follow your doctor if they prescribed a different dose." : ""}
+        {tx(`You can also tell Sakhi “took my iron tablet after dinner”.${mode === "pregnancy" ? " Follow your doctor if they prescribed a different dose." : ""}`)}
       </p>
     </div>
   );

@@ -6,10 +6,9 @@ import { panelCard } from "@/components/her/HerPanels";
 import { detectPeriodStarts, recentCycleLengths, todayNum, type PhaseInfo } from "@/lib/cyclePhase";
 import { nextPeriod } from "@/lib/ml/cycleForecast";
 import { useLanguage } from "@/context/LanguageContext";
-import { getLanguage } from "@/lib/languages";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 const DAY = 86_400_000;
-const fmt = (day: number) => new Date(day * DAY).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 const CONF = {
   high: { text: "Narrow range", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -22,9 +21,7 @@ export default function NextPeriodCard({ phase, profile, logs, cycleHistory, cla
   phase: PhaseInfo; profile: any; logs: any[]; cycleHistory: any[]; className?: string;
 }) {
   const { language, t } = useLanguage();
-  const langMeta = getLanguage(language);
-  const locale = langMeta.bcp47 || "en-IN";
-  const fmt = (day: number) => new Date(day * DAY).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const fmt = (day: number) => formatLocalizedDate(day * DAY, language, { day: "numeric", month: "short", timeZone: "UTC" });
 
   const f = useMemo(() => {
     const today = todayNum();

@@ -1,6 +1,6 @@
 /**
  * Multilingual Language Processor for Sakhi AI
- * Strictly supports the 8 canonical Indian languages.
+ * Strictly supports the 9 canonical Indian languages.
  */
 
 import {

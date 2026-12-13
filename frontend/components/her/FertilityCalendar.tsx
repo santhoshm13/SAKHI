@@ -6,6 +6,7 @@ import { dayNum, dayToIso, type PhaseInfo } from "@/lib/cyclePhase";
 import { planFertility, type DayKind } from "@/lib/fertility";
 import { useLanguage } from "@/context/LanguageContext";
 import { getLanguage } from "@/lib/languages";
+import { formatLocalizedDate } from "@/lib/formatDate";
 
 const STYLE: Record<Exclude<DayKind, null>, string> = {
   period: "bg-rose-400 text-white",
@@ -26,6 +27,7 @@ const WEEKDAYS_MAP: Record<string, string[]> = {
   kn: ["ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ", "ಭಾ"],
   bn: ["সো", "ম", "বু", "বৃ", "শু", "শ", "র"],
   mr: ["सो", "मं", "बु", "गु", "शु", "श", "र"],
+  or: ["ସୋ", "ମଂ", "ବୁ", "ଗୁ", "ଶୁ", "ଶ", "ର"],
 };
 
 /** Month calendar of her real periods, fertile windows and the forecast. */
@@ -47,7 +49,7 @@ export default function FertilityCalendar({ phase, profile, logs, cycleHistory, 
   };
 
   const fmt = (n: number, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) =>
-    new Date(dayToIso(n) + "T00:00:00").toLocaleDateString(locale, opts);
+    formatLocalizedDate(dayToIso(n) + "T00:00:00", language, opts);
 
   const today = dayNum(new Date());
   const plan = useMemo(() => planFertility({ phase, profile, logs, cycleHistory, today }), [phase, profile, logs, cycleHistory, today]);
@@ -96,7 +98,7 @@ export default function FertilityCalendar({ phase, profile, logs, cycleHistory, 
             <CaretLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <p className="text-sm font-semibold text-plum-900" aria-live="polite">
-            {first.toLocaleDateString(locale, { month: "long", year: "numeric" })}
+            {formatLocalizedDate(first, language, { month: "long", year: "numeric" })}
           </p>
           <button
             type="button"

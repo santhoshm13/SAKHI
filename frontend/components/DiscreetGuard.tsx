@@ -7,6 +7,7 @@ import {
   DISCREET_CHANGED, DISCREET_TITLE, LOCK_EVENT, checkPin, forgetUnlock, isDiscreet, isUnlocked, markUnlocked,
 } from "@/lib/discreet";
 import { sakhiSignOut } from "@/lib/clientSignOut";
+import { useLanguage } from "@/context/LanguageContext";
 
 const PRIVATE = /^\/(her-mode|pregnancy-mode|doctor-summary|onboarding)(\/|$)/;
 const AWAY_MS = 60_000;
@@ -17,6 +18,7 @@ const MAX_TRIES = 5;
  * opened, after a minute away, on the hide button, or on a double Escape.
  */
 export default function DiscreetGuard() {
+  const { t } = useLanguage();
   const pathname = usePathname() || "/";
   const onPrivatePage = PRIVATE.test(pathname);
   const [on, setOn] = useState(false);
@@ -132,9 +134,9 @@ export default function DiscreetGuard() {
   if (!on || !locked || !onPrivatePage) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Enter PIN" className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-cream px-6">
+    <div role="dialog" aria-modal="true" aria-label={t("discreet.enterPin")} className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-cream px-6">
       <LockSimple className="h-8 w-8 text-plum-900/50" weight="duotone" aria-hidden="true" />
-      <p className="mt-4 text-lg font-semibold text-plum-900">Enter PIN</p>
+      <p className="mt-4 text-lg font-semibold text-plum-900">{t("discreet.enterPin")}</p>
       <div className="mt-5 flex gap-3" aria-hidden="true">
         {[0, 1, 2, 3].map(i => (
           <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 border-plum-900/40 ${i < pin.length ? "bg-plum-900 border-plum-900" : ""}`} />
@@ -157,14 +159,14 @@ export default function DiscreetGuard() {
 
       {forgot ? (
         <div className="mt-8 max-w-xs text-center text-sm text-ink-soft">
-          <p>To reset the PIN you need to sign out on this device. Signed-in data stays in your account; a guest&apos;s data can&apos;t be recovered.</p>
+          <p>{t("discreet.resetPinNote")}</p>
           <div className="mt-3 flex justify-center gap-3">
-            <button type="button" onClick={() => setForgot(false)} className="rounded-full px-4 py-2 font-medium text-plum-900 hover:bg-white cursor-pointer">Cancel</button>
-            <button type="button" onClick={() => sakhiSignOut({ signedIn: true })} className="rounded-full bg-plum-900 px-4 py-2 font-semibold text-cream cursor-pointer">Sign out</button>
+            <button type="button" onClick={() => setForgot(false)} className="rounded-full px-4 py-2 font-medium text-plum-900 hover:bg-white cursor-pointer">{t("common.cancel")}</button>
+            <button type="button" onClick={() => sakhiSignOut({ signedIn: true })} className="rounded-full bg-plum-900 px-4 py-2 font-semibold text-cream cursor-pointer">{t("discreet.signOut")}</button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setForgot(true)} className="mt-8 text-sm text-ink-soft hover:text-plum-900 cursor-pointer">Forgot PIN?</button>
+        <button type="button" onClick={() => setForgot(true)} className="mt-8 text-sm text-ink-soft hover:text-plum-900 cursor-pointer">{t("discreet.forgotPin")}</button>
       )}
     </div>
   );
