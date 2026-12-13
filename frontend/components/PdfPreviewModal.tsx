@@ -129,6 +129,21 @@ export default function PdfPreviewModal({
     pageRefs.current[clamped - 1]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleScroll = () => {
+    const container = containerRef.current;
+    if (!container || numPages <= 1) return;
+    const mid = container.scrollTop + container.clientHeight * 0.35;
+    for (let i = 0; i < pageRefs.current.length; i++) {
+      const el = pageRefs.current[i];
+      if (!el) continue;
+      const top = el.offsetTop - container.offsetTop;
+      if (mid >= top && mid < top + el.offsetHeight) {
+        setCurrentPage(i + 1);
+        break;
+      }
+    }
+  };
+
   if (!open) return null;
 
   return (
@@ -136,10 +151,10 @@ export default function PdfPreviewModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-[100] flex flex-col bg-[#ebe4ef]"
+      className="fixed inset-0 z-[100] h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden bg-[#ebe4ef]"
     >
-      {/* Top Toolbar */}
-      <div className="bg-[#3d2547] text-white px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shadow-md shrink-0">
+      {/* Sticky Top Toolbar */}
+      <div className="sticky top-0 z-10 bg-[#3d2547] text-white px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shadow-md shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -231,15 +246,16 @@ export default function PdfPreviewModal({
       {/* Main Scrollable Preview Area */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col items-center gap-5"
+        onScroll={handleScroll}
+        className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-auto overscroll-contain p-4 sm:p-6 flex flex-col gap-5"
       >
         {loading && (
-          <div className="my-auto text-sm font-medium text-[#3d2547]">
+          <div className="my-auto mx-auto text-sm font-medium text-[#3d2547]">
             Rendering PDF preview…
           </div>
         )}
         {error && (
-          <div className="my-auto rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
+          <div className="my-auto mx-auto rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800">
             {error}
           </div>
         )}
@@ -251,7 +267,7 @@ export default function PdfPreviewModal({
               ref={(el) => {
                 pageRefs.current[i] = el;
               }}
-              className="bg-white shadow-lg rounded-sm overflow-hidden border border-plum-900/10"
+              className="mx-auto shrink-0 bg-white shadow-lg rounded-sm overflow-hidden border border-plum-900/10"
             >
               <canvas className="block" />
             </div>
