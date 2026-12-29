@@ -14,7 +14,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import DiscreetGuard from "@/components/shared/DiscreetGuard";
 import OpenNudge from "@/components/shared/OpenNudge";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { LanguageProvider } from "@/lib/i18n";
+import { AppState, Pressable } from "react-native";
+import { AppText } from "@/components/AppText";
+import { identifyOutbox, flushOutbox, onOutboxChange } from "@/lib/outbox";
+import { LanguageProvider, useT } from "@/lib/i18n";
 import { ModeProvider } from "@/lib/mode";
 import { hydrateQueryCache, persistQueryCache, queryClient } from "@/lib/queryClient";
 import { isDark, useAppTheme } from "@/theme";
@@ -89,7 +92,35 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   const prefs = (user as { preferences?: { language?: string } } | null)?.preferences;
   return (
     <LanguageProvider accountLanguage={prefs?.language}>
-      <ModeProvider>{children}</ModeProvider>
+      <ModeProvider><SyncStatus />{children}</ModeProvider>
     </LanguageProvider>
+  );
+}
+
+function SyncStatus() {
+  const { user, status } = useAuth();
+  const { t } = useT();
+  const id = status === "authenticated" ? user?.syncId : undefined;
+  const [state, setState] = useState({ pending: 0, failed: false });
+  useEffect(() => {
+    if (!id) return;
+    const unsubscribe = onOutboxChange((pending, failed) => setState({ pending, failed }));
+    identifyOutbox(id);
+    const sync = () => { void flushOutbox(); };
+    sync();
+    const sub = AppState.addEventListener("change", next => { if (next === "active") sync(); });
+    const timer = setInterval(() => { if (AppState.currentState === "active") sync(); }, 15000);
+    return () => {
+      unsubscribe();
+      identifyOutbox("");
+      sub.remove();
+      clearInterval(timer);
+    };
+  }, [id]);
+  if (!id || (!state.pending && !state.failed)) return null;
+  return (
+    <Pressable accessibilityRole="button" onPress={() => void flushOutbox()} style={{ padding: 12, paddingTop: 42 }}>
+      <AppText>{state.failed ? t("maternal.failed") : t("maternal.pending") + " · " + state.pending + " · " + t("common.retry")}</AppText>
+    </Pressable>
   );
 }

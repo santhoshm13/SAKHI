@@ -1,3 +1,4 @@
+import { wrongAccount } from "@/lib/syncOwner";
 import { NextResponse } from 'next/server';
 import { getOwner, readDoc, writeDoc, storeErrorResponse } from '@/lib/store';
 import { syncPeriodStartFromLog } from '@/lib/sakhiTools';
@@ -31,12 +32,18 @@ async function handlePOST(request: Request) {
     } = body;
 
     const owner = await getOwner();
+    if (wrongAccount(request, owner)) return NextResponse.json({ error: "Account changed" }, { status: 409 });
     const logs = await readDoc<any[]>('daily_logs', [], owner);
     const list = Array.isArray(logs) ? logs : [];
 
     const dateToSave = String(logDate || log_date || todayIso());
     const dayStr = dateToSave.split('T')[0];
     const existing = list.find((l: any) => String(l?.log_date || '').startsWith(dayStr)) || {};
+    const writeId = request.headers.get("X-Sakhi-Write");
+    if (writeId && existing.checkin_ids?.includes(writeId)) {
+      const cycleUpdate = await syncPeriodStartFromLog(owner, list, dayStr);
+      return NextResponse.json({ success: true, log: existing, cycleUpdate });
+    }
     const flow = flowIntensity || flow_intensity || existing.flow_intensity || 'None';
     const postedPain = crampsSeverity ?? cramps_severity;
     const hasPain = postedPain !== undefined && postedPain !== null && postedPain !== '';
@@ -48,6 +55,7 @@ async function handlePOST(request: Request) {
     const base = hasPain ? addPainEvent(existing, finiteNumber(postedPain, 0), 'check-in') : existing;
     const entry = {
       ...base,
+      ...(writeId && { checkin_ids: [...(existing.checkin_ids || []), writeId] }),
       log_date: existing.log_date || dateToSave,
       flow_intensity: flow,
       cramps_severity: hasPain ? base.cramps_severity : existing.cramps_severity ?? 0,

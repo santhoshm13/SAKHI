@@ -40,7 +40,7 @@ const SYM_KEY: Record<string, string> = {
 };
 const FLOW_KEY: Record<string, string> = { No: "optNo", Spotting: "optSpotting", Light: "optLight", Moderate: "optModerate", Heavy: "optHeavy", "Very Heavy": "optVeryHeavy", Stopped: "optStopped", "Not yet": "optNotYet" };
 
-export default function CheckInChat({ phase: info, name, onComplete }: { phase: PhaseInfo; name: string; onComplete: (data: any) => void }) {
+export default function CheckInChat({ phase: info, name, onComplete }: { phase: PhaseInfo; name: string; onComplete: (data: any) => Promise<boolean> }) {
   const { t } = useT();
   const [stepIdx, setStepIdx] = useState(0);
   const [done, setDone] = useState(false);
@@ -96,15 +96,12 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
     });
   };
 
-  const submit = () => {
+  const submit = async () => {
     setDone(true);
-    successHaptic();
     const flowValue = !flow || NO_BLEED.has(flow) ? "None" : flow;
     const syms = symptoms.filter((s) => s !== "None");
     if ((pain ?? 0) > 0 && !syms.includes("Cramps") && (bleeding || (pain ?? 0) >= 5)) syms.push("Cramps");
-    setTimeout(
-      () =>
-        onComplete({
+    const saved = await onComplete({
           onPeriod: bleeding ? "Yes" : "No",
           flowIntensity: flowValue,
           crampsSeverity: pain ?? 0,
@@ -112,9 +109,9 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
           mood: mood || "Calm",
           sleepHours: sleep,
           weight: null,
-        }),
-      1200,
-    );
+    }).catch(() => false);
+    if (saved) successHaptic();
+    else setDone(false);
   };
 
   const flowMsg = flow ? (NO_BLEED.has(flow) ? (flow === "Stopped" ? t("checkin.flowStoppedMsg") : t("checkin.flowNoBleedMsg")) : `${t("checkin.flowPrefix")} ${flowLabel(flow)}`) : "";
@@ -219,7 +216,7 @@ export default function CheckInChat({ phase: info, name, onComplete }: { phase: 
         {done ? (
           <Animated.View entering={popIn()} style={{ flexDirection: "row", gap: 8, alignItems: "center", alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderTopLeftRadius: 4, backgroundColor: TW.emerald[50], borderWidth: 1, borderColor: TW.emerald[200] }}>
             <Sparkle size={16} color={TW.emerald[500]} weight="fill" />
-            <AppText style={{ flexShrink: 1, fontSize: 14, color: TW.emerald[900] }}>{bleeding && !info.bleedingDay ? t("checkin.loggedNewCycle") : t("checkin.loggedThanks")}</AppText>
+            <AppText style={{ flexShrink: 1, fontSize: 14, color: TW.emerald[900] }}>{t("common.saving")}</AppText>
           </Animated.View>
         ) : null}
       </View>

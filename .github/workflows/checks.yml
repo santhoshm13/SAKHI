@@ -1,0 +1,33 @@
+name: App checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+      - name: Check mobile copies and model artifacts
+        run: |
+          node mobile/scripts/sync-shared.mjs
+          test -z "$(git status --porcelain -- mobile/lib/shared)"
+          cmp frontend/lib/ml/risk_models.json ai-health-app/ml-service/models/risk_models.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npm ci
+        working-directory: mobile
+      - run: npm run typecheck
+        working-directory: mobile
+      - run: npm run lint
+        working-directory: mobile

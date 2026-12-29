@@ -225,7 +225,12 @@ export default function HerModePage() {
     };
     setLogs(prev => [...prev.filter(l => dayNum(l.log_date) !== todayNum()), newLog]);
     try {
-      const { res, queued } = await sendOrQueue("/api/daily-log", "POST", newLog);
+      const { ok, res, queued } = await sendOrQueue("/api/daily-log", "POST", newLog);
+      if (!ok) {
+        setLogs(logs);
+        setAiState("idle");
+        return false;
+      }
       if (!queued && res?.ok) {
         const saved = await res.json();
         if (saved?.log) {
@@ -240,6 +245,7 @@ export default function HerModePage() {
     setAiState("idle");
     setShowCheckIn(false);
     if (Number(data.crampsSeverity) >= 6) openRelief(Number(data.crampsSeverity));
+    return true;
   };
 
   const handleChartUpdate = (data: any) => {

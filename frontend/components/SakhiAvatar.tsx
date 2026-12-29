@@ -13,7 +13,7 @@ export type AIState = "idle" | "thinking" | "talking";
 interface SakhiAvatarProps {
   aiState: AIState;
   checkInMode?: boolean;
-  onCheckInComplete?: (data: any) => void;
+  onCheckInComplete?: (data: any) => Promise<boolean>;
   defaultOpen?: boolean;
   onChartUpdate?: (data: any) => void;
   profileName?: string;
@@ -58,7 +58,7 @@ export default function SakhiAvatar({ aiState, checkInMode = false, onCheckInCom
       <div className="w-full md:w-2/3 flex flex-col h-[400px] sm:h-[420px] bg-white/70 rounded-2xl md:rounded-[2rem] border border-pink-100/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_2px_12px_rgba(244,114,182,0.06)] p-3.5 sm:p-5 md:p-6 overflow-hidden min-w-0">
         {checkInMode ? (
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar pr-2 w-full">
-            <DailyCheckInChat onComplete={onCheckInComplete || (() => {})} profileName={profileName} context={checkInContext} />
+            <DailyCheckInChat onComplete={onCheckInComplete || (async () => false)} profileName={profileName} context={checkInContext} />
           </div>
         ) : (
           <SakhiChatPanel

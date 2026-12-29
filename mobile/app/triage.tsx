@@ -51,7 +51,7 @@ const FLOW_OPTIONS = [
 
 function TipTimer({ seconds }: { seconds: number }) {
   const theme = useAppTheme();
-  const { t, tValue } = useT();
+
   const { left, running, toggle } = useCountdown(seconds);
 
   const fmt = (s: number) =>
@@ -88,7 +88,7 @@ export default function TriageScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
-  const { t, tValue } = useT();
+  const { t } = useT();
 
   // Mode: "symptom" or "relief"
   const [activeTab, setActiveTab] = useState<"triage" | "relief">("triage");

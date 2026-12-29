@@ -12,7 +12,7 @@ const dest = join(here, "..", "lib", "shared");
 const FILES = [
   "anaemia", "babyGrowth", "cyclePhase", "fertility", "herGoal", "herInsights", "hygiene", "literacy",
   "labs", "languages", "meals", "milestones", "mood", "painLog", "phaseTips", "postpartum",
-  "pregnancyLogs", "pregnancyWeeks", "readings", "reliefTips", "tablets", "triage", "weight", "wellness",
+  "pregnancyLogs", "momCheckIn", "useMomCheckIn", "saveQueue", "pregnancyWeeks", "readings", "reliefTips", "tablets", "triage", "weight", "wellness",
   "ml/cycleForecast", "ml/scoring", "chat/offline/knowledge", "chat/offline/postnatal",
   "chat/offline/extract", "chat/safety", "chat/tone", "chat/clientTranslateCache",
 ];

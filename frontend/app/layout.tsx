@@ -47,6 +47,28 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Install before hydration so a missing layout bundle can recover once.
+            Restrict automatic reloads to the public landing page. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          if (location.pathname === "/") {
+            function retryChunk(event) {
+              const script = event.target;
+              const failure = event.reason || event.error;
+              const chunk = script && script.tagName === "SCRIPT" &&
+                script.src.startsWith(location.origin + "/_next/static/chunks/");
+              if (!chunk && (!failure || failure.name !== "ChunkLoadError")) return;
+              if (location.pathname !== "/" || !navigator.onLine) return;
+              try {
+                const key = "sakhi-chunk-retry";
+                if (Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
+                sessionStorage.setItem(key, String(Date.now()));
+                location.reload();
+              } catch {}
+            }
+            window.addEventListener("error", retryChunk, true);
+            window.addEventListener("unhandledrejection", retryChunk);
+          }
+        ` }} />
         <link rel="icon" href="/icon.png?v=6" type="image/png" />
         <link rel="shortcut icon" href="/icon.png?v=6" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-icon.png?v=6" />

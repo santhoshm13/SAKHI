@@ -40,7 +40,7 @@ export default function ConsentScreen() {
   const [successNotice, setSuccessNotice] = useState(false);
 
   // Load current consent settings
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { isLoading, isError, refetch } = useQuery({
     queryKey: queryKeys.consent,
     queryFn: async () => {
       const res = await apiFetch<ConsentResponse>("/api/consent");

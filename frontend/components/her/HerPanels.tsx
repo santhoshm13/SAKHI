@@ -254,7 +254,7 @@ export function PhaseCard({ info, onPeriodStarted, saving }: { info: PhaseInfo; 
             ) : (
               <>
                 <span className="px-3 py-1.5 rounded-full bg-white/80 border border-plum-900/10 text-plum-900/75">
-                  {phaseShortMap[info.nextPhase] || next.short} {t("cycle.ofAbout") || "phase in"} ~{info.daysToNextPhase} {t("common.days")}
+                  {phaseShortMap[info.nextPhase] || next.short} · ~{info.daysToNextPhase} {t("common.days")}
                 </span>
                 <span className="px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700">
                   {t("cycle.nextPeriodIn")} ~{info.daysUntilPeriod} {t("common.days")}
@@ -357,7 +357,7 @@ export function PainNowCard({ onOpen, todayPain }: { onOpen: () => void; todayPa
 export function PmsForecastCard({ forecast }: { forecast: { symptoms: string[]; inDays: number } | null }) {
   const { t, tValue } = useLanguage();
   if (!forecast) return null;
-  const windowStr = forecast.inDays > 0 
+  const windowStr = forecast.inDays === 1 ? t("cycle.pmsTomorrow") : forecast.inDays > 0
     ? t("cycle.pmsWindowDays", { days: forecast.inDays })
     : t("cycle.pmsWindowNow");
   return (

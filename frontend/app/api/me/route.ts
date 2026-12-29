@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getOwner, readDoc, storageMode } from '@/lib/store';
+import { syncId } from "@/lib/syncOwner";
 import { staffHome } from '@/lib/senseAccess';
 
 // GET: lightweight "who am I" for client components (name, which modes are set
@@ -18,6 +19,7 @@ export async function GET() {
     ]);
     return NextResponse.json({
       authenticated: !owner.isGuest,
+      syncId: syncId(owner),
       userId: owner.userId || null,
       userUuid: owner.userUuid || null,
       email: owner.email || null,

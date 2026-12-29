@@ -58,7 +58,7 @@ interface HerData {
   savingPeriod: boolean;
   markPeriodStarted: (date?: string) => Promise<void>;
   savePainLog: (log: any) => void;
-  completeCheckIn: (data: any) => Promise<void>;
+  completeCheckIn: (data: any) => Promise<boolean>;
   applyChartUpdate: (data: any) => void;
   /** relief sheet */
   relief: { open: boolean; severity: number | null };
@@ -196,13 +196,13 @@ export function HerDataProvider({ children, fallbackName }: { children: ReactNod
         sleep_hours: input.sleepHours !== undefined && input.sleepHours !== null ? Number(input.sleepHours) : 7.5,
         ...(input.weight !== undefined && input.weight !== null ? { weight: Number(input.weight) } : {}),
       };
-      setData((d) => ({ ...d, logs: [...d.logs.filter((l) => dayNum(l.log_date) !== todayNum()), newLog] }));
       const res = await sendOrQueue<{ log?: any }>("/api/daily-log", "POST", newLog);
       if (!res.ok) {
         void query.refetch();
         Alert.alert("Couldn't save", "Your check-in wasn't saved. Please try again.");
-        return;
+        return false;
       }
+      setData((d) => ({ ...d, logs: [...d.logs.filter((l) => dayNum(l.log_date) !== todayNum()), newLog] }));
       if (!res.queued && res.data?.log) {
         const saved = res.data.log;
         setData((d) => ({ ...d, logs: [...d.logs.filter((l) => dayNum(l.log_date) !== todayNum()), saved] }));
@@ -211,6 +211,7 @@ export function HerDataProvider({ children, fallbackName }: { children: ReactNod
       setLastCheckIn(todayStr);
       if (!res.queued) await query.refetch();
       if (Number(input.crampsSeverity) >= 6) setRelief({ open: true, severity: Number(input.crampsSeverity) });
+      return true;
     },
     [logs, query, setData],
   );

@@ -381,16 +381,16 @@ export function PainNowCard({ onOpen, todayPain }: { onOpen: () => void; todayPa
 }
 
 export function PmsForecastCard({ forecast }: { forecast: { symptoms: string[]; inDays: number } | null }) {
-  const { t } = useT();
+  const { t, tValue } = useT();
   if (!forecast) return null;
-  const windowStr = forecast.inDays > 0 ? t("cycle.pmsWindowDays", { days: forecast.inDays }) : t("cycle.pmsWindowNow");
+  const windowStr = forecast.inDays === 1 ? t("cycle.pmsTomorrow") : forecast.inDays > 0 ? t("cycle.pmsWindowDays", { days: forecast.inDays }) : t("cycle.pmsWindowNow");
   return (
     <Panel>
       <View style={[s.row, { alignItems: "flex-start", gap: 16 }]}>
         <IconBubble icon={CalendarCheck} bg={TW.violet[100]} color={TW.violet[600]} size={40} />
         <View style={{ flex: 1 }}>
           <AppText style={{ fontSize: 16, fontWeight: "600", color: palette.plum900 }}>{t("cycle.pmsHeadsUp")}</AppText>
-          <AppText style={[s.body, { marginTop: 4 }]}>{t("cycle.pmsPrep", { symptoms: forecast.symptoms.join(", "), window: windowStr })}</AppText>
+          <AppText style={[s.body, { marginTop: 4 }]}>{t("cycle.pmsPrep", { symptoms: forecast.symptoms.map(x => tValue(x)).join(", "), window: windowStr })}</AppText>
         </View>
       </View>
     </Panel>

@@ -12,6 +12,7 @@ import TabletsCard from "@/components/shared/TabletsCard";
 import { PressableScale } from "@/components/ui";
 import { Panel, PanelTitle, ink } from "@/components/web/Panel";
 import { useT } from "@/lib/i18n";
+import { todayReport } from "@/lib/shared/momCheckIn";
 import { useMom } from "@/lib/momData";
 import { MomTop } from "@/lib/momUi";
 import { palette } from "@/theme";
@@ -22,10 +23,12 @@ export default function MomToday() {
   const { t } = useT();
   const router = useRouter();
   const { born, ppStage, weeks, pp } = m;
+  const report = !born && todayReport(m.logs, t);
 
   return (
     <ModeScroll header={<MomTop />} loading={m.loading} refreshing={m.refreshing} onRefresh={() => void m.refresh()}>
-      {m.checkInDue ? <MomCheckIn name={m.displayName} onComplete={(d) => void m.completeCheckIn(d)} /> : null}
+      {m.checkInDue ? <MomCheckIn weeks={Number(m.profile?.weeks_pregnant)} onComplete={m.completeCheckIn} /> : null}
+      {report ? <Panel><AppText>{report}</AppText></Panel> : null}
       {born ? (
         <>
           <BabyHeader pp={pp} />

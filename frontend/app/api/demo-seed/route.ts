@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { getOwner, writeDoc } from '@/lib/store';
+import { getOwner, writeDoc, storageMode } from '@/lib/store';
 import { clientKey, rateLimit } from '@/lib/rateLimit';
 import { buildHerDemo, buildPregnancyDemo } from '@/lib/demoData';
 
@@ -25,16 +25,25 @@ export async function POST(req: Request) {
       );
     }
 
+    // Limit only generated sample data on cookie-only hosts. Leave space for
+    // a check-in without discarding any previously recorded real measurements.
+    const cookiesOnly = await storageMode() === "cookie";
+    const samples = <T,>(rows: T[]) => {
+      if (!cookiesOnly) return rows;
+      let start = 0;
+      while (start < rows.length && encodeURIComponent(JSON.stringify(rows.slice(start))).length > 2450) start++;
+      return rows.slice(start);
+    };
     if (mode === 'her' || mode === 'both') {
       const her = buildHerDemo();
       await writeDoc('her_profile', her.profile, owner);
-      await writeDoc('daily_logs', her.logs, owner);
-      await writeDoc('cycle_history', her.history, owner);
+      await writeDoc('daily_logs', samples(her.logs), owner);
+      await writeDoc('cycle_history', samples(her.history), owner);
     }
     if (mode === 'pregnancy' || mode === 'both') {
       const preg = buildPregnancyDemo();
       await writeDoc('preg_profile', preg.profile, owner);
-      await writeDoc('pregnancy_logs', preg.logs, owner);
+      await writeDoc('pregnancy_logs', samples(preg.logs), owner);
       await writeDoc('pregnancy_appointments', preg.appointments, owner);
       await writeDoc('pregnancy_nutrition', preg.nutrition, owner);
       await writeDoc('appointments_month', monthKey(), owner);

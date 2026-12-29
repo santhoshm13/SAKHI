@@ -21,6 +21,7 @@ export interface RegisterResponse {
 
 /** Shape returned by frontend/app/api/me/route.ts. */
 export interface MeResponse {
+  syncId?: string;
   authenticated: boolean;
   userId: number | string | null;
   userUuid: string | null;

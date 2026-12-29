@@ -19,7 +19,7 @@ export interface CheckInContext {
 }
 
 interface DailyCheckInChatProps {
-  onComplete: (data: any) => void;
+  onComplete: (data: any) => Promise<boolean>;
   profileName?: string;
   context?: CheckInContext;
 }
@@ -149,13 +149,12 @@ export default function DailyCheckInChat({ onComplete, profileName, context }: D
     });
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setDone(true);
     const flowValue = !flow || NO_BLEED.has(flow) ? "None" : flow;
     const syms = symptoms.filter(s => s !== "None");
     if ((pain ?? 0) > 0 && !syms.includes("Cramps") && (bleeding || (pain ?? 0) >= 5)) syms.push("Cramps");
-    setTimeout(() => {
-      onComplete({
+    const saved = await onComplete({
         onPeriod: bleeding ? "Yes" : "No",
         flowIntensity: flowValue,
         crampsSeverity: pain ?? 0,
@@ -163,8 +162,8 @@ export default function DailyCheckInChat({ onComplete, profileName, context }: D
         mood: mood || "Calm",
         sleepHours,
         weight: null,
-      });
-    }, 1200);
+    }).catch(() => false);
+    if (!saved) setDone(false);
   };
 
   const flowLabel = flow ? (NO_BLEED.has(flow) ? (flow === "Stopped" ? t("checkin.flowStoppedMsg") : t("checkin.flowNoBleedMsg")) : `${t("checkin.flowPrefix")} ${FLOW_LABEL_MAP[flow] || flow}`) : "";
@@ -275,7 +274,7 @@ export default function DailyCheckInChat({ onComplete, profileName, context }: D
           <motion.div key="closing-step" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col w-full">
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl rounded-tl-sm p-3 text-sm text-emerald-900 shadow-sm self-start max-w-[90%] flex items-center gap-2">
               <Sparkle weight="fill" className="text-emerald-500 shrink-0" />
-              {bleeding && !context?.bleedingDay ? t("checkin.loggedNewCycle") : t("checkin.loggedThanks")}
+              {t("common.saving")}
             </div>
           </motion.div>
         )}

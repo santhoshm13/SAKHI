@@ -117,9 +117,6 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/login",
   },
-  // Never fall back to a known secret in production: anyone could forge session
-  // tokens with it. Without NEXTAUTH_SECRET, NextAuth refuses to run in production.
-  secret:
-    process.env.NEXTAUTH_SECRET ||
-    (process.env.NODE_ENV === "production" ? undefined : "sakhi_secret_nextauth_998811"),
+  // Configure the same private secret for all server instances.
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
 };

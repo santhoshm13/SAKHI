@@ -5,11 +5,11 @@
  * the daily check-in, after-birth stage and the reminder plan.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { apiFetch } from "./api";
 import { chartBus, emitEmergency } from "./events";
+import { mergePregnancyLog } from "./shared/pregnancyLogs";
 import { sendOrQueue } from "./outbox";
 import { queryKeys } from "./queryKeys";
 import { ageDays, EMPTY_POSTPARTUM, stageOf, type PostpartumDoc, type PostpartumStage } from "./shared/postpartum";
@@ -119,29 +119,17 @@ function useMomValue(fallbackName?: string | null) {
   const completeCheckIn = useCallback(
     async (d: any) => {
       if (d.isEmergency) emitEmergency(null);
-      const entry = {
-        log_date: d.log_date || dayKey(),
-        weight: logs.length && logs[logs.length - 1].weight ? logs[logs.length - 1].weight : null,
-        blood_pressure_systolic: d.blood_pressure_systolic,
-        blood_pressure_diastolic: d.blood_pressure_diastolic,
-        blood_sugar: d.blood_sugar,
-        mood: d.mood,
-        sleep_hours: d.sleep_hours,
-        baby_movement: d.baby_movement,
-        symptoms: d.symptoms,
-      };
-      setData((p) => ({ ...p, logs: [...p.logs.filter((l) => isoDay(l.log_date) !== entry.log_date), entry] }));
-      const res = await sendOrQueue("/api/pregnancy-log", "POST", entry).catch(() => ({ ok: false }));
-      if (!res.ok) {
-        void query.refetch();
-        Alert.alert("Couldn't save", "Your check-in wasn't saved. Please try again.");
-        return;
-      }
+      const entry = { ...d };
+      delete entry.isEmergency;
+      const res = await sendOrQueue("/api/pregnancy-log", "POST", entry);
+      if (!res.ok) return false;
+      setData(p => ({ ...p, logs: mergePregnancyLog(p.logs, entry).logs }));
       await setString(LAST_CHECKIN, today);
       setLastCheckIn(today);
-      void query.refetch();
+      if (!res.queued) void query.refetch();
+      return true;
     },
-    [logs, setData, today, query],
+    [setData, today, query],
   );
 
   const toggleAppointment = useCallback(

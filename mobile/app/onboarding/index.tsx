@@ -58,7 +58,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, refreshSession } = useAuth();
-  const { t, tValue } = useT();
+  const { t } = useT();
 
   const [step, setStep] = useState<number>(1);
   const params = useLocalSearchParams<{ mode?: string }>();

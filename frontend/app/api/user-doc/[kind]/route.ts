@@ -1,3 +1,4 @@
+import { wrongAccount } from "@/lib/syncOwner";
 import { NextResponse } from 'next/server';
 import { getOwner, readDoc, writeDoc, type DocKind, storeErrorResponse } from '@/lib/store';
 
@@ -27,7 +28,9 @@ async function handlePUT(req: Request, { params }: Ctx) {
   const doc = body?.doc;
   if (doc === undefined || typeof doc !== 'object') return NextResponse.json({ error: 'Nothing to save.' }, { status: 400 });
   if (JSON.stringify(doc).length > MAX_CHARS) return NextResponse.json({ error: 'That is too much to save at once.' }, { status: 413 });
-  await writeDoc(kind as DocKind, doc, await getOwner());
+  const owner = await getOwner();
+  if (wrongAccount(req, owner)) return NextResponse.json({ error: "Account changed" }, { status: 409 });
+  await writeDoc(kind as DocKind, doc, owner);
   return NextResponse.json({ doc });
 }
 

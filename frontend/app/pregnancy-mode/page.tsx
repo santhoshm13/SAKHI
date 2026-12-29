@@ -58,6 +58,8 @@ import { stageFor } from "@/lib/meals";
 import NearbyHelpCard from "@/components/NearbyHelpCard";
 import { EMPTY_POSTPARTUM, ageDays, babyAge, stageOf, type PostpartumDoc } from "@/lib/postpartum";
 
+import { todayReport } from "@/lib/momCheckIn";
+import { mergePregnancyLog } from "@/lib/pregnancyLogs";
 import { todayIso } from "@/lib/pregnancyWeeks";
 interface RiskExplainFactor {
   title: string;
@@ -551,42 +553,16 @@ export default function PregnancyModePage() {
       window.dispatchEvent(new CustomEvent('sakhi-chart-update', { detail: { type: 'emergency', reason: null, level: 'emergency' } }));
     }
 
-    const newEntry = {
-      // Dated now, so a log sent later from the outbox lands on the right day
-      log_date: data.log_date || dayKey(),
-      weight: logs.length > 0 && logs[logs.length - 1].weight ? logs[logs.length - 1].weight : null,
-      blood_pressure_systolic: data.blood_pressure_systolic,
-      blood_pressure_diastolic: data.blood_pressure_diastolic,
-      blood_sugar: data.blood_sugar,
-      mood: data.mood,
-      sleep_hours: data.sleep_hours,
-      baby_movement: data.baby_movement,
-      symptoms: data.symptoms
-    };
-
-    setLogs((prev: any[]) => {
-      // Replace any entry for the same day (the server merges per day too),
-      // instead of appending a duplicate that skews the charts.
-      const dayStr = (newEntry.log_date || new Date().toISOString()).split('T')[0];
-      const updated = [...prev.filter((l: any) => (l.log_date || '').split('T')[0] !== dayStr), { ...newEntry, log_date: newEntry.log_date || dayStr }];
-      runMlRiskAssessment(profile, updated);
-      return updated;
-    });
-
-    try {
-      // With no signal it waits on the phone and is sent later
-      await sendOrQueue('/api/pregnancy-log', 'POST', newEntry);
-    } catch (err) {
-      console.error("Failed to save pregnancy log:", err);
-    }
-
-    const todayStr = todayIso();
-    localStorage.setItem("sakhi_last_checkin_mom", todayStr);
-
-    setTimeout(() => {
-      setShowCheckIn(false);
-      setAiState("idle");
-    }, 1500);
+    const { isEmergency, ...entry } = data;
+    const result = await sendOrQueue("/api/pregnancy-log", "POST", entry);
+    if (!result.ok) return false;
+    const updated = mergePregnancyLog(logs, entry).logs;
+    setLogs(updated);
+    void runMlRiskAssessment(profile, updated);
+    try { localStorage.setItem("sakhi_last_checkin_mom", todayIso()); } catch { /* optional */ }
+    setShowCheckIn(false);
+    setAiState("idle");
+    return true;
   };
 
   const handleChartUpdate = (data: any) => {
@@ -735,6 +711,7 @@ export default function PregnancyModePage() {
   }
 
   const displayName = profile?.preferred_name || (typeof window !== 'undefined' ? localStorage.getItem('sakhi_preferred_name') : null) || session?.user?.name?.split(" ")[0] || "Mama";
+  const report = !born && todayReport(logs, t);
   const dueMs = profile?.expected_due_date ? Date.parse(String(profile.expected_due_date).slice(0, 10) + "T00:00:00") : NaN;
   const daysToGo = isNaN(dueMs) ? null : Math.max(0, Math.ceil((dueMs - Date.now()) / 86_400_000));
 
@@ -761,6 +738,8 @@ export default function PregnancyModePage() {
 
         {/* After the birth the Plan tab becomes the baby's tab: growth, milestones, vaccines */}
         <DashboardTabs tabs={born ? momTabs.map(tabItem => (tabItem.id === "plan" ? { ...tabItem, label: t("mom.newbornTitle"), icon: Baby } : tabItem)) : momTabs} active={tab} onChange={setTab} />
+
+        {report && tab === "today" && <p className="mb-4 rounded-xl bg-white/80 px-4 py-3 text-sm text-plum-900">{report}</p>}
 
         {/* VISUAL DASHBOARD */}
         <motion.div

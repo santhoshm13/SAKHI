@@ -16,7 +16,7 @@ interface PregnancyAvatarProps {
   onChartUpdate?: (data: any) => void;
   pregnancyContext?: any;
   checkInMode?: boolean;
-  onCheckInComplete?: (data: any) => void;
+  onCheckInComplete: (data: any) => Promise<boolean>;
   profileName?: string;
   isCheckInCompleted?: boolean;
   onToggleCheckInMode?: () => void;
@@ -110,11 +110,12 @@ export default function PregnancyAvatar({
         {checkInMode && !afterBirth ? (
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar pr-2 w-full flex flex-col">
             <PregnancyDailyCheckIn
-              onComplete={(data: any) => {
-                setIsCompletedToday(true);
-                onCheckInComplete?.(data);
+              weeks={Number(pregnancyContext?.profile?.weeks_pregnant)}
+              onComplete={async data => {
+                const saved = await onCheckInComplete(data);
+                if (saved) setIsCompletedToday(true);
+                return saved;
               }}
-              profileName={profileName || pregnancyContext?.profile?.preferred_name}
             />
           </div>
         ) : (

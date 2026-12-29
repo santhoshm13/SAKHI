@@ -26,8 +26,8 @@ export async function newCode(taken: AshaAccount[]): Promise<string> {
 
 /** A stable id for a woman that never reveals her email to the ASHA's browser. */
 export function womanId(ownerKey: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'sakhi-dev');
-  if (!secret) throw new Error('NEXTAUTH_SECRET is required in production');
+  const secret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
+  if (!secret) throw new Error("Configure NEXTAUTH_SECRET before using ASHA identifiers");
   return createHmac('sha256', secret).update(ownerKey).digest('base64url').slice(0, 12);
 }
 

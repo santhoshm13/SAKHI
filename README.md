@@ -61,7 +61,7 @@ Sakhi ("friend" in Hindi) turns everyday logs, lab reports and a friendly chat i
 - **Help near you.** Google Maps searches for the nearest government hospital, PHC, Jan Aushadhi store or blood bank, plus 108, 102, 104 and 181.
 - **Doctor summary.** Printable report with vitals, labs, tablet adherence, cycle patterns, mood flags and suggested questions for the visit.
 - **Discreet mode.** PIN lock, neutral tab title and notifications, and a quick-hide button for shared phones.
-- **Offline logging.** Logs saved with no signal stay on the phone and are sent automatically when the connection returns.
+- **Offline logging.** Once the app has identified the account, queued check-ins stay on that device. Reopen the same account with internet access and wait for pending saves to clear before signing out or clearing device data. Chat needs internet. A device must have writable storage to queue a save.
 
 ---
 

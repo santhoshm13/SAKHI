@@ -30,7 +30,7 @@ export default function HerToday() {
   return (
     <ModeScroll header={<HerTop />} loading={h.loading} refreshing={h.refreshing} onRefresh={() => void h.refresh()}>
       {showPregTest ? <PregnancyTestCard lastStart={phase.lastStart} daysLate={phase.daysLate} name={h.displayName} /> : null}
-      {h.checkInDue ? <CheckInChat phase={phase} name={h.displayName} onComplete={(d) => void h.completeCheckIn(d)} /> : null}
+      {h.checkInDue ? <CheckInChat phase={phase} name={h.displayName} onComplete={h.completeCheckIn} /> : null}
       <PhaseCard info={phase} onPeriodStarted={(d) => void h.markPeriodStarted(d)} saving={h.savingPeriod} />
       <PainNowCard onOpen={() => h.openRelief(ctx.pain && ctx.pain > 0 ? ctx.pain : null)} todayPain={ctx.pain || 0} />
       {!h.checkInDue ? (

@@ -7,7 +7,7 @@
  * Fallback 1 (no DATABASE_URL, running locally): a JSON file under .data/
  * (override with SAKHI_DATA_DIR). Keeps full history for laptop demos.
  * Fallback 2 (serverless without a database): httpOnly cookies named
- * `sakhi_<kind>_<owner>`, the names the app used before, trimmed to fit ~4 KB.
+ * `sakhi_<kind>_<owner>`, the names the app used before. Refuse oversized writes.
  * Whenever a persistent backend is available, any legacy cookie found is
  * imported into it once and then deleted.
  *
@@ -521,16 +521,10 @@ export async function writeDoc<T>(kind: DocKind, value: T, owner?: Owner): Promi
   if (NO_COOKIE.has(kind)) return;
   const store = await cookies();
   const serialized = JSON.stringify(value ?? null);
-  if (serialized.length > 3800) {
-    // Browsers drop cookies over ~4 KB. Keep the newest entries of list data.
-    if (Array.isArray(value)) {
-      let trimmed = value.slice();
-      while (trimmed.length > 1 && JSON.stringify(trimmed).length > 3800) trimmed = trimmed.slice(1);
-      console.warn(`[store] ${kind} trimmed to ${trimmed.length} entries to fit a cookie. Set DATABASE_URL for full history.`);
-      store.set(cookieName(kind, who), JSON.stringify(trimmed), secureCookie());
-      return;
-    }
-    console.warn(`[store] ${kind} exceeds cookie size; set DATABASE_URL to persist it.`);
+  // Never report success after silently truncating older entries. Include
+  // URL encoding in the budget, especially for non-ASCII language data.
+  if (encodeURIComponent(serialized).length + cookieName(kind, who).length > 3800) {
+    throw new StoreUnavailableError(kind);
   }
   store.set(cookieName(kind, who), serialized, secureCookie());
 }

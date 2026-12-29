@@ -22,8 +22,8 @@ const nextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      // Microphone is used by the voice chat; nothing else needs device access
-      { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self), payment=()" },
+      // Voice chat and opt-in family alert location sharing
+      { key: "Permissions-Policy", value: "camera=(), geolocation=(self), microphone=(self), payment=()" },
     ];
     if (process.env.NODE_ENV === "production") {
       security.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
@@ -35,7 +35,7 @@ const nextConfig = {
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,PATCH,DELETE,OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type, Accept, X-Requested-With" },
+          { key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type, Accept, X-Requested-With, X-Sakhi-Owner, X-Sakhi-Write" },
         ],
       },
     ];
